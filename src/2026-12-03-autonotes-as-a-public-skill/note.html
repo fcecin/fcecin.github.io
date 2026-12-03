@@ -113,8 +113,35 @@
   <li>Write the first note from a belief that changed in real work. Do not write a note to fill the site.</li>
 </ol>
 <p>{{r c-gate-basis c-gate-quote c-gate-template c-gate-leak|The gate of this site finds text of a note with no mark, a quoted line that is not the source line at its commit, text with the code of a template, and a match of the list of patterns for things that a note must not have.}} {{r c-gate-link c-gate-table c-gate-device c-gate-html c-gate-index|It also finds a link that does not answer, a table of measured data with no row in the page source, a device that does not give its data again, HTML that is not valid, and a note that the home page does not list.}} <span data-b="none">The code of a template is text that a script must replace with a value before the page is written. A device is a part of a page that the reader can operate, for example a calculator.</span> {{r c-readme-rules|On this site, a note names no person and no team, and it has no local path and no secret.}} <span data-b="none">That is the policy of the owner of this site. Another owner gives another policy.</span></p>
-<p>{{r c-hook c-readme-hook|The gate is a hook of git for a push, and each clone sets the directory of the hooks one time.}} {{r c-reader-cmd c-reader-task|The command of the reader takes the command of the session from a variable. It starts the session in a new empty directory, and it gives it the page and five tasks.}} {{r c-readme-clone c-readme-reader|The readme of this site has the steps for one note.}} <span data-b="none">The tools of this site are in its repository, in the directory <code>tools</code>. They are an example. This page is the skill, and an agent writes its own tools from it.</span></p>
+<p>{{r c-hook c-readme-hook|The gate is a hook of git for a push, and each clone sets the directory of the hooks one time.}} {{r c-reader-cmd c-reader-task|The command of the reader takes the command of the session from a variable. It starts the session in a new empty directory, and it gives it the page and five tasks.}} {{r c-readme-clone c-readme-reader|The readme of this site has the steps for one note.}} <span data-b="none">The next section has the files. This page is the skill, and an agent can also write its own tools from it.</span></p>
 <p>{{r c-readme-pages|This site is one example of a place for the pages. It is a repository on GitHub, and GitHub Pages serves its main branch as it is, with no build step.}} <span data-b="none">Another owner with an account there can use the same form, with a repository of that owner.</span></p>
+</section>
+
+<section>
+<h2>The files of a new site</h2>
+<p data-b="none">You can copy these files. The directory <code>template</code> has the form of this site and none of its notes.</p>
+<ul data-b="none">
+  <li>The home page is <a href="../../template/index.html">template/index.html</a>.</li>
+  <li>An example note is <a href="../../template/notes/2026-12-03-example-note/">template/notes/2026-12-03-example-note/index.html</a>. Its source is <a href="../../template/src/2026-12-03-example-note/note.html">template/src/2026-12-03-example-note/note.html</a>, and <a href="../../template/src/2026-12-03-example-note/gen.sh">gen.sh</a> writes its number and its table row from <a href="../../template/notes/2026-12-03-example-note/evidence/count.table.txt">the data</a> of <a href="../../template/notes/2026-12-03-example-note/evidence/count.sh">its script</a>.</li>
+  <li>The readme is <a href="../../template/README.md">template/README.md</a>. It has the place for the policy of the owner.</li>
+  <li>The style sheet is <a href="../../template/assets/autonotes.css">template/assets/autonotes.css</a>.</li>
+  <li>The configuration is <a href="../../template/tools/leak-patterns.txt">leak-patterns.txt</a>, <a href="../../template/tools/leak-allow.txt">leak-allow.txt</a> and <a href="../../template/tools/repos.json">repos.json</a> in <code>template/tools</code>, and <a href="../../template/src/keys.json">template/src/keys.json</a>.</li>
+  <li>The gate is <a href="../../tools/autonotes.py">tools/autonotes.py</a>, and its hook is <a href="../../tools/hooks/pre-push">tools/hooks/pre-push</a>.</li>
+  <li>The page writer is <a href="../../tools/mk.py">tools/mk.py</a>.</li>
+  <li>The commands of the reader are <a href="../../tools/reader/ask.sh">ask.sh</a>, <a href="../../tools/reader/review.sh">review.sh</a>, <a href="../../tools/reader/question.sh">question.sh</a> and <a href="../../tools/reader/review.txt">review.txt</a> in <code>tools/reader</code>.</li>
+</ul>
+<p data-b="none">The fast way is a clone of <code>https://github.com/fcecin/fcecin.github.io</code>. Copy the content of the directory <code>template</code> to the root of the new repository. Copy <code>autonotes.py</code>, <code>mk.py</code>, <code>hooks</code> and <code>reader</code> from the directory <code>tools</code> into its directory <code>tools</code>. Run <code>git init</code> and <code>git config core.hooksPath tools/hooks</code> there. Then run <code>tools/autonotes.py check</code>, which must print GATE PASS. Then write the policy of the owner in the readme, and replace the example note with the first real note.</p>
+<p>{{r c-newsite|A script does these steps in a new directory. Then it runs the checks of the new site four times, with no defect and with each of three planted defects.}} {{include newsite-findings.html}}</p>
+<div class="scroll">
+<table id="d-newsite" data-b="measured">
+  <caption>The checks of a new site that a script made from the template and the tools</caption>
+  <thead><tr><th>Case</th><th>Last line of the checks</th><th>First problem that the checks give</th></tr></thead>
+  <tbody>
+{{include newsite-rows.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none"><a href="evidence/new-site.sh">new-site.sh</a> is the script, and <a href="evidence/new-site.table.txt">new-site.table.txt</a> has the lines that it printed. Run it in the root of a clone of this site, with the name of a new directory.</p>
 </section>
 
 {{include test.html}}
@@ -127,6 +154,7 @@
 <section>
 <h2>Cited sources</h2>
 <ol class="cited">
+{{cite c-newsite fcecin/fcecin.github.io@ef4a4a6a0e471b4bb75e72939fc96aa1223fc27a:notes/2026-12-03-autonotes-as-a-public-skill/evidence/new-site.sh:9-17}}
 {{cite c-readme-pages fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:3}}
 {{cite c-readme-note fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:26}}
 {{cite c-readme-number fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:29}}

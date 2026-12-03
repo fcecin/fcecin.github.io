@@ -37,6 +37,13 @@ if same:
 else:
     rng = lambda T, t, c: span(min(T[(t, c, r)][0] for r in runs), max(T[(t, c, r)][0] for r in runs))
     result += ('{{m d-transfer|In a review of a draft with seven planted defects, the second key found ' + rng(T2, 'review', 'with') + ' with the page and ' + rng(T2, 'review', 'without') + ' without it, and the first key found ' + rng(T1, 'review', 'with') + ' and ' + rng(T1, 'review', 'without') + '. In a choice between six candidates for a note, the session gave ' + rng(T2, 'triage', 'with') + ' of the six answers of the key with the page and ' + rng(T2, 'triage', 'without') + ' without it.}}')
+ns = [l.rstrip('\n').split('|') for l in (ev / 'new-site.table.txt').read_text(encoding='utf-8').splitlines() if l.startswith('NEWSITE|')]
+assert ns[0][2] == 'GATE PASS' and all(r[2].startswith('GATE FAIL') and r[3].startswith('PROBLEM') for r in ns[1:])
+(src / 'newsite-rows.html').write_text('\n'.join(
+    f'    <tr><td>{html.escape(r[1].capitalize())}</td><td>{html.escape(r[2])}</td><td class="text">{html.escape(r[3].replace("PROBLEM ", ""))}</td></tr>' for r in ns) + '\n', encoding='utf-8')
+result += (' {{m d-newsite|A script made a new site from the template and the tools of this site, in a new clone. The new site passed its checks, and the checks reported each of '
+           + words[len(ns) - 1] + ' planted defects.}}')
+(src / 'newsite-findings.html').write_text('{{m d-newsite|In a new clone of this site, the new site passed its checks as the script made it. The checks reported each of ' + words[len(ns) - 1] + ' planted defects.}}', encoding='utf-8')
 (src / 'result.html').write_text(result, encoding='utf-8')
 E = f'fcecin/fcecin.github.io@{X}:notes/2026-12-03-autonotes-as-a-public-skill/evidence/'
 def line_of(name, words_):
@@ -101,7 +108,7 @@ test = f'''<section>
 <section>
 <h2>What this page did not run</h2>
 <ul data-b="none">
-  <li>No agent with tools did a first setup from this page. The key has words of the page, so a plan gets a full count when it repeats the page. The test does not show that a session can do the work.</li>
+  <li>No agent with tools did a first setup from this page. A script made the new site of the last table. The key has words of the page, so a plan gets a full count when it repeats the page. The test does not show that a session can do the work.</li>
   <li>The task for a plan has other words in the two kinds of session, because the words “do this” need the page.</li>
   <li>The command that started the sessions is not in the files of this page. The file <code>tools/reader/ask.sh</code> takes it from a variable.</li>
   <li>Each kind of prompt ran {words[len(runs)]} times, and each session was a session of the same language model.</li>
