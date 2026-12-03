@@ -1,0 +1,13 @@
+--- a/tests/messaging/test_note_selection_order.nim
++++ b/tests/messaging/test_note_selection_order.nim
+@@ -62,8 +62,8 @@
+   infoA, infoB: RemotePeerInfo
+ 
+ proc newClient(): Future[Waku] {.async.} =
+-  # An Edge node has no relay, so only a send connects it to a lightpush peer.
+-  let conf = defaultTestWakuNodeConf(mode = LogosDeliveryMode.Edge).toWakuConf().valueOr:
++  # The default mode of the test configuration is Core, which has relay.
++  let conf = defaultTestWakuNodeConf().toWakuConf().valueOr:
+       raiseAssert error
+   let waku = (await Waku.new(conf)).expect("Waku.new")
+   (await waku.start()).isOkOr:
