@@ -18,6 +18,7 @@ This repository is the site `https://fcecin.github.io/`, which has technical not
 A note records one thing that the work on a codebase showed. Its best subject is a belief that changed, with the evidence that changed it. A text that only describes a change is not a note.
 
 - A note has one claim, in the paragraph with the class `result`.
+- A number in a note comes from the data of the note, by a script. Do not write a number from memory.
 - A category is the name of a module of the codebase, as the codebase writes it. A note that is about two modules has a line in each list.
 - The address of a published note does not change.
 - A correction of a published note is a dated line in the note. The old statement stays readable.
@@ -44,6 +45,7 @@ The list `<ol class="cited">` at the end of a note has each source.
 - A line of an old commit that the note cites as history also has `data-history="1"`.
 - A pull request, an issue or a commit is `<li id="c-name" data-ref="URL"><a href="URL">label</a>: <q>quoted words</q></li>`. The check finds the quoted words in the text of the source.
 - A link to a code line is only in this list.
+- Quote the lines that show the statement, and not only the line that names the thing. A reader with only the page must see the support in the quote.
 
 ## Devices
 
@@ -74,11 +76,12 @@ tools/autonotes.py stale
 1. Find the statement that the note makes, and the evidence for it. Get the evidence from the code, from a run, or from a public thread, and not from a summary.
 2. Write `notes/<date>-<name>/index.html`. Use the date in the form `2026-12-03`. Give each statement its basis, and add each source to the list of cited sources.
 3. If the note has a test, follow its instructions in a new clone of the pinned commit. Compare the result with the data of the note, and write the result of that run in the note.
-4. Put the data and the files in `evidence/`, and link them in the note.
+4. Put the data and the files in `evidence/`, and link them in the note. A file of `evidence/` has no local path. When the note cites a line of such a file, commit the file first, and cite it at that commit of this repository.
 5. Write in the note the commit of the default branch that `stale` compared with, in an element with `data-verified-commit` and `data-verified-date`.
 6. Add one line for the note at the top of the list of its category in the home page. If the home page does not have the module, add the category and its entry in the category index.
 7. Run `fill`, then `check`. Look at the pages in a browser, in the light mode and in the dark mode.
-8. Commit and push to `main`. The site has the change after about one minute.
+8. Give the page to a reader that has only the page, and correct what the reader finds.
+9. Commit and push to `main`. The site has the change after about one minute.
 
 ## Keep a note current
 
