@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connected peers first makes each retry select the same peer</title>
+<meta name="description" content="With connected peers first, selectPeer returned the one connected peer in 1000 of 1000 selections, and a connected peer that failed each request got each attempt of a send. A record of the failed request repaired it.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>Connected peers first makes each retry select the same peer</h1>
+  <p class="meta">December 3, 2026. The code is logos-delivery. The test ran at three commits. <code>cbed6963</code> is <code>master</code>. <code>a73b1746</code> is the first saved version of a proposed change, which returns connected peers first. <code>a938b589</code> is the head of the current form of the change, which is four smaller changes. <span data-verified-commit="{{include ../verified-commit.txt}}" data-verified-date="2026-12-03">On December 3, 2026, each cited line of <code>master</code> had the same text at the newer head of <code>master</code>, <code>{{include ../verified-short.txt}}</code>.</span></p>
+</header>
+<main>
+
+<p class="result">{{include n2-result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<p><span data-b="none">Lightpush is the protocol with which a node asks a service node to publish its message.</span> {{r c-send-loop c-retry-interval c-window|A send makes one attempt, and then one attempt at each tick of a retry loop, until the send is propagated or the message is 15 s old. The interval of the loop is 1 s.}} <span data-b="none">In this note, a send is propagated when a lightpush peer replies with success.</span></p>
+
+<section>
+<h2>The random order</h2>
+<p>{{r c-shuffle c-first|On <code>master</code>, <code>selectPeers</code> returns the peers of a protocol in a random order, and <code>selectPeer</code> returns the peer of the service slot when the protocol has one, and the first peer of that order when it has none.}} {{r c-issue c-issue-dial|An issue of the project says that the selection can then return a peer that the node never reached, and that a dial with no answer uses up to 10 s of the 15 s of a send.}} {{r c-issue-proposal|The issue proposes to return connected peers first.}}</p>
+</section>
+
+<section>
+<h2>The belief</h2>
+<p>{{r c-v1-rank c-v1-sort|The first version of the change orders the peers in three groups. Connected peers are first, then the peers that the node can dial, then the peers in a dial backoff.}} {{n|The belief behind the first version was that this order only removes dials.}} {{r c-review-note|The text of the first version said that a connected peer that fails each request is still first, and the review of that version quotes the sentence.}} {{n|The text gave this as a limit of the change, and not as a fault.}}</p>
+<p>{{r c-review|The review found the fault. With the new order the selection is the same each time while one peer is connected, so a retry no longer goes to another peer.}}</p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p>{{r c-test-order|The test counts which peer <code>selectPeer</code> returns in 1000 selections. The client knows one connected lightpush peer and four lightpush peers with no connection.}} {{r c-test-when|The same test file runs at each commit. It uses the record of a failed request only where the code has one.}}</p>
+<div class="scroll">
+<table id="d-order" data-b="measured">
+  <caption>Selections that return the connected peer, of 1000</caption>
+  <thead><tr><th>Commit</th><th>Order</th><th class="n">Before a failed request</th><th class="n">After a failed request to the connected peer</th></tr></thead>
+  <tbody>
+{{include n2-order-rows.html}}
+  </tbody>
+</table>
+</div>
+<p>{{r c-test-send|The test then runs eight sends through the real send service at each commit. Peer A is connected, and its lightpush handler answers each request with the error of a service that has no relay peer. Peer B has no connection, and it accepts each request.}} {{r c-test-new c-test-tick c-retry-interval|Each send has a new client and new peers, and the first tick of the retry loop comes 0.5 s after the send.}}</p>
+<div class="scroll">
+<table id="d-sends" data-b="measured">
+  <caption>Eight sends at each commit. “At” is in seconds after the send.</caption>
+  <thead><tr><th>Commit</th><th class="n">Send</th><th class="n">Requests to A</th><th class="n">Requests to B</th><th class="n">Attempts</th><th>Last event</th><th class="n">At</th></tr></thead>
+  <tbody>
+{{include n2-send-rows.html}}
+  </tbody>
+</table>
+</div>
+{{include n2-findings.html}}
+</section>
+
+<section>
+<h2>The repair is a record of the peer that failed</h2>
+<p>{{n|An order that is the same each time needs a memory.}} {{r c-record c-hasfailed c-backoff c-backoff-field|In the current form of the change, a client records a failed request to a peer, and the record holds for 5 min.}} {{r c-order-head c-movelast c-order|<code>selectPeers</code> moves the peers with a failed request after the others.}} {{r c-lp-record|The lightpush client records a failed request when the error is not an error of the request.}}</p>
+<p>{{r c-store-rank|The Store client of <code>master</code> already has the two rules together. When its caller asks for it, it returns the connected Store peers first, and it returns the peers that failed a query a short time ago last.}} {{n|The first version of the change took the first part of that rule.}}</p>
+<p>{{r c-pr-record c-pr-base|The current form has two changes for this. One adds the record of a failed request. The other adds connected peers first, and its base branch has the record.}} {{i|So if the changes merge in that order, no state of the <code>master</code> branch of logos-delivery has connected peers first with no record of a failed request.}}</p>
+</section>
+
+<section>
+<h2>Callers that do not put connected peers first</h2>
+<p>{{r c-order|When the parameter <code>preferConnected</code> is false, <code>selectPeers</code> keeps the random order, and it only moves the peers with a failed request to the end.}} {{r c-px c-rdv c-resume c-sync|These four callers set the parameter <code>preferConnected</code> to false: the peer exchange request, the rendezvous registration, Store resume and Store sync.}} {{r c-pr-order c-pr-others|The text of the change gives the reason. A random peer lets the node learn peers from a peer exchange peer that it has no connection to, and the other three record no failed request.}}</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The peers of the test are on one machine, and a request to a connected peer ends in some milliseconds.</li>
+  <li>Each count of 1000 selections ran one time.</li>
+  <li>No test ran the filter loop of an Edge node, which also selects in a loop.</li>
+  <li>No test ran a configured lightpush peer. {{r c-slot|At <code>a938b589</code>, <code>selectPeer</code> returns the peer of the service slot before it reads the order, unless the caller excludes that peer. The lines do not read the record of a failed request.}}</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Clone <code>https://github.com/fcecin/logos-delivery</code>, which has the three commits, and check out one of them. They are <code>cbed6963e9f6e9eba73c0b43ff3bbe90291f7786</code>, <code>a73b1746890c64952dcd5fc4377d4a9e451d3df7</code> and <code>a938b589f419f7571de69d461aac4debfb4a0fef</code>.</li>
+  <li>Copy <a href="evidence/test_note_selection_order.nim">test_note_selection_order.nim</a> to <code>tests/messaging/</code>.</li>
+  <li>Run <code>POSTGRES=1 make test tests/messaging/test_note_selection_order.nim</code>. The test prints one line for each result, and it checks no result.</li>
+  <li>For the run in the Core mode, apply <a href="evidence/core-client.patch">core-client.patch</a> with <code>git apply</code> before the run.</li>
+  <li>For a run with 48 sends, apply <a href="evidence/more-sends.patch">more-sends.patch</a> with <code>git apply</code> before the run.</li>
+</ol>
+<p>{{m d-sends|On December 3, 2026, these steps ran in a new clone of the repository, with one checkout for each commit.}} {{r c-core-patch c-core-default|The run in the Core mode used the test with the default mode of the test configuration, which is Core.}} {{n|<a href="evidence/selection-order.table.txt">selection-order.table.txt</a> has the lines that the test printed. <a href="evidence/more-sends.table.txt">more-sends.table.txt</a> has the lines of the two runs with 48 sends. The first of the two ran with a patch that changed only the number of sends, so the last check of the test, which counts the printed lines, failed in that run.}}</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-send-loop M:SS:512-523}}
+{{cite c-retry-interval M:SS:42-44}}
+{{cite c-window M:SS:24-27}}
+{{cite c-shuffle M:PM:265-282}}
+{{cite c-first M:PM:299-315}}
+{{ref c-issue https://github.com/logos-messaging/logos-delivery/issues/4851|The issue|can pick a peer it never reached}}
+{{ref c-issue-dial https://github.com/logos-messaging/logos-delivery/issues/4851|The issue|dialing a peer that does not answer takes up to `DefaultDialTimeout` (10 s) of the send's `DeliveryWindow` (15 s)}}
+{{ref c-issue-proposal https://github.com/logos-messaging/logos-delivery/issues/4851|The issue, under the heading “Proposal”|`selectPeers` orders connected candidates before unconnected ones, each group shuffled}}
+{{cite c-v1-rank fcecin/logos-delivery@a73b1746890c64952dcd5fc4377d4a9e451d3df7:logos_delivery/waku/node/peer_manager/peer_manager.nim:274-285 history}}
+{{cite c-v1-sort fcecin/logos-delivery@a73b1746890c64952dcd5fc4377d4a9e451d3df7:logos_delivery/waku/node/peer_manager/peer_manager.nim:311-318 history}}
+{{ref c-review https://github.com/logos-messaging/logos-delivery/pull/4856|The review of the first version|is deterministic while one peer is connected, so the send path never rotates peers any more}}
+{{ref c-review-note https://github.com/logos-messaging/logos-delivery/pull/4856|The same review, on the note of the first version|A connected peer that fails each request is still first}}
+{{cite c-test-order fcecin/fcecin.github.io@75680afe22d48d7a8d62fd2013c3972134b345c3:notes/2026-12-03-connected-first-repeats-a-peer/evidence/test_note_selection_order.nim:5-6}}
+{{cite c-test-send fcecin/fcecin.github.io@75680afe22d48d7a8d62fd2013c3972134b345c3:notes/2026-12-03-connected-first-repeats-a-peer/evidence/test_note_selection_order.nim:8-12}}
+{{cite c-test-edge fcecin/fcecin.github.io@75680afe22d48d7a8d62fd2013c3972134b345c3:notes/2026-12-03-connected-first-repeats-a-peer/evidence/test_note_selection_order.nim:65-66}}
+{{cite c-test-when fcecin/fcecin.github.io@75680afe22d48d7a8d62fd2013c3972134b345c3:notes/2026-12-03-connected-first-repeats-a-peer/evidence/test_note_selection_order.nim:138-143}}
+{{cite c-test-new fcecin/fcecin.github.io@75680afe22d48d7a8d62fd2013c3972134b345c3:notes/2026-12-03-connected-first-repeats-a-peer/evidence/test_note_selection_order.nim:154-156}}
+{{cite c-test-tick fcecin/fcecin.github.io@75680afe22d48d7a8d62fd2013c3972134b345c3:notes/2026-12-03-connected-first-repeats-a-peer/evidence/test_note_selection_order.nim:36-38}}
+{{cite c-core-patch fcecin/fcecin.github.io@75680afe22d48d7a8d62fd2013c3972134b345c3:notes/2026-12-03-connected-first-repeats-a-peer/evidence/core-client.patch:6-10}}
+{{cite c-more-patch fcecin/fcecin.github.io@1a2971df451541300316a065111a61296734184f:notes/2026-12-03-connected-first-repeats-a-peer/evidence/more-sends.patch:6-8}}
+{{cite c-core-default fcecin/logos-delivery@a73b1746890c64952dcd5fc4377d4a9e451d3df7:tests/testlib/wakunodeconf.nim:16-18 history}}
+{{cite c-relay-start M:PM:1331-1333}}
+{{cite c-relay-loop M:PM:1280-1287}}
+{{cite c-relay-peers M:PM:735-745}}
+{{cite c-relay-dial M:PM:755-757}}
+{{cite c-edge-norelay logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/api/conf/modes.nim:52-56}}
+{{cite c-record T:PM:287-289}}
+{{cite c-hasfailed T:PM:291-296}}
+{{cite c-backoff T:PM:91-92}}
+{{cite c-backoff-field T:PM:105-106}}
+{{cite c-order-head T:PM:315-325}}
+{{cite c-movelast T:PM:298-299}}
+{{cite c-order T:PM:337-344}}
+{{cite c-slot T:PM:362-376}}
+{{cite c-lp-record T:LPC:151-155}}
+{{cite c-store-rank M:STC:336-358}}
+{{ref c-pr-record https://github.com/fcecin/logos-delivery/pull/483|The change with the record|put a peer with a failed request after the other peers}}
+{{ref c-pr-base https://github.com/fcecin/logos-delivery/pull/486|The change with connected peers first, on its base branch (the square brackets are a link in the text)|the base branch of this PR records the [failed requests]}}
+{{ref c-pr-order https://github.com/fcecin/logos-delivery/pull/486|The change with connected peers first|A random peer lets the node learn peers from the peer exchange peers that it has no connection to}}
+{{ref c-pr-others https://github.com/fcecin/logos-delivery/pull/486|The change with connected peers first|and it lets the other three callers, which record no failed request, reach another peer after a peer fails}}
+{{cite c-px T:PXC:107}}
+{{cite c-rdv T:RDV:119}}
+{{cite c-resume T:RES:191}}
+{{cite c-sync T:SYNC:200}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

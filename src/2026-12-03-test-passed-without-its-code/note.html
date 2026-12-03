@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A test passed without the code that it tests</title>
+<meta name="description" content="A test of a resend rule passed with the rule removed, because the selection returned no peer after the first resend. With one more statement of setup, the removal of the rule fails the test.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A test passed without the code that it tests</h1>
+  <p class="meta">December 3, 2026. The code is logos-delivery at <code>a938b589</code>, which is the head of four proposed changes. The older setup of the test is from an earlier saved version of the same changes, at <code>11598d87</code>. <span data-verified-commit="{{include ../verified-commit.txt}}" data-verified-date="2026-12-03">On December 3, 2026, the cited lines that give the cause had the same text at the head of <code>master</code> of logos-delivery, <code>{{include ../verified-short.txt}}</code>. They are the lines of <code>waku_node.nim</code>, the write of the shards and the shard filter. The other cited lines are only in the proposed changes.</span></p>
+</header>
+<main>
+
+<p class="result">{{include n4-result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The rule and its test</h2>
+<p>{{r c-resend-doc|When no Store node reports a message, the node sends the message again through lightpush.}} {{r c-rule c-select-lp c-exclude|A proposed change keeps a set of lightpush peers for each message. Each resend adds its peer to the set, and a resend does not select a peer of the set.}} {{r c-send-add|A send adds the peer that accepts the message to the same set.}}</p>
+<p>{{r c-test-head c-test-peers c-test-end|The test of the rule has two lightpush peers, and each accepts each request. The first peer is the configured peer, and it gets the send. The first resend must go to the second peer. The last two checks are that a second resend makes no request, and that the count of resends is still 1.}} {{r c-resend-entry c-can-resend|A resend runs only when the selection has a peer for it, so with no peer the count of resends does not change.}} {{n|The belief was that these last checks test the rule.}} {{i|With no rule, the first peer is in the set and the second peer is not, so a second resend goes to the second peer again.}}</p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p>{{r c-patch-rule c-patch-setup|Two small patches change the code at <code>a938b589</code>. One removes the three lines of the rule. The other gives the test the setup that it had one saved version before.}} {{r c-file-diff|The test file differs in two places between the two versions. One place is in this test, and it is one statement. The other place is the same change in another test of the file.}} {{r c-setup-before c-setup-after|The older test discards the lightpush object that it makes for the second test node. The newer test stores it in the field <code>wakuLightPush</code> of the node.}}</p>
+<div class="scroll">
+<table id="d-variants" data-b="measured">
+  <caption>The test “a Store miss resend skips a lightpush peer that accepted the message”, in four runs of its file</caption>
+  <thead><tr><th>Rule in the code</th><th>Setup of the test</th><th>The test</th><th>Tests of the file that failed</th></tr></thead>
+  <tbody>
+{{include n4-rows.html}}
+  </tbody>
+</table>
+</div>
+{{include n4-findings.html}}
+</section>
+
+<section>
+<h2>Why the older setup decides the result</h2>
+<p>{{r c-print-peers|A third patch makes the test print which of the two test nodes the selection returns, for the shard and for no shard. It also prints the shards that the peer store of the client has for each node, and the state of the connection to the second node.}}</p>
+<div class="scroll">
+<table id="d-peers" data-b="measured">
+  <caption>The lightpush peers that the selection of the client returns, and what its peer store has</caption>
+  <thead><tr><th>Setup of the test</th><th>Time</th><th>Selection for the shard</th><th>Selection for no shard</th><th>Shard numbers that the peer store has for the configured node</th><th>Shard numbers that the peer store has for the second node</th><th>Connection to the second node</th></tr></thead>
+  <tbody>
+{{include n4-peers-rows.html}}
+  </tbody>
+</table>
+</div>
+<p>{{m d-peers|With the older setup, the selection for the shard returned the second node before the first resend, and no node after it. The first resend connected the client to the second node, and the peer store then had no shard for that node. With the setup of <code>a938b589</code>, the peer store still had the shard after the connection, and the selection still returned the node. The two runs had the rule in the code.}} {{i|So with the older setup the second resend had no peer to select, with the rule and without it.}}</p>
+<p>{{m d-peers|The configured node was in each selection for no shard and in no selection for the shard, and the peer store had no shard for it.}} {{r c-addservice-head c-addservice c-slot|The test puts the configured node in the service slot, which also adds it to the peer store. A selection of one peer returns the peer of the service slot before it reads the list.}}</p>
+<p>{{r c-test-peers|The test writes the shard of the second node to the peer store of the client, so the selection returns that node before a connection.}} {{r c-refresh|The peer manager writes the shards of the metadata of a peer to the peer store.}} {{r c-advertise|A node advertises its shards in its metadata only when it has relay, Store, filter or lightpush in a field of the node. The comment gives the reason. An Edge node does not advertise shards, because that shows its interests.}} {{r c-setup-before|The older test discards the lightpush object, so that field of the test node stays empty.}} {{r c-select-head c-shard-filter|A selection for a shard keeps only the peers that have that shard, when the protocol has no list of exclusive peers.}}</p>
+<p>{{i|The second test node was not built as a real service node. So it advertised no shard, the connection of the first resend removed its shard from the peer store of the client, and the second resend found no peer. The test took this for the effect of the rule.}}</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>No test of this note ran the earlier saved version. The older setup comes from a patch on <code>a938b589</code>.</li>
+  <li>Each run was made one time.</li>
+  <li>No run printed the metadata that the second test node sent.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Clone <code>https://github.com/fcecin/logos-delivery</code>, and check out the commit <code>a938b589f419f7571de69d461aac4debfb4a0fef</code>.</li>
+  <li>For a run with no rule, apply <a href="evidence/resend-adds-no-peer.patch">resend-adds-no-peer.patch</a> with <code>git apply</code>. For a run with the older setup, apply <a href="evidence/test-setup-before.patch">test-setup-before.patch</a>. For the peers of the selection, apply <a href="evidence/print-selection-peers.patch">print-selection-peers.patch</a>, and find the lines that start with <code>PEERS</code>.</li>
+  <li>Run <code>POSTGRES=1 make test tests/messaging/test_send_service_store_validation.nim</code>.</li>
+</ol>
+<p>{{m d-variants|On December 3, 2026, the four runs and the two runs with the peers of the selection were made in a new clone of the public commit.}} {{n|<a href="evidence/variants.table.txt">variants.table.txt</a> has the result lines of the four runs, with the directory of the clone removed from each path. It also has the lines of two earlier runs, which printed only the number of peers of the selection with <a href="evidence/print-selection.patch">print-selection.patch</a>. <a href="evidence/selection-peers.table.txt">selection-peers.table.txt</a> has the lines of the two runs of the table of peers, and <a href="evidence/test-file-between-versions.diff">test-file-between-versions.diff</a> is the difference of the test file between the two versions.}}</p>
+</section>
+
+<section>
+<h2>Corrections</h2>
+<p data-b="none">December 3, 2026. An earlier form of this note said that the configured peer is not a part of the list of the selection. That was not correct. The configured peer is in the list for the protocol, and the shard filter removes it, because the peer store has no shard for it. A reader with no knowledge of the work found that the quoted lines did not show the statement. A new run printed the peers of the selection and their shards, and the note now has that table. The earlier form gave the shards in the peer store as a conclusion from the code, and the new run measured them.</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-resend-doc T:LPP:34-37}}
+{{cite c-rule T:LPP:31-43}}
+{{cite c-can-resend T:LPP:28-29}}
+{{cite c-resend-entry fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/messaging/delivery_service/send_service/send_processor.nim:48-57}}
+{{cite c-select-lp fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/api/publish.nim:84-88}}
+{{cite c-exclude T:PM:379-384}}
+{{cite c-send-add T:LPP:96-101}}
+{{cite c-test-head T:T_SV:979-996}}
+{{cite c-test-peers T:T_SV:1009-1017}}
+{{cite c-addservice-head T:PM:404}}
+{{cite c-addservice T:PM:420-423}}
+{{cite c-slot T:PM:362-376}}
+{{cite c-test-end T:T_SV:1019-1031}}
+{{cite c-test2 T:T_SV:1033-1034}}
+{{cite c-test2-check T:T_SV:1076-1080}}
+{{cite c-patch-rule fcecin/fcecin.github.io@0a096ec123ec29e8c839d92503dd691e169a6e47:notes/2026-12-03-test-passed-without-its-code/evidence/resend-adds-no-peer.patch:8-12}}
+{{cite c-patch-setup fcecin/fcecin.github.io@0a096ec123ec29e8c839d92503dd691e169a6e47:notes/2026-12-03-test-passed-without-its-code/evidence/test-setup-before.patch:5-16}}
+{{cite c-file-diff fcecin/fcecin.github.io@86adce76d5246437a0db152056eebaab4cef137c:notes/2026-12-03-test-passed-without-its-code/evidence/test-file-between-versions.diff:5-27}}
+{{cite c-print-peers fcecin/fcecin.github.io@86adce76d5246437a0db152056eebaab4cef137c:notes/2026-12-03-test-passed-without-its-code/evidence/print-selection-peers.patch:10-27}}
+{{cite c-setup-before fcecin/logos-delivery@11598d87f85d01b94d83f0c6fee0d610871eef1c:tests/messaging/test_send_service_store_validation.nim:999 history}}
+{{cite c-setup-after T:T_SV:1001-1004}}
+{{cite c-advertise T:MD:560-570}}
+{{cite c-refresh T:PM:925-928}}
+{{cite c-select-head T:PM:315-320}}
+{{cite c-shard-filter T:PM:330-335}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

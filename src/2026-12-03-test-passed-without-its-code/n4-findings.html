@@ -1,0 +1,7 @@
+<p>{{m d-variants|With the rule in the code, the test passed with each setup.}} {{m d-checks|With the rule removed and the setup of <code>a938b589</code>, the test failed at its last two checks. The run printed these lines. The first three are of this test, and the last is of the other test of the rule, which also failed.}}</p>
+<pre id="d-checks" data-b="measured"><code>tests/messaging/test_send_service_store_validation.nim(1030, 47): Check failed: (configuredRequests, discoveredRequests) == (1, 1)
+tests/messaging/test_send_service_store_validation.nim(1031, 23): Check failed: task.resendCount == 1
+task.resendCount was 2
+tests/messaging/test_send_service_store_validation.nim(1080, 51): Check failed: (configuredRequests, discoveredRequests) == (1, 1)</code></pre>
+<p>{{m d-variants|With the rule removed and the older setup, the test passed. One other test of the file failed, “a Store miss resend goes to another lightpush peer after a failed resend”.}} {{r c-test2 c-test2-check|That test is a second test of the rule. It makes two resends, and it checks the requests to each of two peers.}}</p>
+<p>{{i|So with the older setup, this test did not test the rule. Something else made its last check true.}}</p>

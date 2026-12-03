@@ -1,0 +1,30 @@
+<p>{{m d-sends|On <code>master</code>, each of the 8 sends propagated, after 1 to 5 attempts. The sends made 0 to 4 requests to A before the request to B. Of the 22 attempts, 14 went to A and 8 went to B.}} {{m d-sends|With the first version of the change, each of the 8 sends made 16 requests to A and none to B. Each send ended at 15.51 s with the error “Unable to send within the delivery window”.}} {{m d-sends|With the current form, each send made one request to A and one to B, and it propagated at 0.50 s, which is the first tick of the retry loop.}}</p>
+<p>{{r c-more-patch|A patch changes the number of sends of the test from 8 to 48.}} {{m d-more|In two more runs on <code>master</code> with the patch, the first attempt went to B in 25 and in 21 of the 48 sends, and each send propagated. The longest send made 10 requests to A before the request to B, and it propagated at 9.51 s.}} {{i|So the 1 of 8 of the first run is a result of chance.}}</p>
+<div class="scroll">
+<table id="d-more" data-b="measured">
+  <caption>Sends on <code>master</code> in three runs of the test</caption>
+  <thead><tr><th>Run</th><th class="n">Sends</th><th class="n">First attempt to A</th><th class="n">First attempt to B</th><th class="n">Attempts to A</th><th class="n">Attempts to B</th><th class="n">Sends that propagated</th></tr></thead>
+  <tbody>
+    <tr><td>The run of the first table</td><td class="n">8</td><td class="n">7</td><td class="n">1</td><td class="n">14</td><td class="n">8</td><td class="n">8</td></tr>
+    <tr><td>A run with 48 sends</td><td class="n">48</td><td class="n">23</td><td class="n">25</td><td class="n">51</td><td class="n">48</td><td class="n">48</td></tr>
+    <tr><td>A second run with 48 sends</td><td class="n">48</td><td class="n">27</td><td class="n">21</td><td class="n">71</td><td class="n">48</td><td class="n">48</td></tr>
+  </tbody>
+</table>
+</div>
+<p>{{r c-test-edge c-edge-norelay|The client of these sends is an Edge node, and the Edge mode sets relay to off.}} {{m d-core|With a client in the Core mode, the same test at the first version gave another result. Each of the 8 sends propagated, after 2 to 4 attempts.}} {{r c-relay-start c-relay-loop c-relay-peers c-relay-dial|The peer manager has a loop that connects to peers of the peer store that have no connection, until the node has its target number of relay peers.}} {{i|So in the Core mode the loop connected the client to B in the first second, and the selection then had two connected peers. The Edge client got no such connection.}} {{i|So the fault of the first version shows in full on a node that connects to a lightpush peer only when it sends, which is an Edge node.}}</p>
+<div class="scroll">
+<table id="d-core" data-b="measured">
+  <caption>Eight sends at <code>a73b1746</code> with a client in the Core mode</caption>
+  <thead><tr><th class="n">Send</th><th class="n">Requests to A</th><th class="n">Requests to B</th><th class="n">Attempts</th><th>Last event</th><th class="n">At</th></tr></thead>
+  <tbody>
+    <tr><td class="n">1</td><td class="n">2</td><td class="n">1</td><td class="n">3</td><td>Propagated</td><td class="n">1.50</td></tr>
+    <tr><td class="n">2</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.51</td></tr>
+    <tr><td class="n">3</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+    <tr><td class="n">4</td><td class="n">2</td><td class="n">1</td><td class="n">3</td><td>Propagated</td><td class="n">1.50</td></tr>
+    <tr><td class="n">5</td><td class="n">3</td><td class="n">1</td><td class="n">4</td><td>Propagated</td><td class="n">2.50</td></tr>
+    <tr><td class="n">6</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+    <tr><td class="n">7</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+    <tr><td class="n">8</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+  </tbody>
+</table>
+</div>

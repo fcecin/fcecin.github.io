@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A resend needs a peer that did not get the message</title>
+<meta name="description" content="In a test, a first resend after a Store miss went to a lightpush peer that refused it as already seen. A rule that skips only the peers that accepted the message sent the second resend to the same peer.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A resend needs a peer that did not get the message</h1>
+  <p class="meta">December 3, 2026. The code is logos-delivery. <code>cbed6963</code> is a commit of <code>master</code>, and <code>a938b589</code> is the last of four proposed commits on it. The note says “the current form” for the code at <code>a938b589</code>, and “the first form” for the rule of an earlier saved version, <code>2247b259</code>. <span data-verified-commit="{{include ../verified-commit.txt}}" data-verified-date="2026-12-03">On December 3, 2026, each cited line of <code>master</code> had the same text at the newer head of <code>master</code>, <code>{{include ../verified-short.txt}}</code>.</span></p>
+</header>
+<main>
+
+<p class="result">{{include n5-result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>What a resend is for</h2>
+<p>{{r c-resend-doc|After a message is propagated, the node asks a Store node for it. When no Store node reports the message, the node sends it again through lightpush. The comment of the code gives the purpose. A service node that did not see the message relays it, and a node that saw it does not.}} {{r c-max|A message has at most three resends.}}</p>
+<p>{{r c-relay-seen c-seen-ttl c-dup-reply|A lightpush peer that saw the message in the last 2 min refuses a second publish of it, with the status code <code>INVALID_MESSAGE</code>.}} {{i|So a resend has an effect only when it goes to a peer that does not have the message. The node knows two kinds of peers that have it. One is a peer that accepted the message, and the other is a peer that refused a resend as already seen.}}</p>
+</section>
+
+<section>
+<h2>Three forms of the selection</h2>
+<p>{{r c-master-resend c-master-send c-master-any c-first c-random c-shuffle|On <code>master</code>, a resend and a first send select their peer with the same call. The selection returns the peer of the service slot when the node has one, and a random peer when it has none.}} {{r c-test|The configured lightpush peer is in the service slot.}} {{i|With a configured peer, a send through lightpush and each resend of it then go to the same peer.}}</p>
+<p>{{r c-v1-set c-v1-add c-v1-send|The first form gave each task a set of the peers that have the message. A peer went into the set when it accepted a send or a resend, and a resend selected with the set.}} {{n|The belief behind the first form was that this set is sufficient, because it has each peer that the node knows to have the message.}}</p>
+<p>{{r c-v2-add c-v2-send c-select-lp c-exclude|The current form adds the peer of each resend to the set before the publish, also when the resend then fails. It still adds the peer that accepts a send. A resend does not select a peer of the set.}} {{i|The first form has a gap. A lightpush peer can have the message from the network. It refuses the resend, it is not in the set, and the first form selects it again.}}</p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p>{{r c-test|A test of the change has two test nodes with lightpush handlers that the test defines. The configured peer refuses each request as already seen, and the second peer accepts each request. The test makes two resends of a message that no lightpush peer accepted, and it counts the requests to each peer.}} {{r c-print|A patch makes the test print the two counts after each resend.}} {{r c-patch|A second patch gives the code at <code>a938b589</code> the rule of the first form. A resend then adds its peer to the set only after the peer accepts the resend.}}</p>
+<div class="scroll">
+<table id="d-resends" data-b="measured">
+  <caption>The requests to each peer so far, in the test “a Store miss resend goes to another lightpush peer after a failed resend”</caption>
+  <thead><tr><th>Form of the rule</th><th class="n">Configured peer, after the first resend</th><th class="n">Second peer, after the first resend</th><th class="n">Configured peer, after the second resend</th><th class="n">Second peer, after the second resend</th><th>The test</th></tr></thead>
+  <tbody>
+{{include n5-rows.html}}
+  </tbody>
+</table>
+</div>
+{{include n5-findings.html}}
+</section>
+
+<section>
+<h2>What follows</h2>
+<p>{{i|The peer that accepted a send is a peer that its resend must not use, because a resend to that peer has no effect. On <code>master</code> a send and its resend select in the same way, so with a configured peer they go to the same peer. So a resend cannot select as a send does.}} {{n|<a href="../2026-12-03-connected-first-repeats-a-peer/">Another note</a> has the order of a send.}} {{r c-v2-add|The current form does not read why a resend failed. Each peer of a resend goes into the set.}}</p>
+<p>{{r c-pr-note c-pr-note2|The text of the change has two limits of the rule. A node whose only lightpush peer is the configured one sends no resend of a message that the configured peer accepted. A resend that fails before its peer gets the message also adds that peer to the set.}}</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The two peers of the test are test nodes with handlers that the test defines. No run had a relay network and a real Store node.</li>
+  <li>No run of this note used the code of <code>master</code>.</li>
+  <li>Each run was made one time.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Clone <code>https://github.com/fcecin/logos-delivery</code>, and check out the commit <code>a938b589f419f7571de69d461aac4debfb4a0fef</code>.</li>
+  <li>Apply <a href="evidence/print-resend-requests.patch">print-resend-requests.patch</a> with <code>git apply</code>. For the first form of the rule, also apply <a href="evidence/resend-adds-peer-after-success.patch">resend-adds-peer-after-success.patch</a>.</li>
+  <li>Run <code>POSTGRES=1 make test tests/messaging/test_send_service_store_validation.nim</code>, and find the lines that start with <code>RESEND</code>.</li>
+</ol>
+<p>{{m d-runs|On December 3, 2026, the two runs were made in a new clone of the repository, at that commit.}} {{n|<a href="evidence/resends.table.txt">resends.table.txt</a> has the result lines of the two runs.}}</p>
+</section>
+
+<section>
+<h2>Corrections</h2>
+<p data-b="none">December 3, 2026. An earlier form of this note said that the peer that a send prefers is a peer that a resend must not use. That was too general. In the test of this note, the first resend goes to the configured peer, because that peer did not accept the send. The peer that a resend must not use is the peer that accepted the message. A reader with no knowledge of the work found the difference.</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-resend-doc M:LPP:33-36}}
+{{cite c-max M:SS:54}}
+{{cite c-relay-seen M:RELAY:830-831}}
+{{cite c-seen-ttl M:RELAY:120}}
+{{cite c-dup-reply M:LPCOM:124-128}}
+{{cite c-master-resend M:LPP:39}}
+{{cite c-master-send M:LPP:64}}
+{{cite c-master-any logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/api/publish.nim:142-146}}
+{{cite c-first M:PM:299-308}}
+{{cite c-random M:PM:311-315}}
+{{cite c-shuffle M:PM:265-282}}
+{{cite c-v1-set fcecin/logos-delivery@2247b2596fcb4ae21f14cce72c3eaa923b14ad39:logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim:40 history}}
+{{cite c-v1-add fcecin/logos-delivery@2247b2596fcb4ae21f14cce72c3eaa923b14ad39:logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim:45-49 history}}
+{{cite c-v1-send fcecin/logos-delivery@2247b2596fcb4ae21f14cce72c3eaa923b14ad39:logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim:94-99 history}}
+{{cite c-v2-add T:LPP:40-44}}
+{{cite c-v2-send T:LPP:96-101}}
+{{cite c-select-lp fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/api/publish.nim:84-88}}
+{{cite c-exclude T:PM:372-384}}
+{{cite c-test T:T_SV:1033-1080}}
+{{cite c-print fcecin/fcecin.github.io@8df586b9e1d976e929e0dd24e7abd09bda89fb16:notes/2026-12-03-resend-needs-another-peer/evidence/print-resend-requests.patch:8-14}}
+{{cite c-patch fcecin/fcecin.github.io@8df586b9e1d976e929e0dd24e7abd09bda89fb16:notes/2026-12-03-resend-needs-another-peer/evidence/resend-adds-peer-after-success.patch:8-19}}
+{{ref c-pr-note https://github.com/fcecin/logos-delivery/pull/485|The text of the proposed change|so a node whose only lightpush peer is the configured one (`--lightpushnode`) sends no resend of a message that the configured peer accepted}}
+{{ref c-pr-note2 https://github.com/fcecin/logos-delivery/pull/485|The text of the proposed change|A resend that fails before its peer gets the message, for example at the dial, also adds that peer to `resendExclude`}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

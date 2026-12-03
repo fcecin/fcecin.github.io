@@ -1,0 +1,9 @@
+<p>{{m d-resends|In the two runs, the first resend went to the configured peer.}} {{m d-resends|With the first form of the rule, the second resend also went to the configured peer, and the second peer got no request. With the current form, the second resend went to the second peer.}} {{m d-runs|The file has 32 tests. With the current form each passed, and with the first form this test failed. These are the result lines of the two runs.}}</p>
+<pre id="d-runs" data-b="measured"><code>RESENDS-HEAD|run|form of the rule|patches|tests run|OK|FAILED|failed tests
+RESENDS|n5-print-current|the current form|print-resend-requests.patch|32|32|0|
+RESENDS|n5-print-first-form|the first form|print-resend-requests.patch and resend-adds-peer-after-success.patch|32|31|1|a Store miss resend goes to another lightpush peer after a failed resend
+RESEND|after the first resend|1|0|the current form
+RESEND|after the second resend|1|1|the current form
+RESEND|after the first resend|1|0|the first form
+RESEND|after the second resend|2|0|the first form
+RESENDS-CHECK|n5-print-first-form|tests/messaging/test_send_service_store_validation.nim(1082, 51): Check failed: (configuredRequests, discoveredRequests) == (1, 1)</code></pre>

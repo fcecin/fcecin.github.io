@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A retry after a reply limit can fail a message that is on the network</title>
+<meta name="description" content="A lightpush peer published a message and replied after 10.5 s. With a reply limit of 10 s, the retry went to a second peer, which refused the message as already seen, and the send failed.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A retry after a reply limit can fail a message that is on the network</h1>
+  <p class="meta">December 3, 2026. The code is logos-delivery. The test ran at <code>cbed6963</code> of <code>master</code>, and at <code>a938b589</code>, which is the last of four proposed commits on it. The second of the four adds a limit of 10 s for a lightpush reply. <span data-verified-commit="{{include ../verified-commit.txt}}" data-verified-date="2026-12-03">On December 3, 2026, each cited line of <code>master</code> had the same text at the newer head of <code>master</code>, <code>{{include ../verified-short.txt}}</code>.</span></p>
+</header>
+<main>
+
+<p class="result">{{m d-dup|A lightpush peer published a message and replied after 10.5 s. On <code>master</code> the send propagated at {{include n6-master-at.txt}} s. With a reply limit of 10 s, the client made a second attempt. A second peer already had the message from relay, and the send ended at 10.51 s with the error “Dropping already-seen message”.}} {{r c-test-handler c-dup-reply|The handler of the first peer replies only with success, and that error text is the reply of a lightpush service whose relay saw the message before.}} {{i|So the second attempt went to the second peer.}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<p data-b="none">Lightpush is the protocol with which a node asks a service node to publish its message. The service node publishes with relay, which sends the message to the other nodes of the network. In this note, a send is propagated when a lightpush peer replies with success.</p>
+
+<section>
+<h2>The belief</h2>
+<p>{{r c-nolimit|On <code>master</code>, the lightpush client reads the reply with no limit of its own.}} {{m d-dup|In the test on <code>master</code>, a send to a peer that gave no reply ended 600 s after the send, with an error.}} {{r c-limit c-limitfield c-limitconst c-dialtimeout-t|A proposed change ends the write of a request and the read of its reply after 10 s.}} {{r c-limit-fail c-internal c-request-faults c-lp-record c-order|The client then returns an error for the attempt, with a status code that is not an error of the request. It records a failed request to the peer, and the selection puts a peer with a failed request after the others.}}</p>
+<p>{{n|The belief behind the limit was that it only helps, because the next attempt goes to another peer.}} {{r c-v2-limit|An earlier saved version of the change had a limit of 5 s.}}</p>
+<p>{{n|The belief has a gap. A limit ends the wait of the client. It does not say if the peer got the request and published the message.}}</p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p>{{r c-test-service c-test-client c-edge-norelay|The test runs each send through the real send service and the real lightpush processor. The client is an Edge node, and the Edge mode sets relay to off.}} {{r c-test-nodes c-test-handler c-test-b|Peer A and peer B are relay nodes with a connection to each other. A has a lightpush handler that publishes the message through its relay, or does not, and that then replies late or never. B has the lightpush service of the tree.}} {{r c-test-addb|The test adds B to the peer store of the client 20 ms after the send, when the first attempt has selected A.}} {{r c-test-relay c-test-relay-stop|The test waits until relay works between A and B in the two directions, and it stops with an error if relay does not work in 20 s.}} {{r c-test-client c-test-loop|Each send has a new client and new peers.}}</p>
+<div class="scroll">
+<table id="d-dup" data-b="measured">
+  <caption>Three sends at each of two commits. Each time is in seconds after the send.</caption>
+  <thead><tr><th>Commit</th><th>Peer A</th><th>Reply limit</th><th class="n">The relay of B gets the message at</th><th class="n">Attempts</th><th>Last event</th><th class="n">At</th></tr></thead>
+  <tbody>
+{{include n6-rows.html}}
+  </tbody>
+</table>
+</div>
+<p>{{m d-dup|With the limit, the two sends in which A published the message ended with the error “Dropping already-seen message”, after two attempts. B had the message from relay less than 0.1 s after the send.}} {{m d-dup|The send in which A did not publish also had two attempts, and it propagated at 10.51 s. In that send, the relay of B got the message at 10.51 s.}} {{i|That is the publish of B for the second attempt, because A did not publish.}} {{n|So the limit does what the belief says for a peer that does nothing with the request. For a peer that publishes and replies late, it changes a propagated message to an error.}}</p>
+<p>{{r c-retry-interval c-retry-loop c-test-tick c-test-start|The retry loop of the send service makes its attempts at an interval of 1 s. The test makes the send 0.5 s after the start of that loop, so a tick of the loop comes 10.5 s after the send.}} {{i|That tick made the second attempt, 0.5 s after the limit ended the first one.}}</p>
+<p>{{m d-dup|On <code>master</code>, the two sends in which A never replied ended at 600.01 s and at 600.00 s with the error “Unable to send within the delivery window”, after one attempt.}} {{r c-window c-window-fail|A send makes no new attempt after its message is 15 s old, and it then ends with that error text.}}</p>
+</section>
+
+<section>
+<h2>What ends the wait on master</h2>
+<p>{{r c-libp2p-lock c-withyamux c-yamux-default c-idle-loop c-idle-poll|logos-delivery at <code>cbed6963</code> uses nim-libp2p at <code>1854b737</code>. The node uses yamux with its default idle timeouts of 5 min, and the idle check of a libp2p stream runs one time in each timeout.}} {{m d-wait|In the run with peers that answer a ping, the log of the send has no line of a failed round of the keepalive. The lightpush client failed its read with the error “Stream Reset!” 600.73 s after the start of the keepalive of the client, and the send ended.}} {{i|The first idle check sees the write of the request, and the second check resets the stream. That agrees with the 600 s of the test.}}</p>
+<p>{{r c-test-nodes|In the runs of the table, A and B answer the ping of the client.}} {{r c-noping|In one more run on <code>master</code>, they did not.}} {{m d-noping|The two sends in which A never replied then ended at 39.30 s.}}</p>
+<p>{{r c-keepalive-loop c-keepalive-count c-keepalive-kill c-keepalive-ping c-keepalive-fail|In each round, the keepalive of the node sleeps for its period, and then it reads a count of failed rounds. When the count is more than two, it closes all the connections of the node. If not, it pings its peers, and it adds one to the count when no ping gets an answer.}} {{m d-wait|In the run, the period of the keepalive was 10 s. Its rounds failed 10.00 s, 20.00 s and 30.00 s after its start, and the fourth round closed the connections at 40.00 s. The lightpush client failed its read with the error “Stream Reset!” at 40.00 s, and the send ended.}} {{i|So on <code>master</code>, a peer that takes a request and answers nothing more holds a send for about 40 s, when no other peer of the client answers a ping. A peer that still answers a ping holds it for 10 min.}}</p>
+<div class="scroll">
+<table id="d-noping" data-b="measured">
+  <caption>The three sends on <code>master</code>, with peers that do not answer a ping</caption>
+  <thead><tr><th>Commit</th><th>Peer A</th><th>Reply limit</th><th class="n">The relay of B gets the message at</th><th class="n">Attempts</th><th>Last event</th><th class="n">At</th></tr></thead>
+  <tbody>
+{{include n6-noping-rows.html}}
+  </tbody>
+</table>
+</div>
+<div class="scroll">
+<table id="d-wait" data-b="measured">
+  <caption>Log lines of the client in the send “A publishes, and never replies” on <code>master</code>, in the two runs</caption>
+  <thead><tr><th>Run</th><th class="n">Seconds after the start of the keepalive</th><th>Log text</th><th>Fields of the log line</th></tr></thead>
+  <tbody>
+{{include n6-wait-rows.html}}
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>Why the second peer refuses</h2>
+<p>{{r c-relay-seen c-seen-ttl|Relay refuses to publish a message that it saw in the last 2 min.}} {{r c-dup-reply|The lightpush service gives that refusal the status code <code>INVALID_MESSAGE</code> and the text “Dropping already-seen message”.}} {{r c-send-codes|The send processor retries after five status codes. <code>INVALID_MESSAGE</code> is not one of them, so the send ends with an error.}}</p>
+<p>{{r c-invalid-reply|The same status code is also the answer for a message that is not valid.}} {{r c-wire-reply|The reply of a lightpush service has a status code and a text.}} {{i|So the status code alone does not say that the network has the message. Only the text says it.}}</p>
+<p>{{r c-seen-doc c-seen-set|<code>master</code> has a rule for this case. When the node receives its own message from the network, the send counts as propagated.}} {{r c-test-client c-edge-norelay|The client of the test is an Edge node, and the Edge mode sets relay to off.}} {{i|So it does not receive its message from the network, and the rule does not apply.}} {{r c-pr484|The text of the proposed change has a note for a peer that publishes the message and gives no reply.}}</p>
+</section>
+
+<section>
+<h2>What follows</h2>
+<p>{{m d-dup|A peer that publishes and never replies fails the send on <code>master</code> and with the limit, at 600 s and at 10.5 s. A peer that publishes and replies after 10.5 s fails the send only with the limit.}} {{i|In each of these sends the first request did its work, and the client could not know it when that attempt ended. A retry after such a request is a second publish of the same message.}} {{i|So a client that has a reply limit must read “already seen” on a retry as a propagated message.}} {{i|A longer limit makes the case less frequent. It does not remove it.}}</p>
+<p>{{n|A reading of “already seen” as propagated gives a service no new power. A service can already answer with success for a message that it did not publish.}}</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The test has no RLN and one shard, and its nodes are on one machine.</li>
+  <li>Each run was made one time.</li>
+  <li>No test ran a client that has a subscription for the content topic of its message.</li>
+  <li>No test ran a change that reads “already seen” as propagated.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Clone <code>https://github.com/fcecin/logos-delivery</code>, which has the two commits, and check out <code>a938b589f419f7571de69d461aac4debfb4a0fef</code>. For <code>master</code>, check out <code>cbed6963e9f6e9eba73c0b43ff3bbe90291f7786</code>.</li>
+  <li>Copy <a href="evidence/test_note_duplicate_reply.nim">test_note_duplicate_reply.nim</a> to <code>tests/messaging/</code>.</li>
+  <li>Run <code>POSTGRES=1 make test tests/messaging/test_note_duplicate_reply.nim</code>. The test prints one line for each send, and it checks no result of a send. On <code>master</code> it takes about 20 min, because two sends wait 10 min.</li>
+  <li>For the run with peers that do not answer a ping, apply <a href="evidence/no-ping.patch">no-ping.patch</a> with <code>git apply</code> before the run.</li>
+</ol>
+<p>{{m d-dup|On December 3, 2026, these steps ran in a new clone of the repository, with one checkout for each commit.}} {{n|<a href="evidence/duplicate-reply.table.txt">duplicate-reply.table.txt</a> has the lines that the test printed in the three runs. <a href="evidence/end-of-wait.table.txt">end-of-wait.table.txt</a> has the log lines of the last table, and <a href="evidence/end-of-wait.py">end-of-wait.py</a> made that file from the logs of the two runs on <code>master</code>.}}</p>
+</section>
+
+<section>
+<h2>Corrections</h2>
+<p data-b="none">December 3, 2026, a second correction. An earlier form said that the node closes its connections after more than two failed rounds of the keepalive, which gives 30 s and not the 39.30 s of the run. The keepalive reads its count at the start of the next round, and the note now has the log lines of the run. An earlier form also said that the client cannot know that the network has the message. The status code does not say it, and the text of the reply does.</p>
+<p data-b="none">December 3, 2026. In the first form of this note, three sentences showed code of a template in the place of their numbers, which are 10.51 s, 600.01 s, 600.00 s and 39.30 s. A reader with no knowledge of the work found it, and the checks of the site now look for such code. The first form also said that a reply limit creates a request that did its work and looks like a failure. <code>master</code> has that result too, for a peer that publishes and never replies. The limit adds it for a reply that is only late.</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-nolimit M:LPC:60-62}}
+{{cite c-limit T:LPC:74-83}}
+{{cite c-limit-fail T:LPC:84-93}}
+{{cite c-internal T:LPCOM:101-105}}
+{{cite c-request-faults T:LPC:31-41}}
+{{cite c-lp-record T:LPC:151-155}}
+{{cite c-order T:PM:337-344}}
+{{cite c-limitfield T:LPC:26}}
+{{cite c-limitconst T:LPC:19-21}}
+{{cite c-dialtimeout-t T:PM:62}}
+{{cite c-v2-limit fcecin/logos-delivery@87a333bfbfa184a0e71fb0baa302cbfb21e9e375:logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim:12-13 history}}
+{{cite c-test-service fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim:174-178}}
+{{cite c-test-client fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim:63-67}}
+{{cite c-edge-norelay logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/api/conf/modes.nim:52-56}}
+{{cite c-test-b fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim:126-130}}
+{{cite c-test-addb fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim:192-198}}
+{{cite c-test-relay-stop fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim:149-150}}
+{{cite c-test-loop fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim:274-275}}
+{{cite c-test-start fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim:178-179}}
+{{cite c-retry-interval T:SS:42-44}}
+{{cite c-retry-loop T:SS:488-492}}
+{{cite c-test-handler fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim:107-124}}
+{{cite c-test-relay fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim:131-134}}
+{{cite c-test-nodes fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim:75-88}}
+{{cite c-test-tick fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim:36-38}}
+{{cite c-window M:SS:24-27}}
+{{cite c-window-fail M:SS:391-401}}
+{{cite c-noping fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/no-ping.patch:7-8}}
+{{cite c-libp2p-lock logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:nimble.lock:633-635}}
+{{cite c-withyamux M:WS:131}}
+{{cite c-yamux-default P:BUILDERS:227-232}}
+{{cite c-idle-loop P:CONN:137-144}}
+{{cite c-idle-poll P:CONN:114-116}}
+{{cite c-keepalive-loop logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/health_monitor/node_health_monitor.nim:641-643}}
+{{cite c-keepalive-kill logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/health_monitor/node_health_monitor.nim:658-665}}
+{{cite c-keepalive-ping logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/health_monitor/node_health_monitor.nim:685-686}}
+{{cite c-keepalive-count logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/health_monitor/node_health_monitor.nim:637}}
+{{cite c-keepalive-fail logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/health_monitor/node_health_monitor.nim:696-698}}
+{{cite c-relay-seen T:RELAY:830-831}}
+{{cite c-seen-ttl T:RELAY:120}}
+{{cite c-dup-reply T:LPCOM:124-128}}
+{{cite c-invalid-reply T:LPCOM:140-144}}
+{{cite c-wire-reply fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/waku_lightpush/rpc.nim:49-53}}
+{{cite c-send-codes T:LPP:85-93}}
+{{cite c-seen-doc M:SS:494-499}}
+{{cite c-seen-set M:SS:719-723}}
+{{ref c-pr484 https://github.com/fcecin/logos-delivery/pull/484|The text of the proposed change|A lightpush peer can publish the message and give no reply, so the next lightpush peer can refuse the message as already seen}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

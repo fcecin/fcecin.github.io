@@ -1,0 +1,30 @@
+<ol data-b="none">
+  <li>Clone <code>https://github.com/fcecin/logos-delivery</code>, and check out the commit <code>a938b589f419f7571de69d461aac4debfb4a0fef</code>.</li>
+  <li>Copy <a href="evidence/test_audit_20s_sweep.nim">test_audit_20s_sweep.nim</a> to <code>tests/messaging/</code>.</li>
+  <li>Run <code>POSTGRES=1 make test tests/messaging/test_audit_20s_sweep.nim</code>. The test prints one line for each send, and it asserts nothing.</li>
+</ol>
+<p>{{m d-repro|On December 3, 2026, these steps ran in a new clone of the public commit, with the test file from this page. The run also set <code>NIM_PARAMS=--parallelBuild:12</code>, which is an option of the build.}} {{m d-repro|Each of the 16 sends had the same last event and the same number of attempts as in the first run, and no time of a last event differed by more than 0.01 s.}}</p>
+<div class="scroll">
+<table id="d-repro" data-b="measured">
+  <caption>The last event of each send in the two runs</caption>
+  <thead><tr><th>Series</th><th class="n">Age at the send</th><th class="n">Dial delay</th><th class="n">Reply</th><th>First run</th><th class="n">Attempts</th><th class="n">At</th><th>Second run</th><th class="n">Attempts</th><th class="n">At</th></tr></thead>
+  <tbody>
+    <tr><td>A</td><td class="n">0.0</td><td class="n">0.0</td><td class="n">never</td><td>Propagated</td><td class="n">2</td><td class="n">10.51</td><td>Propagated</td><td class="n">2</td><td class="n">10.50</td></tr>
+    <tr><td>A</td><td class="n">0.0</td><td class="n">2.0</td><td class="n">never</td><td>Propagated</td><td class="n">2</td><td class="n">12.51</td><td>Propagated</td><td class="n">2</td><td class="n">12.51</td></tr>
+    <tr><td>A</td><td class="n">0.0</td><td class="n">4.0</td><td class="n">never</td><td>Propagated</td><td class="n">2</td><td class="n">14.51</td><td>Propagated</td><td class="n">2</td><td class="n">14.51</td></tr>
+    <tr><td>A</td><td class="n">0.0</td><td class="n">4.3</td><td class="n">never</td><td>Propagated</td><td class="n">2</td><td class="n">14.51</td><td>Propagated</td><td class="n">2</td><td class="n">14.51</td></tr>
+    <tr><td>A</td><td class="n">0.0</td><td class="n">4.7</td><td class="n">never</td><td>Error</td><td class="n">1</td><td class="n">15.51</td><td>Error</td><td class="n">1</td><td class="n">15.51</td></tr>
+    <tr><td>A</td><td class="n">0.0</td><td class="n">5.5</td><td class="n">never</td><td>Error</td><td class="n">1</td><td class="n">15.55</td><td>Error</td><td class="n">1</td><td class="n">15.55</td></tr>
+    <tr><td>A</td><td class="n">0.0</td><td class="n">8.0</td><td class="n">never</td><td>Error</td><td class="n">1</td><td class="n">18.05</td><td>Error</td><td class="n">1</td><td class="n">18.05</td></tr>
+    <tr><td>A</td><td class="n">0.0</td><td class="n">9.5</td><td class="n">never</td><td>Error</td><td class="n">1</td><td class="n">19.55</td><td>Error</td><td class="n">1</td><td class="n">19.55</td></tr>
+    <tr><td>A</td><td class="n">0.0</td><td class="n">10.5</td><td class="n">never</td><td>Propagated</td><td class="n">2</td><td class="n">10.51</td><td>Propagated</td><td class="n">2</td><td class="n">10.51</td></tr>
+    <tr><td>B</td><td class="n">0.0</td><td class="n">0.0</td><td class="n">9.5</td><td>Propagated</td><td class="n">1</td><td class="n">9.59</td><td>Propagated</td><td class="n">1</td><td class="n">9.59</td></tr>
+    <tr><td>B</td><td class="n">0.0</td><td class="n">8.0</td><td class="n">9.0</td><td>Propagated</td><td class="n">1</td><td class="n">17.09</td><td>Propagated</td><td class="n">1</td><td class="n">17.09</td></tr>
+    <tr><td>B</td><td class="n">0.0</td><td class="n">6.0</td><td class="n">10.5</td><td>Error</td><td class="n">1</td><td class="n">16.05</td><td>Error</td><td class="n">1</td><td class="n">16.05</td></tr>
+    <tr><td>C</td><td class="n">4.3</td><td class="n">0.0</td><td class="n">never</td><td>Propagated</td><td class="n">2</td><td class="n">14.81</td><td>Propagated</td><td class="n">2</td><td class="n">14.80</td></tr>
+    <tr><td>C</td><td class="n">4.7</td><td class="n">0.0</td><td class="n">never</td><td>Error</td><td class="n">1</td><td class="n">15.21</td><td>Error</td><td class="n">1</td><td class="n">15.21</td></tr>
+    <tr><td>C</td><td class="n">10.0</td><td class="n">0.0</td><td class="n">never</td><td>Error</td><td class="n">1</td><td class="n">20.05</td><td>Error</td><td class="n">1</td><td class="n">20.05</td></tr>
+    <tr><td>C</td><td class="n">10.0</td><td class="n">0.0</td><td class="n">1.0</td><td>Propagated</td><td class="n">1</td><td class="n">11.09</td><td>Propagated</td><td class="n">1</td><td class="n">11.09</td></tr>
+  </tbody>
+</table>
+</div>

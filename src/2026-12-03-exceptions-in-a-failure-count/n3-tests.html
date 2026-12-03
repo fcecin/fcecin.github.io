@@ -1,0 +1,11 @@
+  <li>a connect that the node aborts counts no failed dial</li>
+  <li>a connect with no free outgoing slot counts no failed dial</li>
+  <li>a dial that the node aborts counts no failed dial</li>
+  <li>a dial waits for a cancelled dial of the same peer that holds the last slot (the fifth version only)</li>
+  <li>a dial waits for a dial of the same peer that holds the last slot</li>
+  <li>a dial with no address counts no failed dial</li>
+  <li>a dial with no address uses an open connection</li>
+  <li>a dial with no free outgoing slot counts no failed dial</li>
+  <li>a forced dial with no free outgoing slot connects</li>
+  <li>a full outbound connection pool counts each attempt and no failed dial (the fifth version only)</li>
+  <li>a send with no free outgoing slot gives the next attempt to a connected peer</li>

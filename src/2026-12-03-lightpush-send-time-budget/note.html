@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The time budget of a lightpush send</title>
+<meta name="description" content="With a first lightpush peer that gives no reply, a logos-delivery send with a proposed reply limit reached a second peer only when the request got to the first peer at a message age of 4.39 s or less. Sixteen measured sends, a model and the cited code.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>The time budget of a lightpush send</h1>
+  <p class="meta">December 3, 2026. The code is logos-delivery. <code>a938b589</code> is the head of four proposed changes, which are four commits on <code>cbed6963</code> of <code>master</code>. The second of them adds the limit of 10 s for a lightpush reply. The test ran at <code>a938b589</code>. <span data-verified-commit="{{include ../verified-commit.txt}}" data-verified-date="2026-12-03">On December 3, 2026, each cited line of <code>master</code> had the same text at the newer head of <code>master</code>, <code>{{include ../verified-short.txt}}</code>.</span></p>
+</header>
+<main>
+
+<p class="result">{{m d-sweep|In 11 measured sends at the commit <code>a938b589</code> of a proposed change, a first lightpush peer got the request and gave no reply. The send reached a second peer when the request got to the first peer at a message age of 4.39 s or less (5 sends). It failed at 4.79 s or more (6 sends).}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note on the real code. “model” is a result of the model. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<p data-b="none">Lightpush is the protocol with which a node asks a service node to publish its message. A dial opens a connection or a stream to a peer. An attempt is one dial and one request. A message is propagated when a lightpush peer accepts it.</p>
+
+<section>
+<h2>What was expected</h2>
+<p>{{r c-window|A node tries to send a message while the message is at most 15 s old.}} {{r c-nolimit|On <code>master</code>, the lightpush client reads the reply with no limit of its own.}} {{r c-limit c-limitfield c-limitconst c-dialtimeout-t|A proposed change ends the write of a request and the read of its reply after 10 s.}}</p>
+<p>{{r c-pr484|The text of that change says that the send can then go out through another lightpush peer.}} {{n|The arithmetic looks simple. A peer that gives no reply uses 10 s, and 5 s are left for the next peer.}}</p>
+<p>{{m d-sweep|The measurement shows that the arithmetic is correct only when the request gets to the first peer early.}} {{r c-client-dial c-exchange|The client dials first, and the 10 s start after the dial.}} {{r c-loop c-retrynow c-retryloop|The next attempt then waits for a tick of the retry loop.}}</p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p>{{r c-test-setup|The test runs each send through the real send service and the real lightpush processor. Peer A is behind a TCP proxy that holds each connection for a set time before it forwards a byte, so the dial to A succeeds late. The lightpush handler of A replies late or never. Peer B replies at once, and the client learns B after the first attempt selected A.}} {{r c-test-tick|The test starts each send 0.5 s after the send service, so the first tick of the retry loop comes 0.5 s after the send.}} {{m d-sweep|Sixteen sends ran, at the commit <code>a938b589</code>.}} {{r c-test-request|The handler of A records the time of its first request.}} {{m d-sweep|In each send, the request reached A 0.08 s or 0.09 s after the end of the dial delay.}} {{r c-test-client|The client of the test is a node with relay, and the test gives its send service the lightpush processor.}}</p>
+<p data-b="none">The columns “Request reaches A”, “At” and “Model” are ages of the message in seconds. “Dial delay” and “Reply” are durations in seconds. An attempt includes its dial, so the send with a dial of 10.5 s has two attempts and no request to A.</p>
+
+<div class="row" data-b="none">
+  <span>Show</span>
+  <label for="q-series">Series</label>
+  <select id="q-series">
+    <option value="">All</option>
+    <option value="A">A, the dial delay changes</option>
+    <option value="B">B, the first peer replies late</option>
+    <option value="C">C, the age at the send changes</option>
+  </select>
+  <label for="q-event">Last event</label>
+  <select id="q-event">
+    <option value="">All</option>
+    <option>Propagated</option>
+    <option>Error</option>
+  </select>
+  <span id="q-count"></span>
+</div>
+<div class="scroll">
+<table id="d-sweep" data-b="measured">
+  <caption>The 16 measured sends</caption>
+  <thead><tr>
+    <th>Series</th><th class="n">Age at the send</th><th class="n">Dial delay</th><th class="n">Reply</th>
+    <th class="n">Request reaches A</th><th class="n">Attempts</th><th>Last event</th><th class="n">At</th><th class="n">Model</th>
+  </tr></thead>
+  <tbody>
+{{include n1-rows.html}}
+  </tbody>
+</table>
+</div>
+<p>{{m d-sweep|Each error has the text “Unable to send within the delivery window”.}}</p>
+
+<figure>
+  <div class="legend" aria-hidden="true">
+    <span><svg viewBox="0 0 22 14"><circle class="g-good" cx="11" cy="7" r="6"/></svg>Propagated through the second peer</span>
+    <span><svg viewBox="0 0 22 14"><path class="g-critical" d="M11 0.5 L17.5 7 L11 13.5 L4.5 7 Z"/></svg>Error</span>
+    <span><svg viewBox="0 0 22 14"><line class="g-model" x1="2" y1="7" x2="20" y2="7"/></svg>Model</span>
+  </div>
+  <svg id="chart" class="wide" viewBox="0 0 960 384" role="img" aria-label="The age of the message at the last event of nine sends, by the dial delay of the first peer. The table has each value."></svg>
+  <figcaption data-b="none">The nine sends of series A, by the dial delay of the first peer. The line is the model.</figcaption>
+</figure>
+<p>{{m d-sweep|The failed sends of series A are in a band of dial delays, from 4.7 s to 9.5 s.}} {{m d-sweep|A dial of 10.5 s reached its limit at 10 s and failed, and the second attempt then propagated at 10.5 s.}} {{o|The lower edge of the band is between 4 s and 5 s, and its place depends on the time of the retry tick.}} {{n|Each send of the test had its first tick at 0.5 s.}}</p>
+<p>{{m d-sweep|A slow dial is not necessary. In series C the dial takes no time, and the message is already old when the first attempt starts.}} {{r c-test-age|Series C gives the message an old timestamp.}} {{r c-mixwindow|A send with the anonymity level <code>Preferred</code> uses mix for the first 10 s, and then it takes the plain path.}} {{i|So such a send fails when mix does not send the message in its 10 s, and the first lightpush peer then gives no reply.}} {{n|No mix node ran.}}</p>
+</section>
+
+<section>
+<h2>The rule that the 16 sends follow</h2>
+<ol>
+  <li>{{r c-loop c-failexpired c-timedout c-window-default|An attempt can start while the message is at most 15 s old. The loop checks the window before the admission, before the attempt, and after an attempt that did not propagate the message.}} {{m d-sweep|The loop does not end an attempt that runs. Eight sends had their last event after 15 s, and one of them propagated at 17.09 s.}}</li>
+  <li>{{r c-client-dial c-exchange|The client dials, and then the request has 10 s for its write and its reply.}} {{r c-dialfut c-dial-default c-dialtimeout-t|The dial has its own limit of 10 s.}}</li>
+  <li>{{r c-loop c-retrynow c-retryloop c-retry|The next attempt starts at the next tick of the retry loop, and the ticks are 1 s apart.}}</li>
+</ol>
+<p>{{m d-sweep|These three rules give the last event of each of the 16 sends, and no time differs from them by more than 0.09 s.}}</p>
+
+<div class="device" data-basis="measured" data-check="check.mjs">
+  <p data-b="none">Set a send, or load a measured one.</p>
+  <div class="controls">
+    <div class="control">
+      <div class="control-head"><label for="c-dial">Dial delay of the first peer</label><output id="o-dial" for="c-dial"></output></div>
+      <input id="c-dial" type="range" min="0" max="12" step="0.1">
+    </div>
+    <div class="control">
+      <div class="control-head"><label for="c-reply">Reply of the first peer</label><output id="o-reply" for="c-reply"></output></div>
+      <input id="c-reply" type="range" min="0" max="12" step="0.1">
+      <label class="check"><input id="c-never" type="checkbox"> The first peer never replies</label>
+    </div>
+    <div class="control">
+      <div class="control-head"><label for="c-age">Age of the message at the first attempt</label><output id="o-age" for="c-age"></output></div>
+      <input id="c-age" type="range" min="0" max="12" step="0.1">
+    </div>
+    <div class="control">
+      <div class="control-head"><label for="c-tau">Time from the send to the first retry tick</label><output id="o-tau" for="c-tau"></output></div>
+      <input id="c-tau" type="range" min="0.05" max="1" step="0.05">
+      <label class="check"><input id="c-one" type="checkbox"> One limit of 10 s for the dial and the request together (option 2 below)</label>
+    </div>
+  </div>
+  <div class="row" id="presets" data-b="none"><span>Measured sends</span></div>
+  <figure>
+    <svg id="timeline" class="wide" viewBox="0 0 960 204" role="img" aria-labelledby="outcome"></svg>
+    <div class="legend" aria-hidden="true">
+      <span><svg viewBox="0 0 22 14"><rect class="g-dial" x="1" y="2" width="20" height="10" rx="3"/></svg>Dial</span>
+      <span><svg viewBox="0 0 22 14"><rect class="g-request" x="1" y="2" width="20" height="10" rx="3"/></svg>Request that waits for a reply</span>
+      <span><svg viewBox="0 0 22 14"><line class="g-wait" x1="2" y1="7" x2="20" y2="7"/></svg>Wait for the retry tick</span>
+      <span><svg viewBox="0 0 22 14"><circle class="g-good" cx="11" cy="7" r="6"/></svg>Propagated</span>
+      <span><svg viewBox="0 0 22 14"><path class="g-critical" d="M11 0.5 L17.5 7 L11 13.5 L4.5 7 Z"/></svg>Error</span>
+    </div>
+  </figure>
+  <div class="readout" aria-live="polite" data-b="none">
+    <div class="outcome" id="outcome"></div>
+    <ol id="steps"></ol>
+    <div class="measured" id="measured"></div>
+  </div>
+  <p>{{r c-check|The device uses the three rules. The script <a href="check.mjs">check.mjs</a> fails when the rules give another last event for a measured send of the two runs, or a time that differs by more than 0.1 s.}} {{m d-sweep|The largest difference is 0.09 s.}} {{n|A setting that is not a measured send shows a result of the model.}}</p>
+</div>
+</section>
+
+<section>
+<h2>Where the 15 s come from</h2>
+<p>{{r c-window|The comment of <code>DeliveryWindow</code> gives the reason for 15 s. Store and RLN validators refuse a message more than 20 s off their clock.}} {{r c-archive c-rlngap|The archive and the RLN code each have a constant of 20 s.}} {{r c-window-before c-window-commit|At the parent of the commit that set 15 s, the window was 1 min.}} {{i|With a window of 1 min, a request of 10 s with no reply leaves time for more attempts.}}</p>
+<p>{{r c-dial-before c-dial-after c-dial-commit|The dial limit was 1 min at the parent of one commit, and 10 s at that commit. The message of the commit has only a title.}}</p>
+<p>{{i|The validators compare the timestamp with their clock when the message arrives. So an attempt that starts at 15 s and needs more than 5 s for its dial reaches the peer after 20 s.}} {{n|No test ran that case.}}</p>
+</section>
+
+<section>
+<h2>When a send opens a new connection</h2>
+<p>{{r c-connfirst c-prefer-default|The proposed change returns connected peers first.}} {{r c-slot|A peer in the service slot of the protocol is the first choice.}} {{i|So a send opens a new connection when the configured lightpush peer is not connected, or when each connected lightpush peer has a failed request.}}</p>
+<p>{{r c-optimistic|libp2p can return a new stream before the peer acknowledges the protocol.}} {{r c-diallock c-inorder c-dialer30 c-dialer-default c-identify|In a new dial, libp2p takes a lock for the peer, and it dials one address at a time. Its dial timeout is 30 s by default, and it waits for identify with the same value.}} {{r c-libp2p-pin|The node uses nim-libp2p 2.5.1, at the commit of the cited libp2p lines.}} {{r c-dialfut|The node ends its wait for the full dial at its own limit.}}</p>
+<p>{{m d-sweep|In the test, a dial that reached its limit ended 10 ms after the limit. The field <code>failedRequestA</code> of sweep.json has the time.}} {{r c-failed c-failedbackoff|After the failed send, the first peer has a failed request for 5 min, and the node returns it after the other peers.}}</p>
+</section>
+
+<section>
+<h2>Two other clients</h2>
+<p>{{r c-go c-go-call c-go-stream|go-waku makes one context of 10 s for a publish. Its request gets that context, and opens the stream with it.}} {{r c-js-conn c-js-limit c-js-race|js-waku makes a stream only on an open connection of the peer, and each retry task races a limit of 10 s.}} {{r c-resend c-resend-wrap c-storeq|logos-delivery also has one limit for a dial and its request together, for a resend (5 s) and for a Store validation query (15 s).}}</p>
+</section>
+
+<section>
+<h2>Options</h2>
+<ol>
+  <li>{{n|<b>Change the text only.</b> Keep the limit of the proposed change, and give the measured condition in its text.}}</li>
+  <li>{{i|<b>Use one limit of 10 s for the dial and the request together.</b> The band of the chart goes away, because an attempt then ends at most 10 s after it starts.}} {{i|It does not help a <code>Preferred</code> send, which starts its plain attempt at 10 s.}} {{i|It ends an attempt that propagates at <code>a938b589</code>. There, a peer that needs 8 s for the dial and 3 s for the reply propagates the message at 11 s. With one limit, that attempt ends at 10 s, and the send goes to the second peer.}}</li>
+  <li>{{i|<b>Use 5 s for the reply.</b> With the first tick at 0.5 s, the band becomes 9.5 s to 10 s. A band stays.}}</li>
+</ol>
+<p>{{n|No test ran an option. The checkbox of the device shows option 2 with the model.}}</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul>
+  <li>{{n|No test of this note ran <code>master</code>. <a href="../2026-12-03-retry-after-reply-limit/">Another note</a> has that run. There, a send to a peer that gave no reply ended 600 s after the send.}} {{r c-withyamux c-yamux-default c-idle-loop c-idle-poll|The node uses yamux with its default idle timeouts of 5 min, and the idle check of a libp2p stream runs one time in each timeout.}}</li>
+  <li>{{n|No test ran a mix node or a resend after a Store miss.}}</li>
+  <li>{{n|No test measured dial times on a real network.}}</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+{{include n1-repro.html}}
+</section>
+
+<section>
+<h2>Files</h2>
+<ul>
+  <li data-b="none"><a href="evidence/sweep.json">sweep.json</a> has the 16 sends of the first run.</li>
+  <li>{{r c-test-poll|The times of A in that file come from a check every 5 ms, so they can be some milliseconds late.}}</li>
+  <li data-b="none"><a href="evidence/sweep-run1.table.txt">sweep-run1.table.txt</a> has the lines that the test printed in the first run.</li>
+  <li data-b="none"><a href="evidence/sweep-run2.json">sweep-run2.json</a> and <a href="evidence/sweep-run2.table.txt">sweep-run2.table.txt</a> have the second run.</li>
+  <li data-b="none"><a href="evidence/test_audit_20s_sweep.nim">test_audit_20s_sweep.nim</a> is the test.</li>
+  <li data-b="none"><a href="model.js">model.js</a> is the model of the device, and <a href="check.mjs">check.mjs</a> checks it against the measured sends.</li>
+</ul>
+</section>
+
+<section>
+<h2>Corrections</h2>
+<p data-b="none">December 3, 2026. The first form of this note inferred that a request with no reply waits about 10 min on <code>master</code>. A test of another note measured 600 s, and this note now links it.</p>
+<p data-b="none">December 3, 2026. Two earlier forms of the result gave the limit as “about 4.5 s after <code>send</code>”, and then as 4.3 s and 4.7 s. The first is a result of the model. The second gave dial delays in the place of request times. The measured request times are 4.39 s and 4.79 s, and the result is only for a first peer that gives no reply. On the same day, a reader with no knowledge of the work read the page. Each statement that its cited lines did not support got another source or a weaker mark.</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-window T:SS:24-27}}
+{{cite c-nolimit M:LPC:60-62}}
+{{cite c-limit T:LPC:83}}
+{{cite c-limitfield T:LPC:26}}
+{{cite c-limitconst T:LPC:19-21}}
+{{cite c-dialtimeout-t T:PM:62}}
+{{ref c-pr484 https://github.com/fcecin/logos-delivery/pull/484|The text of the proposed change|when a lightpush peer never replies, the send can still go out through another lightpush peer}}
+{{cite c-client-dial T:LPC:56-57}}
+{{cite c-exchange T:LPC:73-83}}
+{{cite c-loop T:SS:517-564}}
+{{cite c-retrynow T:SS:483-486}}
+{{cite c-failexpired T:SS:391-393}}
+{{cite c-timedout T:DT:135-139}}
+{{cite c-window-default T:SS:182}}
+{{cite c-retryloop T:SS:488-492}}
+{{cite c-retry T:SS:42-44}}
+{{cite c-mixwindow T:SS:29-31}}
+{{cite c-dialfut T:PM:600-603}}
+{{cite c-dial-default T:PM:583}}
+{{cite c-test-setup fcecin/fcecin.github.io@a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim:7-12}}
+{{cite c-test-tick fcecin/fcecin.github.io@a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim:36-38}}
+{{cite c-test-age fcecin/fcecin.github.io@a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim:195-199}}
+{{cite c-test-poll fcecin/fcecin.github.io@a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim:216-221}}
+{{cite c-test-request fcecin/fcecin.github.io@a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim:132-136}}
+{{cite c-test-client fcecin/fcecin.github.io@a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim:123-128}}
+{{cite c-check fcecin/fcecin.github.io@a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5:notes/2026-12-03-lightpush-send-time-budget/check.mjs:9-17}}
+{{cite c-archive M:ARCH:31}}
+{{cite c-rlngap M:RLNC:43}}
+{{cite c-window-before logos-messaging/logos-delivery@dd96189967ea7f70bd46d5041a85c9a3601e731c:logos_delivery/messaging/delivery_service/send_service/send_service.nim:23 history}}
+{{ref c-window-commit https://github.com/logos-messaging/logos-delivery/commit/318a9944b8a3470e8e9a266a70242f9bc8a2f07f|The commit that set the window to 15 s|return the message hash from send}}
+{{cite c-dial-before logos-messaging/logos-delivery@eac945a16aa5fed0c57da842f58ae01c667cf7ae:waku/v2/node/peer_manager/peer_manager.nim:35 history}}
+{{cite c-dial-after logos-messaging/logos-delivery@24a836804a90496b94a165908fd9b3d071a83714:waku/v2/node/peer_manager/peer_manager.nim:37 history}}
+{{ref c-dial-commit https://github.com/logos-messaging/logos-delivery/commit/24a836804a90496b94a165908fd9b3d071a83714|The commit that set the dial limit to 10 s|chore(p2p): unify dialpeer functions}}
+{{cite c-connfirst T:PM:338-339}}
+{{cite c-prefer-default T:PM:319}}
+{{cite c-slot T:PM:372-376}}
+{{cite c-failed T:PM:340}}
+{{cite c-failedbackoff T:PM:91-92}}
+{{cite c-optimistic P:DIALER:645-648}}
+{{cite c-diallock P:DIALER:594}}
+{{cite c-inorder P:DIALER:366}}
+{{cite c-dialer30 P:DIALER:43}}
+{{cite c-dialer-default P:DIALER:803}}
+{{cite c-identify P:DIALER:511}}
+{{cite c-libp2p-pin fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:nimble.lock:633-635}}
+{{cite c-go logos-messaging/logos-delivery-go@eb626e3b4a7f0b684e55f015eba74e3a74a36705:waku/v2/protocol/lightpush/waku_lightpush.go:338}}
+{{cite c-go-call logos-messaging/logos-delivery-go@eb626e3b4a7f0b684e55f015eba74e3a74a36705:waku/v2/protocol/lightpush/waku_lightpush.go:347}}
+{{cite c-go-stream logos-messaging/logos-delivery-go@eb626e3b4a7f0b684e55f015eba74e3a74a36705:waku/v2/protocol/lightpush/waku_lightpush.go:194-198}}
+{{cite c-js-conn logos-messaging/logos-delivery-js@0ca94f3c8beda0fba2962c3daae17b3ec689ae49:packages/core/src/lib/stream_manager/stream_manager.ts:68-76}}
+{{cite c-js-limit logos-messaging/logos-delivery-js@0ca94f3c8beda0fba2962c3daae17b3ec689ae49:packages/sdk/src/light_push/retry_manager.ts:27}}
+{{cite c-js-race logos-messaging/logos-delivery-js@0ca94f3c8beda0fba2962c3daae17b3ec689ae49:packages/sdk/src/light_push/retry_manager.ts:121-124}}
+{{cite c-resend M:LPP:11-12}}
+{{cite c-resend-wrap M:LPP:39-40}}
+{{cite c-storeq M:SS:50-52}}
+{{cite c-withyamux M:WS:131}}
+{{cite c-yamux-default P:BUILDERS:227-232}}
+{{cite c-idle-loop P:CONN:137-144}}
+{{cite c-idle-poll P:CONN:114-116}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+
+<script type="application/json" id="sweep">{{include n1-sweep.json}}</script>
+<script src="../../assets/autonotes.js"></script>
+<script src="model.js"></script>
+<script>
+(function () {
+  "use strict";
+  const { $, f1, f2, el } = an;
+  const { K, model } = sendBudget;
+  const cells = an.data("sweep");
+
+  // ---- The device ----
+  const dev = { age: 0, dial: 6, reply: null, tau: 0.5, one: false, replyValue: 9, preset: -1 };
+  const X0 = 112, X1 = 944, TMAX = 24;
+  const tx = (t) => X0 + (X1 - X0) * Math.min(t, TMAX) / TMAX;
+
+  function bar(svg, cls, textCls, from, to, y, label, tipText) {
+    const x = tx(from), w = Math.max(0, tx(to) - tx(from) - 2);
+    if (w <= 0) return;
+    el("rect", { class: cls + " mark", x, y, width: w, height: 20, rx: 4, tabindex: "0", "data-tip": tipText, role: "img", "aria-label": tipText.replace("|", ". ") }, svg);
+    // The label goes in the bar only when it fits.
+    if (label.length * 6.3 + 16 < w) el("text", { class: textCls, x: x + 8, y: y + 14, "pointer-events": "none" }, svg, label);
+  }
+
+  function drawDevice() {
+    const svg = $("timeline");
+    svg.replaceChildren();
+    const s = model(dev);
+    el("rect", { class: "g-window", x: tx(0), y: 30, width: tx(K.window) - tx(0), height: 128 }, svg);
+    for (const t of [0, 5, 10, 15, 20]) {
+      el("line", { class: t === K.window ? "g-axis" : "g-grid", x1: tx(t), x2: tx(t), y1: 30, y2: 158 }, svg);
+      el("text", { x: tx(t), y: 176, "text-anchor": "middle" }, svg, t + " s");
+    }
+    el("text", { x: tx(K.window) - 8, y: 22, "text-anchor": "end" }, svg, "The delivery window, 15 s from the message timestamp");
+    el("text", { class: "strong", x: 0, y: 76 }, svg, "First peer");
+    el("text", { class: "strong", x: 0, y: 126 }, svg, "Second peer");
+    el("text", { x: X1, y: 198, "text-anchor": "end" }, svg, "Age of the message");
+
+    const dialTime = s.dialEnd - dev.age;
+    bar(svg, "g-dial", "in-blue", dev.age, s.dialEnd, 62, "dial",
+      `${f1(dialTime)} s|Dial of the first peer${s.dialFailed ? ". It fails at its limit." : ""}`);
+    if (!s.dialFailed) {
+      bar(svg, "g-request", "in-orange", s.dialEnd, s.requestEnd, 62, "waits for a reply",
+        `${f1(s.requestEnd - s.dialEnd)} s|Request to the first peer`);
+    }
+    if (s.tick !== undefined && s.tick > s.end1) {
+      el("line", { class: "g-wait", x1: tx(s.end1) + 2, x2: tx(s.tick) - 2, y1: 122, y2: 122 }, svg);
+    }
+    const good = s.event === "Propagated";
+    const onSecondRow = s.via === "second" || (!good && s.tick !== undefined);
+    const mx = tx(s.at), my = onSecondRow ? 122 : 72;
+    an.marker(svg, good, mx, my, 9, `${f1(s.at)} s|${good ? "The message propagates through the " + s.via + " peer." : "The send fails."}`);
+    const left = mx > X1 - 170;
+    el("text", { class: "strong", x: left ? mx - 16 : mx + 16, y: onSecondRow ? my + 4 : my + 30, "text-anchor": left ? "end" : "start" }, svg,
+      good ? `Propagated at ${f1(s.at)} s` : `Error at ${f1(s.at)} s`);
+
+    // The readout says the same as the picture.
+    const outcome = $("outcome");
+    outcome.replaceChildren();
+    an.icon(good, outcome);
+    outcome.appendChild(document.createTextNode(good
+      ? `Propagated at ${f1(s.at)} s, through the ${s.via} peer.`
+      : `Error at ${f1(s.at)} s. Unable to send within the delivery window.`));
+    const steps = $("steps");
+    steps.replaceChildren();
+    for (const line of s.steps) an.h("li", {}, steps, line);
+    const c = cells[dev.preset];
+    $("measured").textContent = c
+      ? `Measured in the test. ${c.event} at ${f2(c.at)} s. The model gives ${f2(c.model)} s.`
+      : (dev.one ? "No test ran option 2. This is a result of the model." : "This is a result of the model.");
+
+    $("o-dial").textContent = f1(dev.dial) + " s";
+    $("o-reply").textContent = dev.reply === null ? "never" : f1(dev.reply) + " s after the request";
+    $("o-age").textContent = f1(dev.age) + " s";
+    $("o-tau").textContent = f2(dev.tau) + " s";
+    $("c-dial").value = dev.dial; $("c-age").value = dev.age; $("c-tau").value = dev.tau;
+    $("c-reply").value = dev.replyValue; $("c-reply").disabled = dev.reply === null;
+    $("c-never").checked = dev.reply === null; $("c-one").checked = dev.one;
+    for (const b of $("presets").querySelectorAll("button")) b.setAttribute("aria-pressed", String(Number(b.dataset.cell) === dev.preset));
+  }
+
+  function loadCell(i) {
+    const c = cells[i];
+    Object.assign(dev, { age: c.age, dial: c.dial, reply: c.reply, tau: c.tau, one: false, preset: i });
+    if (c.reply !== null) dev.replyValue = c.reply;
+    drawDevice();
+  }
+
+  function onInput(id, apply) {
+    $(id).addEventListener("input", (e) => { apply(e.target); dev.preset = -1; drawDevice(); });
+  }
+  onInput("c-dial", (t) => { dev.dial = Number(t.value); });
+  onInput("c-age", (t) => { dev.age = Number(t.value); });
+  onInput("c-tau", (t) => { dev.tau = Number(t.value); });
+  onInput("c-reply", (t) => { dev.replyValue = Number(t.value); dev.reply = dev.replyValue; });
+  onInput("c-never", (t) => { dev.reply = t.checked ? null : dev.replyValue; });
+  onInput("c-one", (t) => { dev.one = t.checked; });
+
+  const presets = [["Dial 4.3 s", 3], ["Dial 4.7 s", 4], ["Dial 9.5 s", 7], ["Dial 10.5 s", 8], ["Dial 8 s, reply after 9 s", 10], ["Age 10 s", 14]];
+  for (const [label, i] of presets) {
+    const b = an.h("button", { type: "button", "data-cell": i }, $("presets"), label);
+    b.addEventListener("click", () => loadCell(i));
+  }
+
+  // ---- The chart of series A ----
+  function drawChart() {
+    const svg = $("chart");
+    const L = 56, R = 936, T = 24, B = 326, XMAX = 11, YMAX = 22;
+    const cx = (d) => L + (R - L) * d / XMAX, cy = (t) => B - (B - T) * t / YMAX;
+    const at = (d) => model({ age: 0, dial: d, reply: null, tau: 0.5, one: false });
+    let lo = null, hi = null;
+    for (let d = 0; d <= XMAX; d += 0.01) if (at(d).event === "Error") { if (lo === null) lo = d; hi = d; }
+    el("rect", { class: "g-band", x: cx(lo), y: T, width: cx(hi) - cx(lo), height: B - T }, svg);
+    for (const t of [0, 5, 10, 15, 20]) {
+      el("line", { class: t === K.window ? "g-axis" : "g-grid", x1: L, x2: R, y1: cy(t), y2: cy(t) }, svg);
+      el("text", { x: L - 8, y: cy(t) + 4, "text-anchor": "end" }, svg, t + " s");
+    }
+    for (const d of [0, 2, 4, 6, 8, 10]) el("text", { x: cx(d), y: B + 18, "text-anchor": "middle" }, svg, d + " s");
+    el("text", { x: R, y: B + 40, "text-anchor": "end" }, svg, "Dial delay of the first peer");
+    el("text", { x: L, y: 14 }, svg, "Age of the message at the last event");
+    el("text", { x: L + 8, y: cy(K.window) - 7 }, svg, "15 s, the end of the delivery window");
+    el("text", { class: "strong", x: cx((lo + hi) / 2), y: T + 18, "text-anchor": "middle" }, svg, "The send fails (model)");
+    // The model, as one path with a break at each step.
+    let path = "", prev = null;
+    for (let d = 0; d <= XMAX + 1e-9; d += 0.02) {
+      const y = at(d).at;
+      path += (prev === null || Math.abs(y - prev) > 0.3 ? "M" : "L") + cx(d).toFixed(1) + " " + cy(y).toFixed(1) + " ";
+      prev = y;
+    }
+    el("path", { class: "g-model", d: path }, svg);
+    for (const c of cells.filter((c) => c.series === "A")) {
+      an.marker(svg, c.event === "Propagated", cx(c.dial), cy(c.at), 6,
+        `${c.event} at ${f2(c.at)} s|Measured. Dial delay ${f1(c.dial)} s. The model gives ${f2(c.model)} s.`);
+      if ([0, 9.5, 10.5].includes(c.dial)) {
+        el("text", { class: "strong", x: cx(c.dial) + (c.dial === 0 ? 10 : 0), y: cy(c.at) - 13, "text-anchor": c.dial > 10 ? "end" : c.dial === 0 ? "start" : "middle" }, svg, f2(c.at) + " s");
+      }
+    }
+  }
+
+  // ---- The query of the table. The rows are in the page, and the script hides rows and adds a button to each. ----
+  const rows = [...$("d-sweep").tBodies[0].rows];
+  $("d-sweep").tHead.rows[0].appendChild(document.createElement("th"));
+  rows.forEach((tr, i) => {
+    const c = cells[i];
+    const b = an.h("button", { type: "button", "aria-label": `Load this send in the device, series ${c.series}, dial delay ${f1(c.dial)} s` }, tr.insertCell(), "Load");
+    b.addEventListener("click", () => { loadCell(i); $("timeline").scrollIntoView({ block: "center" }); });
+  });
+  function query() {
+    const series = $("q-series").value, event = $("q-event").value;
+    let shown = 0;
+    rows.forEach((tr, i) => {
+      const c = cells[i];
+      const show = (!series || c.series === series) && (!event || c.event === event);
+      tr.hidden = !show;
+      if (show) shown++;
+    });
+    $("q-count").textContent = `${shown} of ${cells.length} sends`;
+  }
+  $("q-series").addEventListener("change", query);
+  $("q-event").addEventListener("change", query);
+
+  an.tips($("timeline"));
+  an.tips($("chart"));
+  drawChart();
+  query();
+  loadCell(4);
+  window.autonotes = { cells, model, constants: K };
+})();
+</script>
+</body>
+</html>
