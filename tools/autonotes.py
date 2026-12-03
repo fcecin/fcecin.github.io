@@ -48,6 +48,14 @@ def fetch(url):
     return r.stdout if r.returncode == 0 else None
 
 
+def api(path):
+    """A GitHub API answer as text, with the login of `gh` when it is available."""
+    r = run(['gh', 'api', path])
+    if r.returncode == 0:
+        return r.stdout
+    return fetch('https://api.github.com/' + path)
+
+
 def source(repo, commit, path):
     """The lines of a file at a commit, from a local clone or from GitHub."""
     d = local_repos().get(repo)
@@ -91,10 +99,7 @@ def ref_text(url):
     paths = [api] if kind == 'commit' else [api, api + '/comments?per_page=100', f'repos/{repo}/pulls/{key}/comments?per_page=100']
     parts = []
     for path in paths:
-        text = fetch('https://api.github.com/' + path)
-        if text is None:
-            r = run(['gh', 'api', path])
-            text = r.stdout if r.returncode == 0 else None
+        text = api(path)
         if text is None:
             continue
         d = json.loads(text)
@@ -424,7 +429,7 @@ def deny_list():
         d = json.loads(f.read_text())
         if d.get('repos') == repos and time.time() - d.get('at', 0) < 7 * 86400:
             return d
-    names, logins, emails = set(), set(), set()
+    names, logins, emails, missing = set(), set(), set(), []
     for repo in repos:
         local = local_repos().get(repo)
         if local:
@@ -434,21 +439,32 @@ def deny_list():
                 if len(parts) == 4:
                     names.update((parts[0], parts[2]))
                     emails.update((parts[1], parts[3]))
-        page = 1
-        while page <= 10:
-            text = fetch(f'https://api.github.com/repos/{repo}/contributors?per_page=100&page={page}')
-            try:
-                items = json.loads(text or '[]')
-            except ValueError:
-                items = []
-            if not isinstance(items, list) or not items:
-                break
-            logins.update(i['login'] for i in items if 'login' in i)
-            page += 1
+        for kind, pages in (('contributors', 10), ('commits', 5)):
+            for page in range(1, pages + 1):
+                text = api(f'repos/{repo}/{kind}?per_page=100&page={page}')
+                try:
+                    items = json.loads(text) if text else None
+                except ValueError:
+                    items = None
+                if not isinstance(items, list):
+                    missing.append(f'{repo} {kind}')
+                    break
+                if not items:
+                    break
+                for i in items:
+                    if kind == 'contributors':
+                        logins.add(i.get('login') or '')
+                    else:
+                        for who in ('author', 'committer'):
+                            logins.add((i.get(who) or {}).get('login') or '')
+                            person = (i.get('commit') or {}).get(who) or {}
+                            names.add(person.get('name') or '')
+                            emails.add(person.get('email') or '')
     clean = lambda xs, n: sorted({x.strip() for x in xs if len(x.strip()) >= n and '[bot]' not in x and x.strip() != 'GitHub'})
     d = {'repos': repos, 'at': time.time(), 'names': clean(names, 5), 'logins': clean(logins, 4),
-         'emails': clean((e for e in emails if 'noreply' not in e), 6)}
-    f.write_text(json.dumps(d))
+         'emails': clean((e for e in emails if 'noreply' not in e), 6), 'missing': missing}
+    if not missing:
+        f.write_text(json.dumps(d))
     return d
 
 
@@ -456,6 +472,8 @@ def leak_scan(problems):
     patterns = [l.strip() for l in (ROOT / 'tools' / 'leak-patterns.txt').read_text().split('\n') if l.strip() and not l.startswith('#')]
     allow = [l.strip() for l in (ROOT / 'tools' / 'leak-allow.txt').read_text().split('\n') if l.strip() and not l.startswith('#')]
     deny = deny_list()
+    for m in deny.get('missing', []):
+        problems.append(f'the list of author names is not complete, no answer for {m}')
     words = []
     for n in deny['names']:
         words.append((n, re.compile(r'(?<![\w-])' + re.escape(n) + r'(?![\w-])', re.I)))
