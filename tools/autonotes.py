@@ -284,12 +284,17 @@ def check_note(path, tree, problems):
     result = tree.root.find(lambda n: 'result' in n.classes())
     if not result or not result[0].text().strip():
         bad('no result sentence (class "result")')
-    # Each text of the note has a basis.
+    # Each text of the note has a basis, and no text has code of a template that did not run.
+    template = re.compile(r"""\{\{|\}\}|\$\{|'\s*\+\s*\w|[\w\]]\s*\+\s*'""")
     def texts(n):
         for k in n.kids:
             if isinstance(k, str):
                 if re.search(r'[A-Za-z]{3}', k) and not skipped(n) and basis_of(n)[0] is None:
                     bad(f'text with no basis: "{" ".join(k.split())[:70]}"')
+                if n.tag not in ('pre', 'code', 'script', 'style') and not any(u.tag in ('pre', 'code', 'script') for u in n.up()):
+                    m = template.search(k)
+                    if m:
+                        bad(f'text with template code: "{" ".join(k[max(0, m.start() - 25):m.end() + 25].split())}"')
             else:
                 texts(k)
     texts(main[0])
