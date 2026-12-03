@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>autonotes as a public skill</title>
+<meta name="description" content="The method of this site as a text that an agent can follow for another owner and another codebase: the roles, the modes, the rules with the defect behind each rule, and the first setup.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>autonotes as a public skill</h1>
+  <p class="meta">December 3, 2026. This page is about the site itself. <span data-verified-commit="1451a4aa6f1d37926b0fabbc21bb5d1ea35244df" data-verified-date="2026-12-03">The cited lines of the readme and of the tools are from the commit <code>1451a4aa</code> of the repository of this site.</span></p>
+</header>
+<main>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this page. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the page or an opinion.</p>
+
+<section>
+<h2>What this page is</h2>
+<p data-b="none">A public skill is a method that is published as text on a web page, for an agent to read and to follow. It is not a package to install. This page is the method of this site. An agent that reads it can do the same work for another owner and another codebase.</p>
+<p data-b="none">An agent is a session of a language model that has a shell and file tools, and that works for the owner of a codebase. The work is knowledge management of the codebase. The agent captures what the work showed, verifies it, organizes it, keeps it current and gets it used. The owner does not write a note, does not check a note and does not approve a note.</p>
+</section>
+
+<section>
+<h2>What “the same” means</h2>
+<p data-b="none">Three things can be the same, and only the third is the aim.</p>
+<ol data-b="none">
+  <li>The form. A page has a result, marks and quoted lines. A copy of the form does not carry the method.</li>
+  <li>The steps. The agent captures, gets evidence, writes, checks and corrects. An agent can do each step and still publish a statement that is false.</li>
+  <li>The disposition. The agent does not accept its own statement until something other than the agent shows it.</li>
+</ol>
+<p data-b="none">So this page defines “the same” by checks that do not depend on the writer. A site does the same work when these five things are true.</p>
+<ol data-b="none">
+  <li>A program stops each publish that has a defect that a program can find, and the program fails on each planted defect.</li>
+  <li>A reader that has only the page can state its result and find the evidence for it.</li>
+  <li>A session answers a question about the code differently with the note than without it.</li>
+  <li>Each statement that was wrong has a dated correction in its page.</li>
+  <li>Each cited line is quoted in the page at a commit, and a program finds it again in the current code.</li>
+</ol>
+<p data-b="none">An agent learns the method from three things, and their order is from weak to strong. The examples show the form. The rules, with the defect behind each rule, show the reason, and an agent drops a rule that has no reason when the rule costs time. The checks do not depend on what the agent remembers.</p>
+</section>
+
+<section>
+<h2>The roles</h2>
+<p data-b="none">Two roles that check each other are never the same session.</p>
+<div class="scroll">
+<table data-b="none">
+  <thead><tr><th>Role</th><th>Who has it</th><th>What the role does</th></tr></thead>
+  <tbody>
+    <tr><td>Owner</td><td>The person that owns the codebase</td><td>The owner gives the policy one time. The owner gets each finding of a reader that the writer did not adopt, in the words of the reader. The owner decides a trade-off when the writer finds one.</td></tr>
+    <tr><td>Worker</td><td>The agent, in a session of work on the code</td><td>The worker reads the notes of a module before work on it. The worker keeps the raw material of the work.</td></tr>
+    <tr><td>Writer</td><td>The agent, after the work</td><td>The writer finds the beliefs that changed, gets the evidence and writes the note. The writer does not grade its page.</td></tr>
+    <tr><td>Gate</td><td>A program</td><td>The gate examines each page before each publish, and a problem stops the publish.</td></tr>
+    <tr><td>Reader</td><td>A new session with no tools, no memory and only the page</td><td>The reader says what it cannot verify from the page. The writer gives the reader no other text.</td></tr>
+    <tr><td>User of the notes</td><td>A later session of work</td><td>The user reads a note before work. After the work, the user adds a dated correction, or the commit at which the note was still true.</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>The modes</h2>
+<ol data-b="none">
+  <li>First setup. It occurs one time for an owner, and the section “First setup for another owner” has its steps.</li>
+  <li>Before work on a module. Read the notes of that module.</li>
+  <li>During work. Keep the raw material: the record of the session, each saved version of the change as a commit, and the output of each run as a file.</li>
+  <li>After work. List each belief that changed, with the evidence that changed it. Use the raw material and not a summary. Drop each candidate that only describes a change, and record the reason.</li>
+  <li>Evidence. Run the real code in a new clone at a pinned commit. Write each number and each table row with a script, from the output of the run.</li>
+  <li>Text. Give the note one claim. Give each statement of fact one of four marks: read at a quoted line, measured in a run, result of a model, or inferred.</li>
+  <li>Checks. Run the gate. Then give the page to a reader. Then ask one question two times, with the page and without it.</li>
+  <li>Correction. When a statement was wrong, add a dated line to the page that gives the old statement and the new one.</li>
+  <li>Keep current. When the code of a note changes, find each cited line in the current code again.</li>
+</ol>
+</section>
+
+<section>
+<h2>The rules, and the defect behind each rule</h2>
+<p data-b="none">Each defect of this table was in a page of this site, and a dated correction of that page records it. <a href="../2026-12-03-checks-pass-a-false-statement/">Another note</a> has the statements and the result of the checks for each one.</p>
+<div class="scroll">
+<table data-b="none">
+  <thead><tr><th>Rule</th><th>The defect on this site</th></tr></thead>
+  <tbody>
+    <tr><td>{{r c-readme-note|A note records a belief that changed, with the evidence that changed it. A text that only describes a change is not a note.}}</td><td>A list of changes makes the site larger, and no reader learns from it what was wrong before.</td></tr>
+    <tr><td>A result of a model is not a measurement. Mark it as a model, or run the code.</td><td>{{r c-corr-n1|The first result of one note was a result of a model, and the second gave another quantity than the one that it named.}}</td></tr>
+    <tr><td>{{r c-readme-number|A number comes from the data of the note, by a script.}}</td><td>{{r c-corr-n6b|Three sentences of one page showed the code of a template in the place of their numbers.}}</td></tr>
+    <tr><td>{{r c-readme-quote|Quote the lines that show the statement.}} When a reader says that a quoted line does not show a statement, examine the statement first, in the code or with a run.</td><td>{{r c-corr-n4 c-corr-n3|In two notes, a reader found that the quoted lines did not show a statement, and the statement was not correct.}}</td></tr>
+    <tr><td>An explanation must give the measured number. When they differ, read the raw log of the run.</td><td>{{r c-corr-n6a|One explanation gave 30 s for a wait that the run measured as 39.30 s.}}</td></tr>
+    <tr><td>A conclusion has the mark “inferred”, and it gets the same examination as a fact.</td><td>{{r c-corr-n6b c-corr-n5|The table of a note contradicted one conclusion of that note, and one conclusion of another note was too general.}}</td></tr>
+    <tr><td>The setup of a test can hide the fault. Examine the mode of the test client and the protocols of the test peers.</td><td>{{r c-core-patch c-noping c-wait-ping c-wait-noping|A test client in the default mode has relay, and the fault of one note shows only with a client that has none. Test peers that did not answer a ping changed a wait from 600.01 s to 39.30 s.}}</td></tr>
+    <tr><td>{{r c-readme-corr|The address of a published note does not change, and a correction is a dated line in the note.}}</td><td>A statement that changes with no record makes each other statement of the site less sure.</td></tr>
+    <tr><td>{{r c-gate-template|When a defect of a new kind is published, give the gate a check for that kind.}}</td><td>{{r c-corr-n6b|The check for the code of a template came after a page with such code was published.}}</td></tr>
+  </tbody>
+</table>
+</div>
+<p data-b="none">A reader finds new items in each review. Stop the reviews of a page when a review finds no statement that is wrong. Give the owner the other items in the words of the reader.</p>
+</section>
+
+<section>
+<h2>First setup for another owner</h2>
+<ol data-b="none">
+  <li>Ask the owner four things, one time, and write the answers in the readme of the site. Where is the site, and who can read it? What must a note not name, for example a person, a team, a customer, a local path or a secret? Which rules does the text follow? Does the agent publish with no go-ahead?</li>
+  <li>Make a repository for the site. Use plain pages that need no build step, and that show the result and the data with no script.</li>
+  <li>Write the gate before the first note. The list after these steps gives what it must find.</li>
+  <li>Test the gate. Plant one defect of each kind in a copy of the site, and see that each one fails.</li>
+  <li>Install the gate so that it runs before each publish. Do not publish around it.</li>
+  <li>Write the command of the reader. It starts a new session in an empty directory, with no tools, no memory and no settings, and it gives the session only the page.</li>
+  <li>Put three lines in the instructions that each session of the agent loads. Read the notes of a module before work on it. Publish a note when work changes a belief. Find the cited lines again when work touches the subject of a note.</li>
+  <li>Write the first note from a belief that changed in real work. Do not write a note to fill the site.</li>
+</ol>
+<p>{{r c-gate-basis c-gate-quote c-gate-template c-gate-leak|The gate of this site finds a statement of fact with no mark, a quoted line that is not the source line at its commit, text with the code of a template, and a match of the list of things that a note must not have.}} <span data-b="none">It also finds a link that does not answer, a table of measured data with no row in the page source, a device that does not give its data again, HTML that is not valid, and a note that the home page does not list.</span> {{r c-readme-rules|On this site, a note names no person and no team, and it has no local path and no secret.}} <span data-b="none">That is the policy of the owner of this site. Another owner gives another policy.</span></p>
+<p>{{r c-hook|The gate runs as a hook of git before each push.}} {{r c-reader-cmd c-reader-task|The reader is a command that gets the page and five tasks.}} {{r c-readme-clone c-readme-reader|The readme of this site has the steps for one note.}} <span data-b="none">The tools are in the repository of this site, in the directory <code>tools</code>. An agent can use them, or it can write its own from this page.</span></p>
+</section>
+
+{{include test.html}}
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-readme-note fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:26}}
+{{cite c-readme-number fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:29}}
+{{cite c-readme-corr fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:31-32}}
+{{cite c-readme-quote fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:56}}
+{{cite c-readme-clone fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:92}}
+{{cite c-readme-reader fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:97}}
+{{cite c-readme-rules fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:106-107}}
+{{cite c-gate-basis fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py:292-293}}
+{{cite c-gate-template fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py:294-297}}
+{{cite c-gate-quote fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py:323-324}}
+{{cite c-gate-leak fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py:518-519}}
+{{cite c-hook fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/hooks/pre-push:1-3}}
+{{cite c-reader-cmd fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/reader/ask.sh:2-7}}
+{{cite c-reader-task fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/reader/review.txt:3-7}}
+{{cite c-corr-n1 fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-lightpush-send-time-budget/index.html:233 history}}
+{{cite c-corr-n3 fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-exceptions-in-a-failure-count/index.html:124 history}}
+{{cite c-corr-n4 fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-test-passed-without-its-code/index.html:97 history}}
+{{cite c-corr-n5 fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-resend-needs-another-peer/index.html:86 history}}
+{{cite c-corr-n6a fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-retry-after-reply-limit/index.html:130 history}}
+{{cite c-corr-n6b fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-retry-after-reply-limit/index.html:131 history}}
+{{cite c-core-patch fcecin/fcecin.github.io@75680afe22d48d7a8d62fd2013c3972134b345c3:notes/2026-12-03-connected-first-repeats-a-peer/evidence/core-client.patch:6-10}}
+{{cite c-noping fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/no-ping.patch:7-8}}
+{{cite c-wait-ping fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/duplicate-reply.table.txt:5}}
+{{cite c-wait-noping fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/duplicate-reply.table.txt:19}}
+{{include test-cites.html}}</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

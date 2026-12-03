@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The checks passed statements that the notes later corrected</title>
+<meta name="description" content="The notes of this site corrected seven published statements. The checks of the site, run again at each commit that had one of them, passed each time. A reader with only the page found most of the defects.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>The checks passed statements that the notes later corrected</h1>
+  <p class="meta">December 3, 2026. This page is about the site itself. <span data-verified-commit="1451a4aa6f1d37926b0fabbc21bb5d1ea35244df" data-verified-date="2026-12-03">The cited lines of the readme and of the tools are from the commit <code>1451a4aa</code> of the repository of this site.</span></p>
+</header>
+<main>
+
+<p class="result"><span data-b="measured" data-d="d-statements">The notes of this site corrected seven of their statements, in five notes, after the statements were published. The checks of the site ran again at each of the five commits that last had one of the statements, and they passed each time.<sup class="basis"><a href="#d-statements">run</a></sup></span> <span data-b="measured" data-d="d-statements">Three of the statements had the mark of a quoted line, two had the mark of a run, and two had the mark of a conclusion.<sup class="basis"><a href="#d-statements">run</a></sup></span> <span data-b="read" data-c="c-gate-quote">The checks compare a quoted line with its source line.<sup class="basis"><a href="#c-gate-quote">3</a></sup></span> <span data-b="inferred">No check examines if the line shows the statement.<sup class="basis">inferred</sup></span></p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the script of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The belief</h2>
+<p><span data-b="read" data-c="c-hook">The checks of this site run before each push, and a problem stops the push.<sup class="basis"><a href="#c-hook">1</a></sup></span> <span data-b="read" data-c="c-gate-basis c-gate-quote c-gate-thread c-gate-leak">They find a statement of fact that has no mark, a quoted line that is not the line of its source, quoted words that a public thread does not have, and a match of a list of things that a note must not have.<sup class="basis"><a href="#c-gate-basis">2</a>, <a href="#c-gate-quote">3</a>, <a href="#c-gate-thread">4</a>, <a href="#c-gate-leak">5</a></sup></span> <span data-b="none">The belief was that a page that passes these checks has no statement that is wrong.</span></p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p><span data-b="read" data-c="c-script-cases c-script-read">A script has a list of seven statements that the dated corrections of the notes name. For each one, it reads the page of the note at the last commit that had the statement, and it prints the statement with its mark.<sup class="basis"><a href="#c-script-cases">7</a>, <a href="#c-script-read">8</a></sup></span> <span data-b="read" data-c="c-script-gate">It also makes a clone of the site at that commit, and it runs the checks as they were at that commit.<sup class="basis"><a href="#c-script-gate">9</a></sup></span></p>
+<div class="scroll">
+<table id="d-statements" data-b="measured">
+  <caption>Seven statements that the notes corrected, and the result of the checks at the last commit that had each one</caption>
+  <thead><tr><th>Note</th><th>Statement</th><th>Mark</th><th>Last commit with the statement</th><th>The checks at that commit</th><th>Commit of the correction</th></tr></thead>
+  <tbody>
+    <tr><td><a href="../2026-12-03-lightpush-send-time-budget/">lightpush-send-time-budget</a></td><td class="text">In 16 measured sends, the send reached a second lightpush peer when the request to the first peer started 4.3 s after send or earlier. It failed when that request started at 4.7 s or later.</td><td>run</td><td><code>c6b33adb</code></td><td>GATE PASS</td><td><code>10fbcc93</code></td></tr>
+    <tr><td><a href="../2026-12-03-exceptions-in-a-failure-count/">exceptions-in-a-failure-count</a></td><td class="text">connectPeer counts the failed connects of each peer. Between the connect and the count it has one test, which is that the peer has no connection. No line there reads the cause of the failure.</td><td>read at a quoted line</td><td><code>91215a64</code></td><td>GATE PASS</td><td><code>0cec736a</code></td></tr>
+    <tr><td><a href="../2026-12-03-test-passed-without-its-code/">test-passed-without-its-code</a></td><td class="text">The count has only the second peer. The first peer is in the service slot, which is not a part of this list.</td><td>read at a quoted line</td><td><code>86adce76</code></td><td>GATE PASS</td><td><code>3015158f</code></td></tr>
+    <tr><td><a href="../2026-12-03-resend-needs-another-peer/">resend-needs-another-peer</a></td><td class="text">The peer that a send prefers is a peer that a resend must not use. A send goes to the configured peer or to a connected peer, and a resend to that peer has no effect. So a resend cannot select as a send does.</td><td>inferred</td><td><code>1242003b</code></td><td>GATE PASS</td><td><code>baa68fcf</code></td></tr>
+    <tr><td><a href="../2026-12-03-retry-after-reply-limit/">retry-after-reply-limit</a></td><td class="text">A limit on a reply creates a result that master does not have, which is a request that did its work and looks like a failure. A retry after such a request is a second publish of the same message.</td><td>inferred</td><td><code>2a331181</code></td><td>GATE PASS</td><td><code>e772890b</code></td></tr>
+    <tr><td><a href="../2026-12-03-retry-after-reply-limit/">retry-after-reply-limit</a></td><td class="text">The send in which A did not publish also had two attempts, and it propagated at <code>'+cp[2][2]+'</code> s.</td><td>run</td><td><code>2a331181</code></td><td>GATE PASS</td><td><code>e772890b</code></td></tr>
+    <tr><td><a href="../2026-12-03-retry-after-reply-limit/">retry-after-reply-limit</a></td><td class="text">The keepalive of the node has a default period of 10 s. It counts each round in which no ping gets an answer, and after more than two such rounds in sequence it closes all its connections.</td><td>read at a quoted line</td><td><code>86adce76</code></td><td>GATE PASS</td><td><code>3015158f</code></td></tr>
+
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>The defect of each statement</h2>
+<p><span data-b="read" data-c="c-corr-n4 c-corr-n3">Two statements with the mark of a quoted line were not correct. Each quoted line was a line of the source, and it did not show the statement.<sup class="basis"><a href="#c-corr-n4">12</a>, <a href="#c-corr-n3">11</a></sup></span> <span data-b="read" data-c="c-corr-n6a">The third gave an explanation that did not agree with the time that the run measured.<sup class="basis"><a href="#c-corr-n6a">14</a></sup></span> <span data-b="read" data-c="c-corr-n1">One statement with the mark of a run gave another quantity than the one that it named.<sup class="basis"><a href="#c-corr-n1">10</a></sup></span> <span data-b="read" data-c="c-corr-n6b">The other had the code of a template in the place of its number. The table of the same page contradicted one of its conclusions.<sup class="basis"><a href="#c-corr-n6b">15</a></sup></span> <span data-b="read" data-c="c-corr-n5">One conclusion of another page was too general.<sup class="basis"><a href="#c-corr-n5">13</a></sup></span></p>
+</section>
+
+<section>
+<h2>How the defects were found</h2>
+<p><span data-b="measured" data-d="d-corrections">Five of the six notes have a dated correction. In four of them, a correction says that a reader with no knowledge of the work found a defect.<sup class="basis"><a href="#d-corrections">run</a></sup></span> <span data-b="read" data-c="c-reader-cmd c-reader-task">The reader is a new session of a language model that gets only the page, and five tasks.<sup class="basis"><a href="#c-reader-cmd">16</a>, <a href="#c-reader-task">17</a></sup></span> <span data-b="read" data-c="c-gate-template c-corr-n6b">For one kind of defect, which is the code of a template, the site got a check after the page was published.<sup class="basis"><a href="#c-gate-template">6</a>, <a href="#c-corr-n6b">15</a></sup></span></p>
+<div class="scroll">
+<table id="d-corrections" data-b="measured">
+  <caption>The dated corrections in the pages of the notes</caption>
+  <thead><tr><th>Note</th><th class="n">Dated corrections</th><th>A correction says that a reader found a defect</th></tr></thead>
+  <tbody>
+    <tr><td><a href="../2026-12-03-connected-first-repeats-a-peer/">connected-first-repeats-a-peer</a></td><td class="n">0</td><td>No</td></tr>
+    <tr><td><a href="../2026-12-03-exceptions-in-a-failure-count/">exceptions-in-a-failure-count</a></td><td class="n">1</td><td>Yes</td></tr>
+    <tr><td><a href="../2026-12-03-lightpush-send-time-budget/">lightpush-send-time-budget</a></td><td class="n">2</td><td>No</td></tr>
+    <tr><td><a href="../2026-12-03-resend-needs-another-peer/">resend-needs-another-peer</a></td><td class="n">1</td><td>Yes</td></tr>
+    <tr><td><a href="../2026-12-03-retry-after-reply-limit/">retry-after-reply-limit</a></td><td class="n">2</td><td>Yes</td></tr>
+    <tr><td><a href="../2026-12-03-test-passed-without-its-code/">test-passed-without-its-code</a></td><td class="n">1</td><td>Yes</td></tr>
+
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>What follows</h2>
+<p><span data-b="inferred">A pass of the checks shows that a page has the form of a note, and that its quotes are copies of their sources. It does not show that a statement is true.<sup class="basis">inferred</sup></span> <span data-b="inferred">No mark was safe. A quote that is a copy of its source gave a wrong statement the look of a verified one.<sup class="basis">inferred</sup></span> <span data-b="inferred">So a finding of the form “the quoted line does not show the statement” is first a question about the statement, and only then a question about the citation.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-readme-reader">The readme of the site has a rule for that finding. The writer examines the statement in the code or with a run, before a change of the citation.<sup class="basis"><a href="#c-readme-reader">18</a></sup></span></p>
+<p><span data-b="none">A program can compare text with text. Only a second reader can ask if a line shows a statement, and that reader must not have the context of the writer. With that context, the reader makes the same step from the line to the statement that the writer made.</span></p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The list of seven statements is a choice from the dated corrections. The corrections name more changes than these seven.</li>
+  <li>No one counted the wrong statements that the notes still have.</li>
+  <li>Each reader was a session of the same language model. No person and no other model read a page for a review.</li>
+  <li>The checks of the older commits ran on December 3, 2026, with the links as they answered on that day.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Clone <code>https://github.com/fcecin/fcecin.github.io</code>.</li>
+  <li>Get <code>vnu.jar</code> of the Nu Html Checker, and set <code>VNU_JAR</code> to its path. The checks also need <code>node</code>, and the <code>gh</code> command with a login.</li>
+  <li>In the clone, run <code>python3 notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py --gate DIR</code>, with a new empty directory as <code>DIR</code>.</li>
+</ol>
+<p><span data-b="measured" data-d="d-statements">On December 3, 2026, the script ran in a clone of the repository, and each run of the checks was in a new clone at its commit.<sup class="basis"><a href="#d-statements">run</a></sup></span> <span data-b="none"><a href="evidence/corrected-statements.table.txt">corrected-statements.table.txt</a> has the lines that the script printed, and <a href="evidence/corrected-statements.py">corrected-statements.py</a> is the script.</span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-hook" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/hooks/pre-push#L1-3"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/tools/hooks/pre-push#L1-L3">pre-push, lines 1 to 3</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>#!/bin/sh
+# The gate of autonotes. A problem blocks the push.
+exec python3 "$(git rev-parse --show-toplevel)/tools/autonotes.py" check</code></pre></li>
+<li id="c-gate-basis" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py#L292-293"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/tools/autonotes.py#L292-L293">autonotes.py, lines 292 to 293</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>                if re.search(r'[A-Za-z]{3}', k) and not skipped(n) and basis_of(n)[0] is None:
+                    bad(f'text with no basis: "{" ".join(k.split())[:70]}"')</code></pre></li>
+<li id="c-gate-quote" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py#L323-324"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/tools/autonotes.py#L323-L324">autonotes.py, lines 323 to 324</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>        elif text.rstrip('\n') != quoted.rstrip('\n'):
+            bad(f'{li.attrs.get("id")}: the quoted text is not the text of the source line')</code></pre></li>
+<li id="c-gate-thread" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py#L313-314"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/tools/autonotes.py#L313-L314">autonotes.py, lines 313 to 314</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>            elif squash(q.text()) not in squash(text):
+                bad(f'{li.attrs.get("id")}: the cited source does not have the quoted words "{squash(q.text())[:50]}"')</code></pre></li>
+<li id="c-gate-leak" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py#L518-519"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/tools/autonotes.py#L518-L519">autonotes.py, lines 518 to 519</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>            for m in re.finditer(pat, text):
+                problems.append(f'{name}: leak pattern /{pat}/ matches "{m.group(0)[:50]}"')</code></pre></li>
+<li id="c-gate-template" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py#L294-297"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/tools/autonotes.py#L294-L297">autonotes.py, lines 294 to 297</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>                if n.tag not in ('pre', 'code', 'script', 'style') and not any(u.tag in ('pre', 'code', 'script') for u in n.up()):
+                    m = template.search(k)
+                    if m:
+                        bad(f'text with template code: "{" ".join(k[max(0, m.start() - 25):m.end() + 25].split())}"')</code></pre></li>
+<li id="c-script-cases" data-cite="fcecin/fcecin.github.io@3a2edb27d133e698d14fc79b94d23635191c0d0b:notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py#L12-21"><a href="https://github.com/fcecin/fcecin.github.io/blob/3a2edb27d133e698d14fc79b94d23635191c0d0b/notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py#L12-L21">corrected-statements.py, lines 12 to 21</a>, at <code>3a2edb27</code> of <code>fcecin/fcecin.github.io</code><pre><code># The note, the commit that corrected the statement, and words of the statement.
+CASES = [
+    ('2026-12-03-lightpush-send-time-budget', '10fbcc9', 'It failed when that request started at 4.7 s'),
+    ('2026-12-03-exceptions-in-a-failure-count', '0cec736', 'No line there reads the cause'),
+    ('2026-12-03-test-passed-without-its-code', '3015158', 'which is not a part of this list'),
+    ('2026-12-03-resend-needs-another-peer', 'baa68fc', 'The peer that a send prefers'),
+    ('2026-12-03-retry-after-reply-limit', 'e772890', 'creates a result that'),
+    ('2026-12-03-retry-after-reply-limit', 'e772890', "it propagated at '+"),
+    ('2026-12-03-retry-after-reply-limit', '3015158', 'after more than two such rounds in sequence'),
+]</code></pre></li>
+<li id="c-script-read" data-cite="fcecin/fcecin.github.io@3a2edb27d133e698d14fc79b94d23635191c0d0b:notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py#L26-32"><a href="https://github.com/fcecin/fcecin.github.io/blob/3a2edb27d133e698d14fc79b94d23635191c0d0b/notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py#L26-L32">corrected-statements.py, lines 26 to 32</a>, at <code>3a2edb27</code> of <code>fcecin/fcecin.github.io</code><pre><code>def statement(page, words):
+    i = page.index(words)
+    a, b = page.rfind('&lt;span data-b="', 0, i), page.find('&lt;/span&gt;', i)
+    raw = page[a:b]
+    mark = re.match(r'&lt;span data-b="(\w+)"', raw).group(1)
+    raw = re.sub(r'&lt;sup class="basis"&gt;.*?&lt;/sup&gt;', '', raw, flags=re.S)
+    return mark, ' '.join(html.unescape(re.sub(r'&lt;[^&gt;]+&gt;', '', raw)).split())</code></pre></li>
+<li id="c-script-gate" data-cite="fcecin/fcecin.github.io@3a2edb27d133e698d14fc79b94d23635191c0d0b:notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py#L44-53"><a href="https://github.com/fcecin/fcecin.github.io/blob/3a2edb27d133e698d14fc79b94d23635191c0d0b/notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py#L44-L53">corrected-statements.py, lines 44 to 53</a>, at <code>3a2edb27</code> of <code>fcecin/fcecin.github.io</code><pre><code>            if not tree.exists():
+                # A clone and not a work tree, because the older checks need `.git` as a directory.
+                git('clone', '--quiet', '--no-checkout', '.', str(tree))
+                subprocess.run(['git', 'checkout', '--quiet', '--detach', before], cwd=tree, check=True)
+                cache = pathlib.Path('.git/autonotes-cache')
+                if cache.is_dir():  # the names and the thread texts that the checks keep
+                    shutil.copytree(cache, tree / '.git' / 'autonotes-cache')
+            run = subprocess.run([sys.executable, 'tools/autonotes.py', 'check'], cwd=tree, capture_output=True, text=True)
+            last = [l for l in (run.stdout + run.stderr).splitlines() if l.strip()]
+            gates[before] = last[-1].strip() if last else f'no output, exit {run.returncode}'</code></pre></li>
+<li id="c-corr-n1" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-lightpush-send-time-budget/index.html#L233" data-history="1"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/notes/2026-12-03-lightpush-send-time-budget/index.html#L233">index.html, line 233</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>&lt;p data-b="none"&gt;December 3, 2026. Two earlier forms of the result gave the limit as “about 4.5 s after &lt;code&gt;send&lt;/code&gt;”, and then as 4.3 s and 4.7 s. The first is a result of the model. The second gave dial delays in the place of request times. The measured request times are 4.39 s and 4.79 s, and the result is only for a first peer that gives no reply. On the same day, a reader with no knowledge of the work read the page. Each statement that its cited lines did not support got another source or a weaker mark.&lt;/p&gt;</code></pre></li>
+<li id="c-corr-n3" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-exceptions-in-a-failure-count/index.html#L124" data-history="1"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/notes/2026-12-03-exceptions-in-a-failure-count/index.html#L124">index.html, line 124</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>&lt;p data-b="none"&gt;December 3, 2026. The first form of this note gave only quoted lines for the statement that &lt;code&gt;connectPeer&lt;/code&gt; counts the three causes, and a reader with no knowledge of the work showed that the lines did not prove it. The note now has a test for it. The first form also said that one exception stayed, which was not complete. The current form of the change has four checks before the count, and one of them is about the cause. The first form said that the relay loops stay away from a peer for up to 32 min after an outage of 15 min. The value for that case is about 27 min. A second reader with no knowledge of the work showed that one sentence was not correct. The sentence said that no line of &lt;code&gt;connectPeer&lt;/code&gt; reads the cause. A line reads it for a log, and the count does not depend on it.&lt;/p&gt;</code></pre></li>
+<li id="c-corr-n4" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-test-passed-without-its-code/index.html#L97" data-history="1"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/notes/2026-12-03-test-passed-without-its-code/index.html#L97">index.html, line 97</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>&lt;p data-b="none"&gt;December 3, 2026. An earlier form of this note said that the configured peer is not a part of the list of the selection. That was not correct. The configured peer is in the list for the protocol, and the shard filter removes it, because the peer store has no shard for it. A reader with no knowledge of the work found that the quoted lines did not show the statement. A new run printed the peers of the selection and their shards, and the note now has that table. The earlier form gave the shards in the peer store as a conclusion from the code, and the new run measured them.&lt;/p&gt;</code></pre></li>
+<li id="c-corr-n5" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-resend-needs-another-peer/index.html#L86" data-history="1"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/notes/2026-12-03-resend-needs-another-peer/index.html#L86">index.html, line 86</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>&lt;p data-b="none"&gt;December 3, 2026. An earlier form of this note said that the peer that a send prefers is a peer that a resend must not use. That was too general. In the test of this note, the first resend goes to the configured peer, because that peer did not accept the send. The peer that a resend must not use is the peer that accepted the message. A reader with no knowledge of the work found the difference.&lt;/p&gt;</code></pre></li>
+<li id="c-corr-n6a" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-retry-after-reply-limit/index.html#L130" data-history="1"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/notes/2026-12-03-retry-after-reply-limit/index.html#L130">index.html, line 130</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>&lt;p data-b="none"&gt;December 3, 2026, a second correction. An earlier form said that the node closes its connections after more than two failed rounds of the keepalive, which gives 30 s and not the 39.30 s of the run. The keepalive reads its count at the start of the next round, and the note now has the log lines of the run. An earlier form also said that the client cannot know that the network has the message. The status code does not say it, and the text of the reply does.&lt;/p&gt;</code></pre></li>
+<li id="c-corr-n6b" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-retry-after-reply-limit/index.html#L131" data-history="1"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/notes/2026-12-03-retry-after-reply-limit/index.html#L131">index.html, line 131</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>&lt;p data-b="none"&gt;December 3, 2026. In the first form of this note, three sentences showed code of a template in the place of their numbers, which are 10.51 s, 600.01 s, 600.00 s and 39.30 s. A reader with no knowledge of the work found it, and the checks of the site now look for such code. The first form also said that a reply limit creates a request that did its work and looks like a failure. &lt;code&gt;master&lt;/code&gt; has that result too, for a peer that publishes and never replies. The limit adds it for a reply that is only late.&lt;/p&gt;</code></pre></li>
+<li id="c-reader-cmd" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/reader/ask.sh#L2-7"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/tools/reader/ask.sh#L2-L7">ask.sh, lines 2 to 7</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code># ask.sh PROMPT_FILE OUT_FILE: one new reader session that has no knowledge of the work.
+#
+# READER_CMD is the command of the session. It reads the prompt on standard input, and it
+# writes its answer to standard output. Give it a command that starts a new session of a
+# language model with no tools, no memory and no settings of this machine.
+# The session runs in a new empty directory, so that it can read no file of the work.</code></pre></li>
+<li id="c-reader-task" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/reader/review.txt#L3-7"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/tools/reader/review.txt#L3-L7">review.txt, lines 3 to 7</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>1. State the result of the page in one sentence.
+2. Point to the evidence for that result. Name the parts of the page that support it.
+3. List each statement of the page that you cannot verify from the page itself. Quote it. Do not list a statement whose source line is quoted in the page, if the quoted line supports it. If a quoted line does not support its statement, list it and say why.
+4. List each thing in the page that identifies a person, a team or a machine.
+5. List each term that the page uses and does not explain, and each sentence that is not clear.</code></pre></li>
+<li id="c-readme-reader" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md#L97"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/README.md#L97">README.md, line 97</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>8. Give the page to a reader that has only the page, with `tools/reader/review.sh`. When the reader says that a quoted line does not show a statement, examine the statement first, in the code or with a run. Then correct the statement or the citation. Give the owner of the site each finding that you do not adopt, in the words of the reader.</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

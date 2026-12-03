@@ -154,3 +154,6 @@ body.index h2 { font-size: 13px; line-height: 1.3; margin: 0 0 1px; padding: 1px
 @media (prefers-reduced-motion: no-preference) {
   .mark { transition: filter .12s; }
 }
+
+/* A table cell with a sentence keeps a width that a reader can read, and the table scrolls. */
+.scroll td.text { min-width: 16rem; }

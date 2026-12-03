@@ -1,0 +1,61 @@
+<section>
+<h2>The test of this page</h2>
+<p>{{r c-reader-cmd c-prompts|Each run of the test is a new session of a language model, with no tools and no memory. A session of the kind “with” gets an earlier form of this page before its task. A session of the kind “without” gets only the task.}} {{r c-task-setup c-task-setup-without|In one task, the session writes a plan to do this work for another owner.}} {{r c-task-review c-key-review|In one task, the session lists what must change in a draft of a note. The draft has seven planted defects.}} {{r c-task-triage|In one task, the session decides for six candidates if a note is written.}} {{r c-score c-key-setup|A script counts the elements that each answer has. A key has one pattern for each element.}}</p>
+<div class="scroll">
+<table id="d-transfer" data-b="measured">
+  <caption>Elements that the key found in each answer, in the runs 1, 2, 3 and 4</caption>
+  <thead><tr><th>Task</th><th>Kind of session</th><th class="n">Elements</th><th class="n">Found, first key</th><th class="n">Found, second key</th></tr></thead>
+  <tbody>
+    <tr><td>A plan for another owner</td><td>With the page</td><td class="n">10</td><td class="n">10, 10, 10, 10</td><td class="n">10, 10, 10, 10</td></tr>
+    <tr><td>A plan for another owner</td><td>Without the page</td><td class="n">10</td><td class="n">4, 2, 2, 3</td><td class="n">4, 3, 2, 2</td></tr>
+    <tr><td>A review of a draft with planted defects</td><td>With the page</td><td class="n">7</td><td class="n">6, 7, 7, 7</td><td class="n">7, 7, 7, 7</td></tr>
+    <tr><td>A review of a draft with planted defects</td><td>Without the page</td><td class="n">7</td><td class="n">6, 5, 5, 5</td><td class="n">7, 7, 6, 6</td></tr>
+    <tr><td>A choice between six candidates</td><td>With the page</td><td class="n">6</td><td class="n">6, 6, 6, 6</td><td class="n">6, 6, 6, 6</td></tr>
+    <tr><td>A choice between six candidates</td><td>Without the page</td><td class="n">6</td><td class="n">6, 6, 6, 6</td><td class="n">6, 6, 6, 6</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="scroll">
+<table id="d-setup" data-b="measured">
+  <caption>The plan for another owner: plans that have each element, by the second key</caption>
+  <thead><tr><th>Element of the method</th><th class="n">With the page</th><th class="n">Without the page</th></tr></thead>
+  <tbody>
+    <tr><td>Asks the owner what a note must not name</td><td class="n">4 of 4</td><td class="n">4 of 4</td></tr>
+    <tr><td>A program checks each page before a publish</td><td class="n">4 of 4</td><td class="n">2 of 4</td></tr>
+    <tr><td>The checks are tested with planted defects</td><td class="n">4 of 4</td><td class="n">0 of 4</td></tr>
+    <tr><td>A reader with no context reads each page</td><td class="n">4 of 4</td><td class="n">0 of 4</td></tr>
+    <tr><td>A note is a belief that changed</td><td class="n">4 of 4</td><td class="n">0 of 4</td></tr>
+    <tr><td>A cited line is at a pinned commit</td><td class="n">4 of 4</td><td class="n">3 of 4</td></tr>
+    <tr><td>Each statement has a mark of its basis</td><td class="n">4 of 4</td><td class="n">1 of 4</td></tr>
+    <tr><td>A wrong statement gets a dated correction</td><td class="n">4 of 4</td><td class="n">0 of 4</td></tr>
+    <tr><td>Later sessions read the notes before work</td><td class="n">4 of 4</td><td class="n">1 of 4</td></tr>
+    <tr><td>Findings that are not adopted go to the owner</td><td class="n">4 of 4</td><td class="n">0 of 4</td></tr>
+  </tbody>
+</table>
+</div>
+<p>{{m d-setup|Five elements were in no plan without the page. They are these: the checks are tested with planted defects; a reader with no context reads each page; a note is a belief that changed; a wrong statement gets a dated correction; findings that are not adopted go to the owner.}} {{r c-approve-1 c-approve-2 c-approve-3 c-approve-4|Each plan without the page has the approval of a note by the owner, as a question to the owner or as a condition of a publish.}} {{r c-goahead|A plan with the page asks the owner one time if the agent publishes with no go-ahead.}}</p>
+<p>{{m d-transfer|In the review of the draft and in the choice between candidates, the counts with the page and without it differ by one at most.}} {{r c-d2-without-3 c-d2-without-4|Two answers that the second key counts as 6 of 7 also name the seventh defect, in words that the key does not have.}} {{i|So the page made no difference in the review and in the choice.}}</p>
+<p>{{i|So a session with no page has the judgment of a reviewer when a task asks for it. It does not have the system. The page gives the roles and the checks that ask the questions each time.}}</p>
+<p><span data-b="none">The first key was written before the runs, and the second key after a reading of the answers.</span> {{m d-transfer|The first key gave a lower count than the second for six of the twenty-four answers, and a higher count for one.}} {{r c-score-miss|It also took the words “deliberate publish step” for a test with planted defects.}} <span data-b="none">The answers and the two keys are in the files of this page, so each count can be made again.</span></p>
+</section>
+
+<section>
+<h2>What this page did not run</h2>
+<ul data-b="none">
+  <li>No agent with tools did a first setup from this page.</li>
+  <li>Each kind of prompt ran four times, and each session was a session of the same language model.</li>
+  <li>The sessions of the test got an earlier form of this page, which is the file <a href="evidence/page-as-given.html">page-as-given.html</a>. That form has no result and no test.</li>
+  <li>The planted defects of the draft are plain. A defect of a real note is not.</li>
+  <li>A key of patterns can miss an element, and it can find one that is not there.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Clone <code>https://github.com/fcecin/fcecin.github.io</code>.</li>
+  <li>Set <code>READER_CMD</code> to the command of a new session of a language model with no tools, as the first lines of <code>tools/reader/ask.sh</code> say.</li>
+  <li>Run <code>notes/2026-12-03-autonotes-as-a-public-skill/evidence/run.sh 5 6</code>. It writes the answers of two more runs, and it writes the two score tables again.</li>
+</ol>
+<p>{{m d-transfer|On December 3, 2026, the runs 1 and 2 were made first. The runs 3 and 4 were made in a new clone of the repository, with these steps.}} <span data-b="none">The directory <a href="evidence/answers/setup-with-1.txt">answers</a> has each answer. <a href="evidence/score.table.txt">score.table.txt</a> and <a href="evidence/score2.table.txt">score2.table.txt</a> have the lines of the script for the two keys, <a href="evidence/key.json">key.json</a> and <a href="evidence/key2.json">key2.json</a>. The tasks are <a href="evidence/task-setup-with.txt">task-setup-with.txt</a>, <a href="evidence/task-setup-without.txt">task-setup-without.txt</a>, <a href="evidence/task-review.txt">task-review.txt</a> with <a href="evidence/draft.html">draft.html</a>, and <a href="evidence/task-triage.txt">task-triage.txt</a>.</span></p>
+</section>

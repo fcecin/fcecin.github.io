@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The checks passed statements that the notes later corrected</title>
+<meta name="description" content="The notes of this site corrected seven published statements. The checks of the site, run again at each commit that had one of them, passed each time. A reader with only the page found most of the defects.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>The checks passed statements that the notes later corrected</h1>
+  <p class="meta">December 3, 2026. This page is about the site itself. <span data-verified-commit="1451a4aa6f1d37926b0fabbc21bb5d1ea35244df" data-verified-date="2026-12-03">The cited lines of the readme and of the tools are from the commit <code>1451a4aa</code> of the repository of this site.</span></p>
+</header>
+<main>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the script of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The belief</h2>
+<p>{{r c-hook|The checks of this site run before each push, and a problem stops the push.}} {{r c-gate-basis c-gate-quote c-gate-thread c-gate-leak|They find a statement of fact that has no mark, a quoted line that is not the line of its source, quoted words that a public thread does not have, and a match of a list of things that a note must not have.}} {{n|The belief was that a page that passes these checks has no statement that is wrong.}}</p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p>{{r c-script-cases c-script-read|A script has a list of seven statements that the dated corrections of the notes name. For each one, it reads the page of the note at the last commit that had the statement, and it prints the statement with its mark.}} {{r c-script-gate|It also makes a clone of the site at that commit, and it runs the checks as they were at that commit.}}</p>
+<div class="scroll">
+<table id="d-statements" data-b="measured">
+  <caption>Seven statements that the notes corrected, and the result of the checks at the last commit that had each one</caption>
+  <thead><tr><th>Note</th><th>Statement</th><th>Mark</th><th>Last commit with the statement</th><th>The checks at that commit</th><th>Commit of the correction</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>The defect of each statement</h2>
+<p>{{r c-corr-n4 c-corr-n3|Two statements with the mark of a quoted line were not correct. Each quoted line was a line of the source, and it did not show the statement.}} {{r c-corr-n6a|The third gave an explanation that did not agree with the time that the run measured.}} {{r c-corr-n1|One statement with the mark of a run gave another quantity than the one that it named.}} {{r c-corr-n6b|The other had the code of a template in the place of its number. The table of the same page contradicted one of its conclusions.}} {{r c-corr-n5|One conclusion of another page was too general.}}</p>
+</section>
+
+<section>
+<h2>How the defects were found</h2>
+<p>{{include corr-findings.html}} {{r c-reader-cmd c-reader-task|The reader is a new session of a language model that gets only the page, and five tasks.}} {{r c-gate-template c-corr-n6b|For one kind of defect, which is the code of a template, the site got a check after the page was published.}}</p>
+<div class="scroll">
+<table id="d-corrections" data-b="measured">
+  <caption>The dated corrections in the pages of the notes</caption>
+  <thead><tr><th>Note</th><th class="n">Dated corrections</th><th>A correction says that a reader found a defect</th></tr></thead>
+  <tbody>
+{{include corr-rows.html}}
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>What follows</h2>
+<p>{{i|A pass of the checks shows that a page has the form of a note, and that its quotes are copies of their sources. It does not show that a statement is true.}} {{i|No mark was safe. A quote that is a copy of its source gave a wrong statement the look of a verified one.}} {{i|So a finding of the form “the quoted line does not show the statement” is first a question about the statement, and only then a question about the citation.}} {{r c-readme-reader|The readme of the site has a rule for that finding. The writer examines the statement in the code or with a run, before a change of the citation.}}</p>
+<p>{{n|A program can compare text with text. Only a second reader can ask if a line shows a statement, and that reader must not have the context of the writer. With that context, the reader makes the same step from the line to the statement that the writer made.}}</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The list of seven statements is a choice from the dated corrections. The corrections name more changes than these seven.</li>
+  <li>No one counted the wrong statements that the notes still have.</li>
+  <li>Each reader was a session of the same language model. No person and no other model read a page for a review.</li>
+  <li>The checks of the older commits ran on December 3, 2026, with the links as they answered on that day.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Clone <code>https://github.com/fcecin/fcecin.github.io</code>.</li>
+  <li>Get <code>vnu.jar</code> of the Nu Html Checker, and set <code>VNU_JAR</code> to its path. The checks also need <code>node</code>, and the <code>gh</code> command with a login.</li>
+  <li>In the clone, run <code>python3 notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py --gate DIR</code>, with a new empty directory as <code>DIR</code>.</li>
+</ol>
+<p>{{m d-statements|On December 3, 2026, the script ran in a clone of the repository, and each run of the checks was in a new clone at its commit.}} <span data-b="none"><a href="evidence/corrected-statements.table.txt">corrected-statements.table.txt</a> has the lines that the script printed, and <a href="evidence/corrected-statements.py">corrected-statements.py</a> is the script.</span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-hook fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/hooks/pre-push:1-3}}
+{{cite c-gate-basis fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py:292-293}}
+{{cite c-gate-quote fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py:323-324}}
+{{cite c-gate-thread fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py:313-314}}
+{{cite c-gate-leak fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py:518-519}}
+{{cite c-gate-template fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py:294-297}}
+{{cite c-script-cases fcecin/fcecin.github.io@3a2edb27d133e698d14fc79b94d23635191c0d0b:notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py:12-21}}
+{{cite c-script-read fcecin/fcecin.github.io@3a2edb27d133e698d14fc79b94d23635191c0d0b:notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py:26-32}}
+{{cite c-script-gate fcecin/fcecin.github.io@3a2edb27d133e698d14fc79b94d23635191c0d0b:notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py:44-53}}
+{{cite c-corr-n1 fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-lightpush-send-time-budget/index.html:233 history}}
+{{cite c-corr-n3 fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-exceptions-in-a-failure-count/index.html:124 history}}
+{{cite c-corr-n4 fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-test-passed-without-its-code/index.html:97 history}}
+{{cite c-corr-n5 fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-resend-needs-another-peer/index.html:86 history}}
+{{cite c-corr-n6a fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-retry-after-reply-limit/index.html:130 history}}
+{{cite c-corr-n6b fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-retry-after-reply-limit/index.html:131 history}}
+{{cite c-reader-cmd fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/reader/ask.sh:2-7}}
+{{cite c-reader-task fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/reader/review.txt:3-7}}
+{{cite c-readme-reader fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:97}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>
