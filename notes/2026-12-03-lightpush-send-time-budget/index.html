@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The time budget of a lightpush send</title>
-<meta name="description" content="With a first lightpush peer that gives no reply, a logos-delivery send reached a second peer only when the request got to the first peer in the first 4.39 s. Sixteen measured sends, a model and the cited code.">
+<meta name="description" content="With a first lightpush peer that gives no reply, a logos-delivery send with a proposed reply limit reached a second peer only when the request got to the first peer at a message age of 4.39 s or less. Sixteen measured sends, a model and the cited code.">
 <link rel="stylesheet" href="../../assets/autonotes.css">
 </head>
 <body>
 <header>
   <a class="back" href="../../">autonotes</a>
   <h1>The time budget of a lightpush send</h1>
-  <p class="meta">December 3, 2026. The code is logos-delivery. <code>cbed6963</code> was the head of <code>master</code> when the test ran. <code>a938b589</code> is the head of four proposed changes, and the second of them adds the limit of 10 s for a lightpush reply. <span data-verified-commit="415fd36b295918d8de12403d09ed6c370f97c5b5" data-verified-date="2026-12-03">On December 3, 2026, the cited lines were compared with the newer head of <code>master</code>, <code>415fd36b</code>.</span></p>
+  <p class="meta">December 3, 2026. The code is logos-delivery. <code>a938b589</code> is the head of four proposed changes, which are four commits on <code>cbed6963</code> of <code>master</code>. The second of them adds the limit of 10 s for a lightpush reply. The test ran at <code>a938b589</code>. <span data-verified-commit="415fd36b295918d8de12403d09ed6c370f97c5b5" data-verified-date="2026-12-03">On December 3, 2026, each cited line of <code>master</code> had the same text at the newer head of <code>master</code>, <code>415fd36b</code>.</span></p>
 </header>
 <main>
 
-<p class="result"><span data-b="measured" data-d="d-sweep">In 11 measured sends, a first lightpush peer got the request and gave no reply. The send reached a second peer when the request got to the first peer at a message age of 4.39 s or less (5 sends). It failed at 4.79 s or more (6 sends).<sup class="basis"><a href="#d-sweep">run</a></sup></span></p>
+<p class="result"><span data-b="measured" data-d="d-sweep">In 11 measured sends at the commit <code>a938b589</code> of a proposed change, a first lightpush peer got the request and gave no reply. The send reached a second peer when the request got to the first peer at a message age of 4.39 s or less (5 sends). It failed at 4.79 s or more (6 sends).<sup class="basis"><a href="#d-sweep">run</a></sup></span></p>
 
-<p class="basis-key" data-b="none">Each statement has a mark. A number is a source in the list at the end, and the statement was read there. “run” is a result of a run of the real code. “model” is a result of the model. “inferred” is a conclusion that no run and no line shows.</p>
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note on the real code. “model” is a result of the model. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
 
 <p data-b="none">Lightpush is the protocol with which a node asks a service node to publish its message. A dial opens a connection or a stream to a peer. An attempt is one dial and one request. A message is propagated when a lightpush peer accepts it.</p>
 
@@ -25,12 +25,12 @@
 <h2>What was expected</h2>
 <p><span data-b="read" data-c="c-window">A node tries to send a message while the message is at most 15 s old.<sup class="basis"><a href="#c-window">1</a></sup></span> <span data-b="read" data-c="c-nolimit">On <code>master</code>, the lightpush client reads the reply with no limit of its own.<sup class="basis"><a href="#c-nolimit">2</a></sup></span> <span data-b="read" data-c="c-limit c-limitfield c-limitconst c-dialtimeout-t">A proposed change ends the write of a request and the read of its reply after 10 s.<sup class="basis"><a href="#c-limit">3</a>, <a href="#c-limitfield">4</a>, <a href="#c-limitconst">5</a>, <a href="#c-dialtimeout-t">6</a></sup></span></p>
 <p><span data-b="read" data-c="c-pr484">The text of that change says that the send can then go out through another lightpush peer.<sup class="basis"><a href="#c-pr484">7</a></sup></span> <span data-b="none">The arithmetic looks simple. A peer that gives no reply uses 10 s, and 5 s are left for the next peer.</span></p>
-<p><span data-b="measured" data-d="d-sweep">The measurement shows that this is correct only when the request gets to the first peer early.<sup class="basis"><a href="#d-sweep">run</a></sup></span> <span data-b="read" data-c="c-client-dial c-limit">The client dials first, and the 10 s start after the dial.<sup class="basis"><a href="#c-client-dial">8</a>, <a href="#c-limit">3</a></sup></span> <span data-b="read" data-c="c-check-after c-retryloop">The next attempt then waits for a tick of the retry loop.<sup class="basis"><a href="#c-check-after">11</a>, <a href="#c-retryloop">15</a></sup></span></p>
+<p><span data-b="measured" data-d="d-sweep">The measurement shows that the arithmetic is correct only when the request gets to the first peer early.<sup class="basis"><a href="#d-sweep">run</a></sup></span> <span data-b="read" data-c="c-client-dial c-exchange">The client dials first, and the 10 s start after the dial.<sup class="basis"><a href="#c-client-dial">8</a>, <a href="#c-exchange">9</a></sup></span> <span data-b="read" data-c="c-loop c-retrynow c-retryloop">The next attempt then waits for a tick of the retry loop.<sup class="basis"><a href="#c-loop">10</a>, <a href="#c-retrynow">11</a>, <a href="#c-retryloop">15</a></sup></span></p>
 </section>
 
 <section>
 <h2>The measurement</h2>
-<p><span data-b="read" data-c="c-test-setup">The test runs each send through the real send service and the real lightpush processor. Peer A is behind a TCP proxy that holds each connection for a set time before it forwards a byte, so the dial to A succeeds late. The lightpush handler of A replies late or never. Peer B replies at once, and the client learns B after the first attempt selected A.<sup class="basis"><a href="#c-test-setup">20</a></sup></span> <span data-b="read" data-c="c-test-tick">The test starts each send 0.5 s after the send service, so the first tick of the retry loop comes 0.5 s after the send.<sup class="basis"><a href="#c-test-tick">21</a></sup></span> <span data-b="measured" data-d="d-sweep">Sixteen sends ran, at the commit <code>a938b589</code>.<sup class="basis"><a href="#d-sweep">run</a></sup></span></p>
+<p><span data-b="read" data-c="c-test-setup">The test runs each send through the real send service and the real lightpush processor. Peer A is behind a TCP proxy that holds each connection for a set time before it forwards a byte, so the dial to A succeeds late. The lightpush handler of A replies late or never. Peer B replies at once, and the client learns B after the first attempt selected A.<sup class="basis"><a href="#c-test-setup">20</a></sup></span> <span data-b="read" data-c="c-test-tick">The test starts each send 0.5 s after the send service, so the first tick of the retry loop comes 0.5 s after the send.<sup class="basis"><a href="#c-test-tick">21</a></sup></span> <span data-b="measured" data-d="d-sweep">Sixteen sends ran, at the commit <code>a938b589</code>.<sup class="basis"><a href="#d-sweep">run</a></sup></span> <span data-b="read" data-c="c-test-request">The handler of A records the time of its first request.<sup class="basis"><a href="#c-test-request">24</a></sup></span> <span data-b="measured" data-d="d-sweep">In each send, the request reached A 0.08 s or 0.09 s after the end of the dial delay.<sup class="basis"><a href="#d-sweep">run</a></sup></span> <span data-b="read" data-c="c-test-client">The client of the test is a node with relay, and the test gives its send service the lightpush processor.<sup class="basis"><a href="#c-test-client">25</a></sup></span></p>
 <p data-b="none">The columns “Request reaches A”, “At” and “Model” are ages of the message in seconds. “Dial delay” and “Reply” are durations in seconds. An attempt includes its dial, so the send with a dial of 10.5 s has two attempts and no request to A.</p>
 
 <div class="row" data-b="none">
@@ -95,9 +95,9 @@
 <section>
 <h2>The rule that the 16 sends follow</h2>
 <ol>
-  <li><span data-b="read" data-c="c-check-before c-check-admit c-check-after c-failexpired c-timedout c-window-default">An attempt can start while the message is at most 15 s old. The loop checks the window before the admission, before the attempt, and after an attempt that did not propagate the message.<sup class="basis"><a href="#c-check-before">9</a>, <a href="#c-check-admit">10</a>, <a href="#c-check-after">11</a>, <a href="#c-failexpired">12</a>, <a href="#c-timedout">13</a>, <a href="#c-window-default">14</a></sup></span> <span data-b="measured" data-d="d-sweep">No check ends an attempt. Eight sends had their last event after 15 s, and one of them propagated at 17.09 s.<sup class="basis"><a href="#d-sweep">run</a></sup></span></li>
-  <li><span data-b="read" data-c="c-client-dial c-limit">The client dials, and then the request has 10 s for its write and its reply.<sup class="basis"><a href="#c-client-dial">8</a>, <a href="#c-limit">3</a></sup></span> <span data-b="read" data-c="c-dialfut c-dialtimeout">The dial has its own limit of 10 s.<sup class="basis"><a href="#c-dialfut">19</a>, <a href="#c-dialtimeout">18</a></sup></span></li>
-  <li><span data-b="read" data-c="c-check-after c-retryloop c-retry">The next attempt starts at the next tick of the retry loop, and the ticks are 1 s apart.<sup class="basis"><a href="#c-check-after">11</a>, <a href="#c-retryloop">15</a>, <a href="#c-retry">16</a></sup></span></li>
+  <li><span data-b="read" data-c="c-loop c-failexpired c-timedout c-window-default">An attempt can start while the message is at most 15 s old. The loop checks the window before the admission, before the attempt, and after an attempt that did not propagate the message.<sup class="basis"><a href="#c-loop">10</a>, <a href="#c-failexpired">12</a>, <a href="#c-timedout">13</a>, <a href="#c-window-default">14</a></sup></span> <span data-b="measured" data-d="d-sweep">The loop does not end an attempt that runs. Eight sends had their last event after 15 s, and one of them propagated at 17.09 s.<sup class="basis"><a href="#d-sweep">run</a></sup></span></li>
+  <li><span data-b="read" data-c="c-client-dial c-exchange">The client dials, and then the request has 10 s for its write and its reply.<sup class="basis"><a href="#c-client-dial">8</a>, <a href="#c-exchange">9</a></sup></span> <span data-b="read" data-c="c-dialfut c-dial-default c-dialtimeout-t">The dial has its own limit of 10 s.<sup class="basis"><a href="#c-dialfut">18</a>, <a href="#c-dial-default">19</a>, <a href="#c-dialtimeout-t">6</a></sup></span></li>
+  <li><span data-b="read" data-c="c-loop c-retrynow c-retryloop c-retry">The next attempt starts at the next tick of the retry loop, and the ticks are 1 s apart.<sup class="basis"><a href="#c-loop">10</a>, <a href="#c-retrynow">11</a>, <a href="#c-retryloop">15</a>, <a href="#c-retry">16</a></sup></span></li>
 </ol>
 <p><span data-b="measured" data-d="d-sweep">These three rules give the last event of each of the 16 sends, and no time differs from them by more than 0.09 s.<sup class="basis"><a href="#d-sweep">run</a></sup></span></p>
 
@@ -139,35 +139,35 @@
     <ol id="steps"></ol>
     <div class="measured" id="measured"></div>
   </div>
-  <p><span data-b="measured" data-d="d-sweep">The device uses the three rules. The script <a href="check.mjs">check.mjs</a> checks that the rules give each measured send of the two runs to 0.1 s.<sup class="basis"><a href="#d-sweep">run</a></sup></span> <span data-b="none">A setting that is not a measured send shows a result of the model.</span></p>
+  <p><span data-b="read" data-c="c-check">The device uses the three rules. The script <a href="check.mjs">check.mjs</a> fails when the rules give another last event for a measured send of the two runs, or a time that differs by more than 0.1 s.<sup class="basis"><a href="#c-check">26</a></sup></span> <span data-b="measured" data-d="d-sweep">The largest difference is 0.09 s.<sup class="basis"><a href="#d-sweep">run</a></sup></span> <span data-b="none">A setting that is not a measured send shows a result of the model.</span></p>
 </div>
 </section>
 
 <section>
 <h2>Where the 15 s come from</h2>
-<p><span data-b="read" data-c="c-window">The comment of <code>DeliveryWindow</code> gives the reason for 15 s. Store and RLN validators refuse a message more than 20 s off their clock.<sup class="basis"><a href="#c-window">1</a></sup></span> <span data-b="read" data-c="c-archive c-rlngap">The two values of 20 s are in the archive and in the RLN constants.<sup class="basis"><a href="#c-archive">24</a>, <a href="#c-rlngap">25</a></sup></span> <span data-b="read" data-c="c-window-before c-window-commit">At the parent of the commit that set 15 s, the window was 1 min.<sup class="basis"><a href="#c-window-before">26</a>, <a href="#c-window-commit">27</a></sup></span> <span data-b="inferred">With a window of 1 min, a request of 10 s with no reply leaves time for more attempts.<sup class="basis">inferred</sup></span></p>
-<p><span data-b="read" data-c="c-dial-before c-dial-after c-dial-commit">The dial limit was 1 min at the parent of one commit, and 10 s at that commit. The message of the commit has only a title.<sup class="basis"><a href="#c-dial-before">28</a>, <a href="#c-dial-after">29</a>, <a href="#c-dial-commit">30</a></sup></span></p>
+<p><span data-b="read" data-c="c-window">The comment of <code>DeliveryWindow</code> gives the reason for 15 s. Store and RLN validators refuse a message more than 20 s off their clock.<sup class="basis"><a href="#c-window">1</a></sup></span> <span data-b="read" data-c="c-archive c-rlngap">The archive and the RLN code each have a constant of 20 s.<sup class="basis"><a href="#c-archive">27</a>, <a href="#c-rlngap">28</a></sup></span> <span data-b="read" data-c="c-window-before c-window-commit">At the parent of the commit that set 15 s, the window was 1 min.<sup class="basis"><a href="#c-window-before">29</a>, <a href="#c-window-commit">30</a></sup></span> <span data-b="inferred">With a window of 1 min, a request of 10 s with no reply leaves time for more attempts.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-dial-before c-dial-after c-dial-commit">The dial limit was 1 min at the parent of one commit, and 10 s at that commit. The message of the commit has only a title.<sup class="basis"><a href="#c-dial-before">31</a>, <a href="#c-dial-after">32</a>, <a href="#c-dial-commit">33</a></sup></span></p>
 <p><span data-b="inferred">The validators compare the timestamp with their clock when the message arrives. So an attempt that starts at 15 s and needs more than 5 s for its dial reaches the peer after 20 s.<sup class="basis">inferred</sup></span> <span data-b="none">No test ran that case.</span></p>
 </section>
 
 <section>
 <h2>When a send opens a new connection</h2>
-<p><span data-b="read" data-c="c-connfirst">The proposed change returns connected peers first.<sup class="basis"><a href="#c-connfirst">31</a></sup></span> <span data-b="read" data-c="c-slot">A peer in the service slot of the protocol is the first choice.<sup class="basis"><a href="#c-slot">32</a></sup></span> <span data-b="inferred">So a send opens a new connection when the configured lightpush peer is not connected, or when no connected lightpush peer is first in the order.<sup class="basis">inferred</sup></span></p>
-<p><span data-b="read" data-c="c-optimistic">libp2p can return a new stream before the peer acknowledges the protocol.<sup class="basis"><a href="#c-optimistic">35</a></sup></span> <span data-b="read" data-c="c-diallock c-inorder c-dialer30 c-dialer-default c-identify">A new dial can wait for another dial of the same peer, and it tries one address at a time. libp2p gives the connection 30 s, and identify 30 s more.<sup class="basis"><a href="#c-diallock">36</a>, <a href="#c-inorder">37</a>, <a href="#c-dialer30">38</a>, <a href="#c-dialer-default">39</a>, <a href="#c-identify">40</a></sup></span> <span data-b="read" data-c="c-libp2p-pin">The node uses nim-libp2p 2.5.1, at the commit of the cited libp2p lines.<sup class="basis"><a href="#c-libp2p-pin">41</a></sup></span> <span data-b="read" data-c="c-dialfut">The node ends its wait for the full dial at its own limit.<sup class="basis"><a href="#c-dialfut">19</a></sup></span></p>
-<p><span data-b="measured" data-d="d-sweep">In the test, a dial that reached its limit ended 10 ms after the limit. The field <code>failedRequestA</code> of sweep.json has the time.<sup class="basis"><a href="#d-sweep">run</a></sup></span> <span data-b="read" data-c="c-failed c-failedbackoff">After the failed send, the first peer has a failed request for 5 min, and the node returns it after the other peers.<sup class="basis"><a href="#c-failed">33</a>, <a href="#c-failedbackoff">34</a></sup></span></p>
+<p><span data-b="read" data-c="c-connfirst c-prefer-default">The proposed change returns connected peers first.<sup class="basis"><a href="#c-connfirst">34</a>, <a href="#c-prefer-default">35</a></sup></span> <span data-b="read" data-c="c-slot">A peer in the service slot of the protocol is the first choice.<sup class="basis"><a href="#c-slot">36</a></sup></span> <span data-b="inferred">So a send opens a new connection when the configured lightpush peer is not connected, or when each connected lightpush peer has a failed request.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-optimistic">libp2p can return a new stream before the peer acknowledges the protocol.<sup class="basis"><a href="#c-optimistic">39</a></sup></span> <span data-b="read" data-c="c-diallock c-inorder c-dialer30 c-dialer-default c-identify">In a new dial, libp2p takes a lock for the peer, and it dials one address at a time. Its dial timeout is 30 s by default, and it waits for identify with the same value.<sup class="basis"><a href="#c-diallock">40</a>, <a href="#c-inorder">41</a>, <a href="#c-dialer30">42</a>, <a href="#c-dialer-default">43</a>, <a href="#c-identify">44</a></sup></span> <span data-b="read" data-c="c-libp2p-pin">The node uses nim-libp2p 2.5.1, at the commit of the cited libp2p lines.<sup class="basis"><a href="#c-libp2p-pin">45</a></sup></span> <span data-b="read" data-c="c-dialfut">The node ends its wait for the full dial at its own limit.<sup class="basis"><a href="#c-dialfut">18</a></sup></span></p>
+<p><span data-b="measured" data-d="d-sweep">In the test, a dial that reached its limit ended 10 ms after the limit. The field <code>failedRequestA</code> of sweep.json has the time.<sup class="basis"><a href="#d-sweep">run</a></sup></span> <span data-b="read" data-c="c-failed c-failedbackoff">After the failed send, the first peer has a failed request for 5 min, and the node returns it after the other peers.<sup class="basis"><a href="#c-failed">37</a>, <a href="#c-failedbackoff">38</a></sup></span></p>
 </section>
 
 <section>
 <h2>Two other clients</h2>
-<p><span data-b="read" data-c="c-go c-go-call c-go-stream">go-waku makes one context of 10 s for a publish. Its request gets that context, and opens the stream with it.<sup class="basis"><a href="#c-go">42</a>, <a href="#c-go-call">43</a>, <a href="#c-go-stream">44</a></sup></span> <span data-b="read" data-c="c-js-conn c-js-limit c-js-race">js-waku makes a stream only on an open connection of the peer, and each retry task races a limit of 10 s.<sup class="basis"><a href="#c-js-conn">45</a>, <a href="#c-js-limit">46</a>, <a href="#c-js-race">47</a></sup></span> <span data-b="read" data-c="c-resend c-resend-wrap c-storeq">logos-delivery has this form, with other values, in two places. A resend has 5 s for its dial and its request, and a Store validation query has 15 s with its dials.<sup class="basis"><a href="#c-resend">48</a>, <a href="#c-resend-wrap">49</a>, <a href="#c-storeq">50</a></sup></span></p>
+<p><span data-b="read" data-c="c-go c-go-call c-go-stream">go-waku makes one context of 10 s for a publish. Its request gets that context, and opens the stream with it.<sup class="basis"><a href="#c-go">46</a>, <a href="#c-go-call">47</a>, <a href="#c-go-stream">48</a></sup></span> <span data-b="read" data-c="c-js-conn c-js-limit c-js-race">js-waku makes a stream only on an open connection of the peer, and each retry task races a limit of 10 s.<sup class="basis"><a href="#c-js-conn">49</a>, <a href="#c-js-limit">50</a>, <a href="#c-js-race">51</a></sup></span> <span data-b="read" data-c="c-resend c-resend-wrap c-storeq">logos-delivery also has one limit for a dial and its request together, for a resend (5 s) and for a Store validation query (15 s).<sup class="basis"><a href="#c-resend">52</a>, <a href="#c-resend-wrap">53</a>, <a href="#c-storeq">54</a></sup></span></p>
 </section>
 
 <section>
 <h2>Options</h2>
 <ol>
   <li><span data-b="none"><b>Change the text only.</b> Keep the limit of the proposed change, and give the measured condition in its text.</span></li>
-  <li><span data-b="inferred"><b>Use one limit of 10 s for the dial and the request together.</b> The band of the chart goes away, because an attempt then ends at most 10 s after it starts.<sup class="basis">inferred</sup></span> <span data-b="inferred">It does not help a <code>Preferred</code> send, which starts its plain attempt at 10 s.<sup class="basis">inferred</sup></span> <span data-b="inferred">It ends an attempt that propagates today. At <code>a938b589</code>, a peer that needs 8 s for the dial and 3 s for the reply propagates the message at 11 s. With one limit, that attempt ends at 10 s, and the send goes to the second peer.<sup class="basis">inferred</sup></span></li>
-  <li><span data-b="inferred"><b>Use 5 s for the reply.</b> The band becomes 9.5 s to 10 s, and it does not close.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="inferred"><b>Use one limit of 10 s for the dial and the request together.</b> The band of the chart goes away, because an attempt then ends at most 10 s after it starts.<sup class="basis">inferred</sup></span> <span data-b="inferred">It does not help a <code>Preferred</code> send, which starts its plain attempt at 10 s.<sup class="basis">inferred</sup></span> <span data-b="inferred">It ends an attempt that propagates at <code>a938b589</code>. There, a peer that needs 8 s for the dial and 3 s for the reply propagates the message at 11 s. With one limit, that attempt ends at 10 s, and the send goes to the second peer.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="inferred"><b>Use 5 s for the reply.</b> With the first tick at 0.5 s, the band becomes 9.5 s to 10 s. A band stays.<sup class="basis">inferred</sup></span></li>
 </ol>
 <p><span data-b="none">No test ran an option. The checkbox of the device shows option 2 with the model.</span></p>
 </section>
@@ -175,7 +175,7 @@
 <section>
 <h2>What this note did not run</h2>
 <ul>
-  <li><span data-b="none">No test ran <code>master</code>.</span> <span data-b="read" data-c="c-withyamux c-yamux-default c-idle-loop c-idle-poll">There, a request with no reply waits for the idle timeout of the stream. The timeout is 5 min, and libp2p checks the stream every 5 min.<sup class="basis"><a href="#c-withyamux">51</a>, <a href="#c-yamux-default">52</a>, <a href="#c-idle-loop">53</a>, <a href="#c-idle-poll">54</a></sup></span> <span data-b="inferred">The first check sees the write of the request, so the reset comes about 10 min after the request.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="none">No test ran <code>master</code>.</span> <span data-b="read" data-c="c-withyamux c-yamux-default c-idle-loop c-idle-poll">The node uses yamux with its default idle timeouts of 5 min, and the idle check of a libp2p stream runs one time in each timeout.<sup class="basis"><a href="#c-withyamux">55</a>, <a href="#c-yamux-default">56</a>, <a href="#c-idle-loop">57</a>, <a href="#c-idle-poll">58</a></sup></span> <span data-b="inferred">So on <code>master</code>, a request with no reply waits for the idle timeout of the stream. The first check sees the write of the request, and the reset comes about 10 min after the request.<sup class="basis">inferred</sup></span></li>
   <li><span data-b="none">No test ran a mix node or a resend after a Store miss.</span></li>
   <li><span data-b="none">No test measured dial times on a real network.</span></li>
 </ul>
@@ -188,7 +188,7 @@
   <li>Copy <a href="evidence/test_audit_20s_sweep.nim">test_audit_20s_sweep.nim</a> to <code>tests/messaging/</code>.</li>
   <li>Run <code>POSTGRES=1 make test tests/messaging/test_audit_20s_sweep.nim</code>. The test prints one line for each send, and it asserts nothing.</li>
 </ol>
-<p><span data-b="measured" data-d="d-repro">On December 3, 2026, these steps ran in a new clone of the public commit, with the test file from this page and an option for a parallel build.<sup class="basis"><a href="#d-repro">run</a></sup></span> <span data-b="measured" data-d="d-repro">Each of the 16 sends had the same last event and the same number of attempts as in the first run, and no time of a last event differed by more than 0.01 s.<sup class="basis"><a href="#d-repro">run</a></sup></span></p>
+<p><span data-b="measured" data-d="d-repro">On December 3, 2026, these steps ran in a new clone of the public commit, with the test file from this page. The run also set <code>NIM_PARAMS=--parallelBuild:12</code>, which is an option of the build.<sup class="basis"><a href="#d-repro">run</a></sup></span> <span data-b="measured" data-d="d-repro">Each of the 16 sends had the same last event and the same number of attempts as in the first run, and no time of a last event differed by more than 0.01 s.<sup class="basis"><a href="#d-repro">run</a></sup></span></p>
 <div class="scroll">
 <table id="d-repro" data-b="measured">
   <caption>The last event of each send in the two runs</caption>
@@ -251,16 +251,69 @@
 <li id="c-pr484" data-ref="https://github.com/fcecin/logos-delivery/pull/484"><a href="https://github.com/fcecin/logos-delivery/pull/484">The text of the proposed change</a>: <q>when a lightpush peer never replies, the send can still go out through another lightpush peer</q></li>
 <li id="c-client-dial" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/waku_lightpush/client.nim#L56-57"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/waku_lightpush/client.nim#L56-L57">client.nim, lines 56 to 57</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  let connection = conn.valueOr:
     (await wl.peerManager.dialPeer(peer, WakuLightPushCodec)).valueOr:</code></pre></li>
-<li id="c-check-before" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/messaging/delivery_service/send_service/send_service.nim#L522-523"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/messaging/delivery_service/send_service/send_service.nim#L522-L523">send_service.nim, lines 522 to 523</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    if self.failExpired(task):
-      return false</code></pre></li>
-<li id="c-check-admit" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/messaging/delivery_service/send_service/send_service.nim#L524-528"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/messaging/delivery_service/send_service/send_service.nim#L524-L528">send_service.nim, lines 524 to 528</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    if not self.needsAdmission(task) or await self.runAdmission(task):
+<li id="c-exchange" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/waku_lightpush/client.nim#L73-83"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/waku_lightpush/client.nim#L73-L83">client.nim, lines 73 to 83</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  var requestWritten = false
+  proc exchange(): Future[seq[byte]] {.
+      async: (raises: [CancelledError, LPStreamError])
+  .} =
+    await connection.writeLP(req.encode())
+    requestWritten = true
+    return await connection.readLp(DefaultMaxPushResponseSize)
+
+  var buffer: seq[byte]
+  try:
+    buffer = await exchange().wait(wl.pushRequestTimeout)</code></pre></li>
+<li id="c-loop" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/messaging/delivery_service/send_service/send_service.nim#L517-564"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/messaging/delivery_service/send_service/send_service.nim#L517-L564">send_service.nim, lines 517 to 564</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  while true:
+    if self.propagatedAsSeen(task):
+      return true
+    # A restart can come after the window, and validators would refuse the
+    # message then, so the window is checked before each attempt too.
+    if self.failExpired(task):
+      return false
+    if not self.needsAdmission(task) or await self.runAdmission(task):
       # A slow RLN proof can use the rest of the window, and validators would
       # refuse the message after it.
       if self.failExpired(task):
-        return false</code></pre></li>
-<li id="c-check-after" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/messaging/delivery_service/send_service/send_service.nim#L562-564"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/messaging/delivery_service/send_service/send_service.nim#L562-L564">send_service.nim, lines 562 to 564</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    if self.failExpired(task):
+        return false
+      let triesBefore = task.tryCount
+      try:
+        await self.sendProcessor.process(task)
+      except CancelledError as exc:
+        raise exc
+      except CatchableError as exc:
+        # The send path returns remote errors as results, so an exception is a local
+        # fault.
+        error "Exception in a send attempt",
+          msgHash = task.loggedHash(), error = exc.msg
+      finally:
+        # Each `sendImpl` counts its attempt in `tryCount` before it sends, and an
+        # attempt uses the admission. A task that no processor took keeps it.
+        if task.tryCount &gt; triesBefore:
+          task.admissionRefundable = false
+    self.attempts.inc()
+    case task.state
+    of DeliveryState.SuccessfullyPropagated:
+      self.reportPropagated(task)
+      return true
+    of DeliveryState.FailedToDeliver:
+      # A mix exit may have published the message even though its reply was lost.
+      if self.propagatedAsSeen(task):
+        return true
+      error "Failed to send message",
+        msgHash = task.loggedHash(), error = task.errorDesc
+      self.fail(task, task.errorDesc)
+      return false
+    else:
+      # All other states wait for the next attempt: `process` left `NextRoundRetry`,
+      # the admission did not admit the task, or an exception ended `process` before
+      # it moved `Entry` or `FallbackRetry`.
+      task.state = DeliveryState.NextRoundRetry
+    if self.failExpired(task):
       return false
     await self.retryTick.wait()</code></pre></li>
+<li id="c-retrynow" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/messaging/delivery_service/send_service/send_service.nim#L483-486"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/messaging/delivery_service/send_service/send_service.nim#L483-L486">send_service.nim, lines 483 to 486</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>proc retryNow(self: SendService) =
+  ## Starts the next attempt of each task that waits for one.
+  self.retryTick.fire()
+  self.retryTick.clear()</code></pre></li>
 <li id="c-failexpired" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/messaging/delivery_service/send_service/send_service.nim#L391-393"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/messaging/delivery_service/send_service/send_service.nim#L391-L393">send_service.nim, lines 391 to 393</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>proc failExpired(self: SendService, task: DeliveryTask): bool =
   ## Fails the task when its delivery window ended.
   if task.isDeliveryTimedOut(self.deliveryWindow):</code></pre></li>
@@ -281,31 +334,51 @@
 <li id="c-mixwindow" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/messaging/delivery_service/send_service/send_service.nim#L29-31"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/messaging/delivery_service/send_service/send_service.nim#L29-L31">send_service.nim, lines 29 to 31</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>const MixWindow* = chronos.seconds(10)
   ## The part of `DeliveryWindow` that a `Preferred` task spends on mix before it
   ## takes the plain path, which keeps the rest of the window.</code></pre></li>
-<li id="c-dialtimeout" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/peer_manager/peer_manager.nim#L62"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/peer_manager/peer_manager.nim#L62">peer_manager.nim, line 62</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  DefaultDialTimeout* = chronos.seconds(10)</code></pre></li>
-<li id="c-dialfut" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/peer_manager/peer_manager.nim#L508-511"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/peer_manager/peer_manager.nim#L508-L511">peer_manager.nim, lines 508 to 511</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  let dialFut = pm.switch.dial(peerId, addrs, proto)
+<li id="c-dialfut" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L600-603"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L600-L603">peer_manager.nim, lines 600 to 603</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  let dialFut = pm.switch.dial(peerId, addrs, proto)
 
   let res = catch:
     if await dialFut.withTimeout(dialTimeout):</code></pre></li>
-<li id="c-test-setup" data-cite="fcecin/fcecin.github.io@c6b33adb9336d72d4dd97e0ad51addc8bb2ea13a:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L7-12"><a href="https://github.com/fcecin/fcecin.github.io/blob/c6b33adb9336d72d4dd97e0ad51addc8bb2ea13a/notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L7-L12">test_audit_20s_sweep.nim, lines 7 to 12</a>, at <code>c6b33adb</code> of <code>fcecin/fcecin.github.io</code><pre><code>## Each cell runs one send through the real `SendService` and the real
+<li id="c-dial-default" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L583"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L583">peer_manager.nim, line 583</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    dialTimeout = DefaultDialTimeout,</code></pre></li>
+<li id="c-test-setup" data-cite="fcecin/fcecin.github.io@a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L7-12"><a href="https://github.com/fcecin/fcecin.github.io/blob/a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5/notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L7-L12">test_audit_20s_sweep.nim, lines 7 to 12</a>, at <code>a82eedc5</code> of <code>fcecin/fcecin.github.io</code><pre><code>## Each cell runs one send through the real `SendService` and the real
 ## `LightpushSendProcessor`, with the constants of the tree. Peer A is behind a
 ## TCP proxy that holds each connection for `dial` before it forwards a byte, so
 ## the dial to A succeeds late. The lightpush handler of A replies after `reply`,
 ## or never. Peer B replies at once, and the client learns B after the first
 ## attempt selected A. `age` is the age of the message timestamp at the send.</code></pre></li>
-<li id="c-test-tick" data-cite="fcecin/fcecin.github.io@c6b33adb9336d72d4dd97e0ad51addc8bb2ea13a:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L36-38"><a href="https://github.com/fcecin/fcecin.github.io/blob/c6b33adb9336d72d4dd97e0ad51addc8bb2ea13a/notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L36-L38">test_audit_20s_sweep.nim, lines 36 to 38</a>, at <code>c6b33adb</code> of <code>fcecin/fcecin.github.io</code><pre><code>const TickOffset = chronos.milliseconds(500)
+<li id="c-test-tick" data-cite="fcecin/fcecin.github.io@a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L36-38"><a href="https://github.com/fcecin/fcecin.github.io/blob/a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5/notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L36-L38">test_audit_20s_sweep.nim, lines 36 to 38</a>, at <code>a82eedc5</code> of <code>fcecin/fcecin.github.io</code><pre><code>const TickOffset = chronos.milliseconds(500)
   ## The time from the start of the send service to the send, so the first tick
   ## of `retryLoop` comes `RetryInterval - TickOffset` after the send.</code></pre></li>
-<li id="c-test-age" data-cite="fcecin/fcecin.github.io@c6b33adb9336d72d4dd97e0ad51addc8bb2ea13a:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L195-199"><a href="https://github.com/fcecin/fcecin.github.io/blob/c6b33adb9336d72d4dd97e0ad51addc8bb2ea13a/notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L195-L199">test_audit_20s_sweep.nim, lines 195 to 199</a>, at <code>c6b33adb</code> of <code>fcecin/fcecin.github.io</code><pre><code>  let msg = WakuMessage(
+<li id="c-test-age" data-cite="fcecin/fcecin.github.io@a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L195-199"><a href="https://github.com/fcecin/fcecin.github.io/blob/a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5/notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L195-L199">test_audit_20s_sweep.nim, lines 195 to 199</a>, at <code>a82eedc5</code> of <code>fcecin/fcecin.github.io</code><pre><code>  let msg = WakuMessage(
     contentTopic: "/test/1/audit-20s/proto",
     payload: c.series.toBytes(),
     timestamp: getNowInNanosecondTime() - c.age.nanoseconds,
   )</code></pre></li>
-<li id="c-test-poll" data-cite="fcecin/fcecin.github.io@c6b33adb9336d72d4dd97e0ad51addc8bb2ea13a:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L216-221"><a href="https://github.com/fcecin/fcecin.github.io/blob/c6b33adb9336d72d4dd97e0ad51addc8bb2ea13a/notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L216-L221">test_audit_20s_sweep.nim, lines 216 to 221</a>, at <code>c6b33adb</code> of <code>fcecin/fcecin.github.io</code><pre><code>  while st.done.isNone() and Moment.now() &lt; giveUp:
+<li id="c-test-poll" data-cite="fcecin/fcecin.github.io@a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L216-221"><a href="https://github.com/fcecin/fcecin.github.io/blob/a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5/notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L216-L221">test_audit_20s_sweep.nim, lines 216 to 221</a>, at <code>a82eedc5</code> of <code>fcecin/fcecin.github.io</code><pre><code>  while st.done.isNone() and Moment.now() &lt; giveUp:
     if connectedA.isNone() and waku.node.switch.isConnected(infoA.peerId):
       connectedA = Opt.some(Moment.now())
     if failedA.isNone() and waku.node.peerManager.hasFailedRequest(infoA.peerId):
       failedA = Opt.some(Moment.now())
     await sleepAsync(chronos.milliseconds(5))</code></pre></li>
+<li id="c-test-request" data-cite="fcecin/fcecin.github.io@a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L132-136"><a href="https://github.com/fcecin/fcecin.github.io/blob/a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5/notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L132-L136">test_audit_20s_sweep.nim, lines 132 to 136</a>, at <code>a82eedc5</code> of <code>fcecin/fcecin.github.io</code><pre><code>  proc handlerA(
+      peerId: PeerId, pubsubTopic: PubsubTopic, message: WakuMessage
+  ): Future[WakuLightPushResult] {.async.} =
+    if st.requestAtA.isNone():
+      st.requestAtA = Opt.some(Moment.now())</code></pre></li>
+<li id="c-test-client" data-cite="fcecin/fcecin.github.io@a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5:notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L123-128"><a href="https://github.com/fcecin/fcecin.github.io/blob/a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5/notes/2026-12-03-lightpush-send-time-budget/evidence/test_audit_20s_sweep.nim#L123-L128">test_audit_20s_sweep.nim, lines 123 to 128</a>, at <code>a82eedc5</code> of <code>fcecin/fcecin.github.io</code><pre><code>  let conf = defaultTestWakuNodeConf().toWakuConf().valueOr:
+    raiseAssert error
+  let waku = (await Waku.new(conf)).expect("Waku.new")
+  (await waku.start()).isOkOr:
+    raiseAssert "waku.start: " &amp; error
+  waku.node.mountLightPushClient()</code></pre></li>
+<li id="c-check" data-cite="fcecin/fcecin.github.io@a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5:notes/2026-12-03-lightpush-send-time-budget/check.mjs#L9-17"><a href="https://github.com/fcecin/fcecin.github.io/blob/a82eedc5fa06ff5e069a85bc5789f50cbfea0ea5/notes/2026-12-03-lightpush-send-time-budget/check.mjs#L9-L17">check.mjs, lines 9 to 17</a>, at <code>a82eedc5</code> of <code>fcecin/fcecin.github.io</code><pre><code>  for (const c of cells) {
+    const s = globalThis.sendBudget.model({ age: c.age, dial: c.dial, reply: c.reply, tau: c.tau, one: false });
+    const d = Math.abs(s.at - c.at);
+    count++;
+    largest = Math.max(largest, d);
+    if (s.event !== c.event || d &gt; LIMIT) {
+      bad++;
+      console.log(`DIFFERENT ${name} series ${c.series} age ${c.age} dial ${c.dial} reply ${c.reply}: measured ${c.event} at ${c.at}, model ${s.event} at ${s.at.toFixed(2)}`);
+    }</code></pre></li>
 <li id="c-archive" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/waku_archive/archive.nim#L31"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/waku_archive/archive.nim#L31">archive.nim, line 31</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  MaxMessageTimestampVariance* = getNanoSecondTime(20)</code></pre></li>
 <li id="c-rlngap" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/rln/rln_evm/constants.nim#L43"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/rln/rln_evm/constants.nim#L43">constants.nim, line 43</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>const MaxClockGapSeconds* = 20.0 # the maximum clock difference between peers in seconds</code></pre></li>
 <li id="c-window-before" data-cite="logos-messaging/logos-delivery@dd96189967ea7f70bd46d5041a85c9a3601e731c:logos_delivery/messaging/delivery_service/send_service/send_service.nim#L23" data-history="1"><a href="https://github.com/logos-messaging/logos-delivery/blob/dd96189967ea7f70bd46d5041a85c9a3601e731c/logos_delivery/messaging/delivery_service/send_service/send_service.nim#L23">send_service.nim, line 23</a>, at <code>dd961899</code> of <code>logos-messaging/logos-delivery</code><pre><code>const DeliveryWindow* = chronos.minutes(1)</code></pre></li>
@@ -315,8 +388,12 @@
 <li id="c-dial-commit" data-ref="https://github.com/logos-messaging/logos-delivery/commit/24a836804a90496b94a165908fd9b3d071a83714"><a href="https://github.com/logos-messaging/logos-delivery/commit/24a836804a90496b94a165908fd9b3d071a83714">The commit that set the dial limit to 10 s</a>: <q>chore(p2p): unify dialpeer functions</q></li>
 <li id="c-connfirst" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L338-339"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L338-L339">peer_manager.nim, lines 338 to 339</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  if preferConnected:
     peers.moveLastIt(not pm.switch.isConnected(it.peerId))</code></pre></li>
-<li id="c-slot" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L372-373"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L372-L373">peer_manager.nim, lines 372 to 373</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  let slotted = pm.slotPeer(proto)
-  if slotted.isSome() and slotted.get().peerId notin exclude:</code></pre></li>
+<li id="c-prefer-default" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L319"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L319">peer_manager.nim, line 319</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    preferConnected = true,</code></pre></li>
+<li id="c-slot" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L372-376"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L372-L376">peer_manager.nim, lines 372 to 376</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  let slotted = pm.slotPeer(proto)
+  if slotted.isSome() and slotted.get().peerId notin exclude:
+    trace "Got peer from service slots",
+      peerId = slotted.get().peerId, multi = slotted.get().addrs, protocol = proto
+    return slotted</code></pre></li>
 <li id="c-failed" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L340"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L340">peer_manager.nim, line 340</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  peers.moveLastIt(pm.hasFailedRequest(it.peerId))</code></pre></li>
 <li id="c-failedbackoff" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L91-92"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L91-L92">peer_manager.nim, lines 91 to 92</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  # How long a failed request keeps a peer after the others in `selectPeers`
   FailedRequestBackoff* = chronos.minutes(5)</code></pre></li>
@@ -338,12 +415,16 @@
 <li id="c-dialer30" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/dialer.nim#L43"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/dialer.nim#L43">dialer.nim, line 43</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>const DefaultDialerTimeout* = 30.seconds</code></pre></li>
 <li id="c-dialer-default" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/dialer.nim#L803"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/dialer.nim#L803">dialer.nim, line 803</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>    dialTimeout = DefaultDialerTimeout,</code></pre></li>
 <li id="c-identify" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/dialer.nim#L511"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/dialer.nim#L511">dialer.nim, line 511</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>    await self.peerStore.identify(muxed, dir).wait(self.dialTimeout)</code></pre></li>
-<li id="c-libp2p-pin" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:nimble.lock#L633-635"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/nimble.lock#L633-L635">nimble.lock, lines 633 to 635</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>    "libp2p": {
+<li id="c-libp2p-pin" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:nimble.lock#L633-635"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/nimble.lock#L633-L635">nimble.lock, lines 633 to 635</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    "libp2p": {
       "version": "2.5.1",
       "vcsRevision": "1854b73740def63d806e081273ab70a92aac8b85",</code></pre></li>
 <li id="c-go" data-cite="logos-messaging/logos-delivery-go@eb626e3b4a7f0b684e55f015eba74e3a74a36705:waku/v2/protocol/lightpush/waku_lightpush.go#L338"><a href="https://github.com/logos-messaging/logos-delivery-go/blob/eb626e3b4a7f0b684e55f015eba74e3a74a36705/waku/v2/protocol/lightpush/waku_lightpush.go#L338">waku_lightpush.go, line 338</a>, at <code>eb626e3b</code> of <code>logos-messaging/logos-delivery-go</code><pre><code>	reqCtx, cancel := context.WithTimeout(ctx, 10*time.Second)</code></pre></li>
 <li id="c-go-call" data-cite="logos-messaging/logos-delivery-go@eb626e3b4a7f0b684e55f015eba74e3a74a36705:waku/v2/protocol/lightpush/waku_lightpush.go#L347"><a href="https://github.com/logos-messaging/logos-delivery-go/blob/eb626e3b4a7f0b684e55f015eba74e3a74a36705/waku/v2/protocol/lightpush/waku_lightpush.go#L347">waku_lightpush.go, line 347</a>, at <code>eb626e3b</code> of <code>logos-messaging/logos-delivery-go</code><pre><code>			response, err := wakuLP.request(reqCtx, req, &amp;paramsValue, id)</code></pre></li>
-<li id="c-go-stream" data-cite="logos-messaging/logos-delivery-go@eb626e3b4a7f0b684e55f015eba74e3a74a36705:waku/v2/protocol/lightpush/waku_lightpush.go#L198"><a href="https://github.com/logos-messaging/logos-delivery-go/blob/eb626e3b4a7f0b684e55f015eba74e3a74a36705/waku/v2/protocol/lightpush/waku_lightpush.go#L198">waku_lightpush.go, line 198</a>, at <code>eb626e3b</code> of <code>logos-messaging/logos-delivery-go</code><pre><code>	stream, err := wakuLP.h.NewStream(ctx, peerID, LightPushID_v20beta1)</code></pre></li>
+<li id="c-go-stream" data-cite="logos-messaging/logos-delivery-go@eb626e3b4a7f0b684e55f015eba74e3a74a36705:waku/v2/protocol/lightpush/waku_lightpush.go#L194-198"><a href="https://github.com/logos-messaging/logos-delivery-go/blob/eb626e3b4a7f0b684e55f015eba74e3a74a36705/waku/v2/protocol/lightpush/waku_lightpush.go#L194-L198">waku_lightpush.go, lines 194 to 198</a>, at <code>eb626e3b</code> of <code>logos-messaging/logos-delivery-go</code><pre><code>func (wakuLP *WakuLightPush) request(ctx context.Context, req *pb.PushRequest, params *lightPushRequestParameters, peerID peer.ID) (*pb.PushResponse, error) {
+
+	logger := wakuLP.log.With(logging.HostID("peer", peerID))
+
+	stream, err := wakuLP.h.NewStream(ctx, peerID, LightPushID_v20beta1)</code></pre></li>
 <li id="c-js-conn" data-cite="logos-messaging/logos-delivery-js@0ca94f3c8beda0fba2962c3daae17b3ec689ae49:packages/core/src/lib/stream_manager/stream_manager.ts#L68-76"><a href="https://github.com/logos-messaging/logos-delivery-js/blob/0ca94f3c8beda0fba2962c3daae17b3ec689ae49/packages/core/src/lib/stream_manager/stream_manager.ts#L68-L76">stream_manager.ts, lines 68 to 76</a>, at <code>0ca94f3c</code> of <code>logos-messaging/logos-delivery-js</code><pre><code>    const connections = this.libp2p.connectionManager.getConnections(peerId);
     const connection = selectOpenConnection(connections);
 
