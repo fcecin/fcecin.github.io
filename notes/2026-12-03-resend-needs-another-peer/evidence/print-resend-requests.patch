@@ -1,0 +1,16 @@
+diff --git a/tests/messaging/test_send_service_store_validation.nim b/tests/messaging/test_send_service_store_validation.nim
+index 8871e5de..34d30b65 100644
+--- a/tests/messaging/test_send_service_store_validation.nim
++++ b/tests/messaging/test_send_service_store_validation.nim
+@@ -1074,9 +1074,11 @@ suite "SendService - Store validation loop":
+     let processor = LightpushSendProcessor.new(waku, waku.brokerCtx)
+     let task = newTask("resend-after-failed-resend")
+     await processor.resend(task)
++    echo "RESEND|after the first resend|", configuredRequests, "|", discoveredRequests
+     check (configuredRequests, discoveredRequests) == (1, 0)
+ 
+     await processor.resend(task)
++    echo "RESEND|after the second resend|", configuredRequests, "|", discoveredRequests
+     check (configuredRequests, discoveredRequests) == (1, 1)
+ 
+   asyncTest "a message older than the delivery window is not sent again after a Store miss":
