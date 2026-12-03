@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sends failed next to a connected lightpush peer that works</title>
+<meta name="description" content="An Edge client had a connection to one lightpush peer that works, and it knew four that do not answer a dial. On master, 16 of 24 sends failed. With connected peers first, each send propagated at once.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>Sends failed next to a connected lightpush peer that works</h1>
+  <p class="meta">December 3, 2026. The code is logos-delivery. The test ran at three commits. <code>cbed6963</code> is a commit of <code>master</code>. <code>a938b589</code> is the last of four proposed commits on it, and <code>7730fcac</code> is the third. <span data-verified-commit="{{include ../verified-commit.txt}}" data-verified-date="2026-12-03">On December 3, 2026, each cited line of <code>master</code> had the same text at the newer head of <code>master</code>, <code>{{include ../verified-short.txt}}</code>.</span></p>
+</header>
+<main>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number in brackets is an entry of the list of cited sources at the end of the page. That entry quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<p data-b="none">Lightpush is the protocol with which a node asks a service node to publish its message. An Edge node has no relay, so it sends each message through lightpush. In this note, a silent peer is a peer whose address accepts a connection and then sends nothing, so a dial to it gets no answer.</p>
+
+<section>
+<h2>The belief</h2>
+<p>{{r c-shuffle c-first|On <code>master</code>, the selection returns the lightpush peers in a random order, and a send goes to the first one.}} {{n|The belief was that a bad pick only makes a send slower, because the next attempt of the send selects again.}} {{r c-more|<a href="../2026-12-03-connected-first-repeats-a-peer/">Another note</a> agrees with that belief for a peer that refuses each request at once. In three runs there, 8 of 8, 48 of 48 and 48 of 48 sends on <code>master</code> propagated.}}</p>
+<p>{{r c-issue c-issue-dial|An issue of the project names another case. The selection can return a peer that the node never reached, and a dial with no answer uses up to 10 s of the 15 s of a send.}}</p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p>{{r c-test-client c-test-w|The test runs each send through the real send service and the real lightpush processor. The client is an Edge node. The test connects it to peer W, which is a lightpush peer that accepts each request.}} {{r c-test-silent c-test-peers|The peer store of the client also has four silent peers. The address of each one is a TCP server that accepts a connection, counts it, and sends nothing.}} {{r c-test-loop|Each send has a new client and new peers.}}</p>
+<div class="scroll">
+<table id="d-silent" data-b="measured">
+  <caption>24 sends in each run, with one connected lightpush peer that works and four silent peers</caption>
+  <thead><tr><th>Commit</th><th>Run</th><th class="n">Sends</th><th class="n">Propagated with one attempt</th><th class="n">Propagated after one dial to a silent peer</th><th class="n">Failed after two dials to silent peers</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<p>{{include master-findings.html}}</p>
+</section>
+
+<section>
+<h2>Why the second pick ends a send</h2>
+<p>{{r c-dial-timeout c-dial-fail c-retry-codes|A dial that gets no answer ends after 10 s. The lightpush client then returns an error, and the send processor makes a new attempt after that error.}} {{r c-retry-interval c-window c-window-fail|The new attempt comes at the next tick of the retry loop, which has an interval of 1 s. A send ends with an error when its message is 15 s old.}} {{i|So one pick of a silent peer uses 10 s and leaves time for one more attempt. A second pick of a silent peer ends at about 20.5 s, and the send fails.}} {{i|With one peer that works in five, the second attempt goes to that peer in one of five sends.}}</p>
+</section>
+
+<section>
+<h2>Which of the proposed changes repairs it</h2>
+<p>{{r c-pr3-order c-pr3-record|At the third of the four proposed commits, the order is still random, and a peer with a failed request goes after the others. A dial that fails is a failed request.}} {{include train-findings.html}} {{i|So the record of a failed request does not repair this case. After one silent peer, the second pick is a random peer of the other four, and three of them are silent.}}</p>
+<p>{{r c-order|At the head of the proposed commits, the selection puts connected peers first.}} {{include head-findings.html}} {{i|So the order by connection is the change that repairs the case of the issue.}}</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>A silent peer of the test accepts the TCP connection. No test ran an address that drops each packet, or an address that refuses the connection at once.</li>
+  <li>The number of silent peers is four in each run. With another number, the counts are different.</li>
+  <li>The client had its connection to peer W before each send. No test ran a client with no connection at all.</li>
+  <li>The runs on <code>master</code> and at the head were made one time, and the run at the third commit two times. The test has no RLN, and its nodes are on one machine.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Clone <code>https://github.com/fcecin/logos-delivery</code>, which has the three commits, and check out one of them. They are <code>cbed6963e9f6e9eba73c0b43ff3bbe90291f7786</code>, <code>7730fcaca1c2b88926b8c77606d489e3c80e7980</code> and <code>a938b589f419f7571de69d461aac4debfb4a0fef</code>.</li>
+  <li>Copy <a href="evidence/test_note_unreachable_peers.nim">test_note_unreachable_peers.nim</a> to <code>tests/messaging/</code>.</li>
+  <li>Run <code>POSTGRES=1 make test tests/messaging/test_note_unreachable_peers.nim</code>. The test prints one line for each send, and it checks no result of a send. A run on <code>master</code> takes about 7 min, because each send that fails takes 20 s.</li>
+</ol>
+<p>{{m d-silent|On December 3, 2026, these steps ran in a new clone of the repository, with one checkout for each commit.}} <span data-b="none"><a href="evidence/silent-peers.table.txt">silent-peers.table.txt</a> has the lines that the test printed in the four runs.</span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-shuffle M:PM:265-282}}
+{{cite c-first M:PM:299-315}}
+{{cite c-more fcecin/fcecin.github.io@1a2971df451541300316a065111a61296734184f:notes/2026-12-03-connected-first-repeats-a-peer/evidence/more-sends.table.txt:1-4}}
+{{ref c-issue https://github.com/logos-messaging/logos-delivery/issues/4851|The issue|can pick a peer it never reached}}
+{{ref c-issue-dial https://github.com/logos-messaging/logos-delivery/issues/4851|The issue|dialing a peer that does not answer takes up to `DefaultDialTimeout` (10 s) of the send's `DeliveryWindow` (15 s)}}
+{{cite c-test-client fcecin/fcecin.github.io@94ceb754b45aba37bbd57e589b3e28175e56bfe7:notes/2026-12-03-sends-fail-next-to-a-working-peer/evidence/test_note_unreachable_peers.nim:66-71}}
+{{cite c-test-w fcecin/fcecin.github.io@94ceb754b45aba37bbd57e589b3e28175e56bfe7:notes/2026-12-03-sends-fail-next-to-a-working-peer/evidence/test_note_unreachable_peers.nim:75-95}}
+{{cite c-test-silent fcecin/fcecin.github.io@94ceb754b45aba37bbd57e589b3e28175e56bfe7:notes/2026-12-03-sends-fail-next-to-a-working-peer/evidence/test_note_unreachable_peers.nim:47-62}}
+{{cite c-test-peers fcecin/fcecin.github.io@94ceb754b45aba37bbd57e589b3e28175e56bfe7:notes/2026-12-03-sends-fail-next-to-a-working-peer/evidence/test_note_unreachable_peers.nim:97-107}}
+{{cite c-test-loop fcecin/fcecin.github.io@94ceb754b45aba37bbd57e589b3e28175e56bfe7:notes/2026-12-03-sends-fail-next-to-a-working-peer/evidence/test_note_unreachable_peers.nim:176-177}}
+{{cite c-dial-timeout M:PM:62}}
+{{cite c-dial-fail M:LPC:40-45}}
+{{cite c-retry-codes M:LPP:78-82}}
+{{cite c-retry-interval M:SS:42-44}}
+{{cite c-window M:SS:24-27}}
+{{cite c-window-fail M:SS:391-401}}
+{{cite c-pr3-order fcecin/logos-delivery@7730fcaca1c2b88926b8c77606d489e3c80e7980:logos_delivery/waku/node/peer_manager/peer_manager.nim:308-309}}
+{{cite c-pr3-record fcecin/logos-delivery@7730fcaca1c2b88926b8c77606d489e3c80e7980:logos_delivery/waku/waku_lightpush/client.nim:151-155}}
+{{cite c-order T:PM:337-344}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>
