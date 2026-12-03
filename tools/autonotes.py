@@ -434,6 +434,17 @@ def check_index(problems):
             problems.append(f'index.html: the note {p.parent.name} is not in the list')
 
 
+# ---- copies ----
+def check_copies(problems):
+    """`tools/copies.json` is a list of pairs. The second file of a pair must be a copy of the first."""
+    f = ROOT / 'tools' / 'copies.json'
+    if not f.exists():
+        return
+    for a, b in json.loads(f.read_text(encoding='utf-8')):
+        if not (ROOT / b).exists() or (ROOT / a).read_bytes() != (ROOT / b).read_bytes():
+            problems.append(f'{b} is not a copy of {a}')
+
+
 # ---- leak scan ----
 def cited_repos():
     repos = set()
@@ -507,7 +518,7 @@ def leak_scan(problems):
         words.append((n, re.compile(r'(?<![\w.-])' + re.escape(n) + r'(?![\w-])', re.I)))
     files = set(run(['git', 'ls-files'], cwd=ROOT).stdout.split('\n')) | set(run(['git', 'ls-files', '-o', '--exclude-standard'], cwd=ROOT).stdout.split('\n'))
     n_files = 0
-    for name in sorted(f for f in files if f and not f.startswith('demo/') and not f.startswith('tools/leak-')):
+    for name in sorted(f for f in files if f and not f.startswith('demo/') and 'tools/leak-' not in f):
         p = ROOT / name
         try:
             text = p.read_text(encoding='utf-8')
@@ -552,6 +563,7 @@ def check(offline=False):
     f.write_text(json.dumps(status))
     print(f'  links: {len(status)} external links answer 200')
     check_index(problems)
+    check_copies(problems)
     leak_scan(problems)
     vnu(problems)
     ledger()

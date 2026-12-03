@@ -1,0 +1,6 @@
+# One regular expression in each line. The leak scan ignores the text that matches.
+# Put the address of the site and the addresses of the cited repositories here, if a pattern matches them.
+# The addresses of the site that the template comes from. The example note and the readme have them.
+https://fcecin\.github\.io
+https://(github\.com|raw\.githubusercontent\.com)/fcecin/fcecin\.github\.io
+\bfcecin/fcecin\.github\.io\b

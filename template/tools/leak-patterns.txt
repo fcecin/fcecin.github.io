@@ -1,0 +1,11 @@
+# One regular expression in each line. A match in a page or in a file for download is a problem.
+# Local paths.
+/home/[A-Za-z0-9_.-]+
+/Users/[A-Za-z0-9_.-]+
+/root/
+(?<![\w.])~/
+(?<![\w./<])/tmp/
+[A-Za-z]:\\Users
+# Email addresses.
+[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}
+# Add one line for each other thing that the owner of the site said a note must not name.

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An example note, to replace</title>
+<meta name="description" content="An example of the form of a note. It is not a real note, because it records no belief that changed.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">notes</a>
+  <h1>An example note, to replace</h1>
+  <!-- The commit and the date of the last comparison of the cited lines with the current code. -->
+  <p class="meta">December 3, 2026. This page is an example from a template. Write the first real note of the site, and then delete this one. <span data-verified-commit="1451a4aa6f1d37926b0fabbc21bb5d1ea35244df" data-verified-date="2026-12-03">The cited line is from the commit <code>1451a4aa</code> of the repository of the site that the template comes from.</span></p>
+</header>
+<main>
+
+<!-- The result: the one claim of the note. Each statement of fact has a mark.
+     r: read at the cited sources.  m: measured, with the id of its data in the page.
+     o: result of a model.  i: inferred.  n: not a statement of fact. -->
+<p class="result">{{m d-count|The readme of the site that this template comes from has {{include lines.txt}} lines at one commit.}} {{r c-what|That readme says that the best subject of a note is a belief that changed.}} {{i|So this page is not a real note, because it records no belief that changed.}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number in brackets is an entry of the list of cited sources at the end of the page. That entry quotes the lines that the statement was read from. “run” is a result of the script of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The measurement</h2>
+<!-- A table of measured data has an id, and its rows are in the page source. A script writes the rows from the data. -->
+<p>{{r c-script|A script gets one file of a public repository at one commit, and it counts the lines.}}</p>
+<div class="scroll">
+<table id="d-count" data-b="measured">
+  <caption>The lines of one file at one commit</caption>
+  <thead><tr><th>Repository</th><th>Commit</th><th>File</th><th class="n">Lines</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The script ran one time.</li>
+  <li>A real note says here what it did not measure and what it did not read.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Run <code>sh notes/2026-12-03-example-note/evidence/count.sh</code> in the root of the repository.</li>
+</ol>
+<p><span data-b="none"><a href="evidence/count.table.txt">count.table.txt</a> has the line that the script printed, and <a href="evidence/count.sh">count.sh</a> is the script.</span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<!-- A cited line names a repository, a commit of 40 characters, a file and its lines.
+     tools/mk.py and tools/autonotes.py fill the link and the quoted lines. -->
+<ol class="cited">
+{{cite c-what fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:26}}
+{{cite c-script fcecin/fcecin.github.io@EVIDENCE_COMMIT:template/notes/2026-12-03-example-note/evidence/count.sh:2-7}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">notes</a></footer>
+</body>
+</html>
