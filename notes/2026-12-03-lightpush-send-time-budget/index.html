@@ -402,16 +402,7 @@
   ## returns before the peer acknowledges. If the peer then rejects the protocol,
   ## the first read raises LPStreamError. Because the caller may write immediately,</code></pre></li>
 <li id="c-diallock" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/dialer.nim#L594"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/dialer.nim#L594">dialer.nim, line 594</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>  let dialLock = await self.acquireDialLock(pid)</code></pre></li>
-<li id="c-inorder" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/dialer.nim#L357-366"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/dialer.nim#L357-L366">dialer.nim, lines 357 to 366</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc dialInOrder(
-    self: Dialer,
-    peerId: Opt[PeerId],
-    addrs: seq[MultiAddress],
-    dir: Direction,
-    deadline: Moment,
-    forceDial: bool,
-    reach: DialReach,
-): Future[Muxer] {.async: (raises: [CancelledError]).} =
-  ## Resolve one address at a time and dial it right away.</code></pre></li>
+<li id="c-inorder" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/dialer.nim#L366"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/dialer.nim#L366">dialer.nim, line 366</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>  ## Resolve one address at a time and dial it right away.</code></pre></li>
 <li id="c-dialer30" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/dialer.nim#L43"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/dialer.nim#L43">dialer.nim, line 43</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>const DefaultDialerTimeout* = 30.seconds</code></pre></li>
 <li id="c-dialer-default" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/dialer.nim#L803"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/dialer.nim#L803">dialer.nim, line 803</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>    dialTimeout = DefaultDialerTimeout,</code></pre></li>
 <li id="c-identify" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/dialer.nim#L511"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/dialer.nim#L511">dialer.nim, line 511</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>    await self.peerStore.identify(muxed, dir).wait(self.dialTimeout)</code></pre></li>

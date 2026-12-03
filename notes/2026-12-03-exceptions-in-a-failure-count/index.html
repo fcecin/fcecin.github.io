@@ -4,51 +4,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Three exceptions in a count of failed dials</title>
-<meta name="description" content="Three exceptions kept some failed dials out of a count. They needed a copy of a libp2p decision, a table of dials and 11 tests, and master already counts the same failures. One exception with a real case stayed.">
+<meta name="description" content="Three exceptions kept some failed dials out of a count. They needed a copy of a libp2p decision, a table of dials and 11 tests, and connectPeer on master counts the same three failures. The exceptions were deleted.">
 <link rel="stylesheet" href="../../assets/autonotes.css">
 </head>
 <body>
 <header>
   <a class="back" href="../../">autonotes</a>
   <h1>Three exceptions in a count of failed dials</h1>
-  <p class="meta">December 3, 2026. The code is logos-delivery <code>cbed6963</code> (<code>master</code>), and six saved versions of a proposed change. <span data-verified-commit="415fd36b295918d8de12403d09ed6c370f97c5b5" data-verified-date="2026-12-03">The cited lines of <code>master</code> were compared with <code>master</code> at <code>415fd36b</code> on December 3, 2026.</span></p>
+  <p class="meta">December 3, 2026. The code is logos-delivery. The note quotes <code>master</code> at <code>cbed6963</code>. The six saved versions are of one branch of a proposed change, and the last three are on <code>master</code> at <code>2b5c23b1</code>. The current form of the change is four smaller changes, with the head <code>a938b589</code>. <span data-verified-commit="415fd36b295918d8de12403d09ed6c370f97c5b5" data-verified-date="2026-12-03">On December 3, 2026, each cited line of <code>master</code> and of nim-libp2p had the same text at the newer heads of the two repositories, <code>415fd36b</code> and <code>8220e588</code>.</span></p>
 </header>
 <main>
 
-<p class="result"><span data-b="measured" data-d="d-versions">In three versions of a change, three exceptions that kept a failed dial out of a count needed up to 44 more lines in the dialer and 11 tests. The sixth version deleted all of them.<sup class="basis"><a href="#d-versions">run</a></sup></span> <span data-b="read" data-c="c-count-any c-count"><code>master</code> already counts the same failures, with no exception, in <code>connectPeer</code>.<sup class="basis"><a href="#c-count-any">1</a>, <a href="#c-count">2</a></sup></span></p>
+<p class="result"><span data-b="measured" data-d="d-versions">The third, fourth and fifth of six saved versions of a change had three exceptions that kept a failed dial out of a count. The exceptions needed up to 44 more lines in the dialer file and 11 tests, and the sixth version deleted them.<sup class="basis"><a href="#d-versions">run</a></sup></span> <span data-b="measured" data-d="d-counts">On <code>master</code>, <code>connectPeer</code> counts a failed connect for each of the three causes.<sup class="basis"><a href="#d-counts">run</a></sup></span></p>
 
-<p class="basis-key" data-b="none">Each statement has a mark. A number is a source in the list at the end, and the statement was read there. “run” is a result of a command on the public commits. “inferred” is a conclusion that no run and no line shows.</p>
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is a source in the list at the end, and the statement was read there. “run” is a result of a script or a test of this note on public commits. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<p data-b="none">The peer manager has two ways to reach a peer. <code>connectPeer</code> connects to a peer, and the loops that keep relay peers use it. <code>dialPeer</code> opens a stream of a service protocol, for example lightpush. The node has a limit of outgoing connections, and each outgoing connection uses a slot. A backoff is a time in which the node does not dial a peer.</p>
 
 <section>
 <h2>The count</h2>
-<p><span data-b="read" data-c="c-count c-canbe">The peer manager counts the failed connects of each peer. After a failed connect it does not dial the peer again for a time, and the time grows with the count.<sup class="basis"><a href="#c-count">2</a>, <a href="#c-canbe">3</a></sup></span> <span data-b="read" data-c="c-backoff">The time starts at 120 s and grows by a factor of 4.<sup class="basis"><a href="#c-backoff">4</a></sup></span> <span data-b="read" data-c="c-count-any c-count">On <code>master</code>, <code>connectPeer</code> writes the count for each connect that does not end with a connection, and it does not look at the cause.<sup class="basis"><a href="#c-count-any">1</a>, <a href="#c-count">2</a></sup></span></p>
-<p><span data-b="read" data-c="c-dialpeer-count">A proposed change makes <code>dialPeer</code>, the dial of the service protocols, write the same count.<sup class="basis"><a href="#c-dialpeer-count">5</a></sup></span> <span data-b="none">The change needs it to return a peer whose dial failed after the other peers.</span></p>
+<p><span data-b="read" data-c="c-connect-fail"><code>connectPeer</code> counts the failed connects of each peer. Between the connect and the count it has one test, which is that the peer has no connection. No line there reads the cause of the failure.<sup class="basis"><a href="#c-connect-fail">1</a></sup></span> <span data-b="read" data-c="c-canbe c-backoff c-max">After a failed connect, the node does not dial the peer for a time. The time starts at 120 s and grows by a factor of 4 with each count. After 5 counts the node does not dial the peer.<sup class="basis"><a href="#c-canbe">2</a>, <a href="#c-backoff">3</a>, <a href="#c-max">4</a></sup></span></p>
+<p><span data-b="read" data-c="c-test-cases">A test of this note made <code>connectPeer</code> of <code>master</code> fail for three causes that the node itself creates.<sup class="basis"><a href="#c-test-cases">5</a></sup></span> <span data-b="measured" data-d="d-counts">Each of the three peers got one failed connect, and the node could not dial it again at once.<sup class="basis"><a href="#d-counts">run</a></sup></span> <span data-b="read" data-c="c-test-cases">The peer of the first cause is a node that runs and that accepts connections.<sup class="basis"><a href="#c-test-cases">5</a></sup></span></p>
+<div class="scroll">
+<table id="d-counts" data-b="measured">
+  <caption>What <code>connectPeer</code> counts on <code>master</code></caption>
+  <thead><tr><th>Cause of the failed connect</th><th>Result of <code>connectPeer</code></th><th class="n">Failed connects of the peer</th><th>The node can dial the peer again at once</th></tr></thead>
+  <tbody>
+    <tr><td>No free outgoing connection slot</td><td>not connected</td><td class="n">1</td><td>no</td></tr>
+    <tr><td>The node aborts the connect</td><td>not connected</td><td class="n">1</td><td>no</td></tr>
+    <tr><td>The node has no address of the peer</td><td>not connected</td><td class="n">1</td><td>no</td></tr>
+  </tbody>
+</table>
+</div>
+<p><span data-b="read" data-c="c-dialpeer-count c-record c-dialpeer-call">A proposed change makes <code>dialPeer</code> write the same count.<sup class="basis"><a href="#c-dialpeer-count">6</a>, <a href="#c-record">7</a>, <a href="#c-dialpeer-call">8</a></sup></span> <span data-b="read" data-c="c-order-backoff">The change returns a peer that the node cannot dial now after the other peers, and it reads this count for that.<sup class="basis"><a href="#c-order-backoff">9</a></sup></span></p>
 </section>
 
 <section>
 <h2>The belief</h2>
-<p><span data-b="none">Some dials fail with no fault of the peer.</span> <span data-b="read" data-c="c-libp2p-slot c-libp2p-dial">When each outgoing connection slot of the node is in use, libp2p refuses a new dial before it tries an address.<sup class="basis"><a href="#c-libp2p-slot">6</a>, <a href="#c-libp2p-dial">7</a></sup></span> <span data-b="none">A count of that failure against the peer looked like an error, and the repair looked small. A failure that this node causes must not count against the peer.</span></p>
-<p><span data-b="measured" data-d="d-tests">The third to fifth versions have this rule for three causes, which the names of their tests give. The causes are a full pool of outgoing connections, a dial that the node aborts, and a peer with no address.<sup class="basis"><a href="#d-tests">run</a></sup></span></p>
+<p><span data-b="read" data-c="c-libp2p-slot c-libp2p-dial">When each outgoing slot of the node is in use, libp2p refuses a new dial before it tries an address.<sup class="basis"><a href="#c-libp2p-slot">10</a>, <a href="#c-libp2p-dial">11</a></sup></span> <span data-b="none">The belief was that such a failure must not count against the peer, because the node causes it. The repair looked small.</span></p>
+<p><span data-b="measured" data-d="d-tests">The third, fourth and fifth versions have tests for three causes. The names of the tests show the causes, which are a full pool of outgoing connections, a dial that the node aborts, and a peer with no address.<sup class="basis"><a href="#d-tests">run</a></sup></span> <span data-b="measured" data-d="d-versions">Nine of the tests are in the third and fourth versions, and all 11 are in the fifth.<sup class="basis"><a href="#d-versions">run</a></sup></span></p>
 <ul id="d-tests" data-b="measured">
   <li>a connect that the node aborts counts no failed dial</li>
   <li>a connect with no free outgoing slot counts no failed dial</li>
   <li>a dial that the node aborts counts no failed dial</li>
-  <li>a dial waits for a cancelled dial of the same peer that holds the last slot</li>
+  <li>a dial waits for a cancelled dial of the same peer that holds the last slot (the fifth version only)</li>
   <li>a dial waits for a dial of the same peer that holds the last slot</li>
   <li>a dial with no address counts no failed dial</li>
   <li>a dial with no address uses an open connection</li>
   <li>a dial with no free outgoing slot counts no failed dial</li>
   <li>a forced dial with no free outgoing slot connects</li>
-  <li>a full outbound connection pool counts each attempt and no failed dial</li>
+  <li>a full outbound connection pool counts each attempt and no failed dial (the fifth version only)</li>
   <li>a send with no free outgoing slot gives the next attempt to a connected peer</li>
 </ul>
 </section>
 
 <section>
 <h2>What the exceptions needed</h2>
-<p><span data-b="read" data-c="c-libp2p-type">libp2p gives one error type, <code>DialFailedError</code>, to a failed connect of each cause.<sup class="basis"><a href="#c-libp2p-type">8</a></sup></span> <span data-b="read" data-c="c-v5-type">So the third version gave the dialer of the node an error type of its own for a failure that the node causes.<sup class="basis"><a href="#c-v5-type">9</a></sup></span></p>
-<p><span data-b="read" data-c="c-v5-slot">To raise it for a full connection pool, the dialer made the slot check itself, before libp2p. Its comment says that libp2p makes the same check, so that the two results agree.<sup class="basis"><a href="#c-v5-slot">10</a></sup></span> <span data-b="read" data-c="c-v5-slot">The next comment line has the first case in which they do not agree. A dial that waits for another dial of the same peer makes its check later.<sup class="basis"><a href="#c-v5-slot">10</a></sup></span> <span data-b="read" data-c="c-v5-table c-v5-count">For that case the dialer kept a table of the dials in progress for each peer, with a callback on each dial.<sup class="basis"><a href="#c-v5-table">11</a>, <a href="#c-v5-count">12</a></sup></span></p>
-<p><span data-b="read" data-c="c-v3-giveback">The third version also gave a resend its count back after five error codes, so that such a failure did not use one of the three resends.<sup class="basis"><a href="#c-v3-giveback">13</a></sup></span></p>
+<p><span data-b="read" data-c="c-libp2p-raises c-libp2p-type"><code>connect</code> of libp2p raises one error type for a failed connect, <code>DialFailedError</code>. The cause is only in the text of the message.<sup class="basis"><a href="#c-libp2p-raises">12</a>, <a href="#c-libp2p-type">13</a></sup></span> <span data-b="read" data-c="c-v5-type">So the dialer of the node got an error type of its own for a failure that the node causes. The quoted lines are of the fifth version.<sup class="basis"><a href="#c-v5-type">14</a></sup></span></p>
+<p><span data-b="read" data-c="c-v5-slot">To raise it for a full connection pool, the dialer made the slot check itself, before libp2p. Its comment says that libp2p makes the same check, so that the two results agree.<sup class="basis"><a href="#c-v5-slot">15</a></sup></span> <span data-b="read" data-c="c-v5-slot">The next comment line has the first case in which they do not agree. A dial that waits for another dial of the same peer makes its check later.<sup class="basis"><a href="#c-v5-slot">15</a></sup></span> <span data-b="read" data-c="c-v5-table c-v5-count">For that case the dialer kept a table of the dials in progress for each peer, with a callback on each dial.<sup class="basis"><a href="#c-v5-table">16</a>, <a href="#c-v5-count">17</a></sup></span></p>
+<p><span data-b="read" data-c="c-v3-giveback c-max-resends">The third version also gave a resend its count back after five error codes. A message has at most three resends, so such a failure then did not use one of them.<sup class="basis"><a href="#c-v3-giveback">18</a>, <a href="#c-max-resends">19</a></sup></span></p>
 <div class="scroll">
 <table id="d-versions" data-b="measured">
   <caption>The code of the exceptions in each saved version</caption>
@@ -64,55 +78,88 @@
   </tbody>
 </table>
 </div>
-<p><span data-b="measured" data-d="d-versions">The dialer file has 156 lines on <code>master</code> and in the first two versions, 200 lines in the third and fourth, 195 in the fifth, and 156 again in the sixth.<sup class="basis"><a href="#d-versions">run</a></sup></span> <span data-b="none">The script <a href="evidence/count.sh">count.sh</a> prints the table from a clone of the public repository. The 11 tests are in <a href="evidence/tests-of-the-exceptions.txt">tests-of-the-exceptions.txt</a>, and <a href="evidence/versions.table.txt">versions.table.txt</a> has the output of the script.</span></p>
+<p data-b="none">The script <a href="evidence/count.sh">count.sh</a> prints the table from a clone of <code>fcecin/logos-delivery</code>. The dialer file is <code>logos_delivery/waku/node/delivery_dialer.nim</code>. A source line names an exception when it is under <code>logos_delivery/</code> and has one of these names: <code>LocalDialError</code>, <code>DialNotAttempted</code>, <code>checkOutgoingSlot</code>, <code>StreamDialError</code>, <code>dialPeerResult</code>, <code>countUntilEnd</code>, <code>givesNextAttemptToOtherPeer</code>. The tests are the 11 of the list above. <a href="evidence/versions.table.txt">versions.table.txt</a> has the output of the script.</p>
 </section>
 
 <section>
 <h2>What changed the belief</h2>
-<p><span data-b="inferred">No version had a case of a real node that the count harms. These are the three causes, with the effect of a count for each.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="measured" data-d="d-counts"><code>connectPeer</code> of <code>master</code> counts each of the three causes.<sup class="basis"><a href="#d-counts">run</a></sup></span> <span data-b="none">So the exceptions protected the count of <code>dialPeer</code> from failures that the count of <code>connectPeer</code> always had.</span> <span data-b="inferred">No version had a case of a real node that the count harms. This is the effect of a count for each cause.<sup class="basis">inferred</sup></span></p>
 <div class="scroll">
 <table data-b="inferred">
   <caption>The effect of a count, for each cause (inferred)</caption>
   <thead><tr><th>Cause</th><th>Effect of a count</th><th>Harm</th></tr></thead>
   <tbody>
-  <tr><td>Each outgoing slot is in use</td><td>The peer has one failed dial, and the node returns it after the other peers for 120 s. In that time the node cannot dial a new peer in any case.</td><td>None</td></tr>
-  <tr><td>The node stops during the dial</td><td>The peer has one failed dial in a node that stops.</td><td>None</td></tr>
-  <tr><td>The peer has no address</td><td>The node returns the peer after the other peers. The node cannot dial this peer.</td><td>None, and the place is correct</td></tr>
+  <tr><td>Each outgoing slot is in use</td><td>The peer has one failed dial, and the change returns it after the other peers for 120 s. While the pool is full, the node cannot dial a new peer in any case.</td><td>None while the pool is full. After that, the peer keeps its place after the others for the rest of the 120 s.</td></tr>
+  <tr><td>The node aborts the dial</td><td>The peer has one failed dial, and 120 s in which the node does not dial it.</td><td>None found</td></tr>
+  <tr><td>The peer has no address</td><td>The change returns the peer after the other peers.</td><td>None. The node cannot dial this peer, so that order is correct.</td></tr>
   </tbody>
 </table>
 </div>
-<p><span data-b="read" data-c="c-count-any c-count"><code>connectPeer</code> of <code>master</code> counts each of the three.<sup class="basis"><a href="#c-count-any">1</a>, <a href="#c-count">2</a></sup></span> <span data-b="none">So the exceptions protected the count of <code>dialPeer</code> from failures that the count of <code>connectPeer</code> always had.</span></p>
-<p><span data-b="measured" data-d="d-versions">The sixth version has no line and no test of the exceptions.<sup class="basis"><a href="#d-versions">run</a></sup></span> <span data-b="read" data-c="c-v6">Its commit says that it deletes the special cases.<sup class="basis"><a href="#c-v6">14</a></sup></span> <span data-b="read" data-c="c-count-first c-resend-first">In the current version, a send counts its attempt before it sends, and a resend counts before it selects a peer.<sup class="basis"><a href="#c-count-first">15</a>, <a href="#c-resend-first">16</a></sup></span></p>
+<p><span data-b="read" data-c="c-inbackoff">A failed dial of a peer that is in a backoff counts nothing.<sup class="basis"><a href="#c-inbackoff">20</a></sup></span> <span data-b="inferred">So a peer gets to 5 counts, after which the node does not dial it, only after 10200 s of failed dials.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="measured" data-d="d-versions">The sixth version has no line and no test of the exceptions.<sup class="basis"><a href="#d-versions">run</a></sup></span> <span data-b="read" data-c="c-v6">Its commit says that it deletes the special cases.<sup class="basis"><a href="#c-v6">21</a></sup></span> <span data-b="read" data-c="c-count-first c-resend-first">In the current form of the change, a send counts its attempt and then sends, and a resend counts and then selects a peer. No count comes back.<sup class="basis"><a href="#c-count-first">22</a>, <a href="#c-resend-first">23</a></sup></span></p>
 </section>
 
 <section>
-<h2>The exception that stayed</h2>
-<p><span data-b="read" data-c="c-offline">One exception is in the current version. A failed <code>dialPeer</code> counts nothing while the node is offline.<sup class="basis"><a href="#c-offline">17</a></sup></span> <span data-b="read" data-c="c-offline-loop c-offline-loop2"><code>master</code> has the same rule in the two loops that connect to relay peers. They make no dial while the node is offline.<sup class="basis"><a href="#c-offline-loop">18</a>, <a href="#c-offline-loop2">19</a></sup></span> <span data-b="read" data-c="c-online c-online-loop">The node is online while it has a connected peer. With no connected peer, it asks a DNS server, every 5 s.<sup class="basis"><a href="#c-online">20</a>, <a href="#c-online-loop">21</a></sup></span></p>
-<p><span data-b="inferred">This exception has a case. The network of a node goes down for 15 min. The loops that dial with <code>dialPeer</code> do not stop, and each dial fails. After 10 min a peer has three failed dials, and the node does not dial it for 1920 s. When the network comes back, the relay loops stay away from that peer for up to 32 min.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-backoff">The values come from the backoff constants.<sup class="basis"><a href="#c-backoff">4</a></sup></span> <span data-b="none">No test ran the case of 15 min.</span> <span data-b="read" data-c="c-offline-test">The change has a test of the check.<sup class="basis"><a href="#c-offline-test">22</a></sup></span></p>
-<p><span data-b="none">The difference between the two kinds of exception is one question. Which node gets into the case, and what does the count then do to it? The offline check has an answer. The three exceptions that were deleted had none.</span></p>
+<h2>The checks that stayed</h2>
+<p><span data-b="read" data-c="c-dialpeer-count">The current form of the change has four checks before the count of a failed <code>dialPeer</code>. Three are about what the failed dial shows. The peer has a connection, or the peer store does not have the peer, or the peer is already in a backoff.<sup class="basis"><a href="#c-dialpeer-count">6</a></sup></span> <span data-b="read" data-c="c-offline">One check is about the cause. A failed dial counts nothing while the node is offline.<sup class="basis"><a href="#c-offline">24</a></sup></span></p>
+<p><span data-b="read" data-c="c-offline-loop c-offline-loop2"><code>master</code> has a rule of the same kind in the two loops that connect to relay peers. They make no dial while the node is offline, so they count nothing.<sup class="basis"><a href="#c-offline-loop">25</a>, <a href="#c-offline-loop2">26</a></sup></span> <span data-b="read" data-c="c-online c-online-loop">The node is online while it has a connected peer. With no connected peer, it asks a DNS server, every 5 s.<sup class="basis"><a href="#c-online">27</a>, <a href="#c-online-loop">28</a></sup></span></p>
+<p><span data-b="inferred">A real node can get into the state that this check is for. The network of a node goes down for 15 min. The loops that dial with <code>dialPeer</code> do not stop, and each dial fails. The third failed dial of a peer comes about 10 min after the first, and the node then does not dial the peer for 1920 s. When the network comes back at 15 min, the relay loops stay away from that peer for about 27 min more.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-backoff c-relay-canbe">The values come from the backoff constants, and the relay loop dials only a peer that is not in a backoff.<sup class="basis"><a href="#c-backoff">3</a>, <a href="#c-relay-canbe">29</a></sup></span> <span data-b="none">No test ran this case.</span> <span data-b="read" data-c="c-offline-test">The change has a test of the check.<sup class="basis"><a href="#c-offline-test">30</a></sup></span></p>
+<p><span data-b="inferred">The difference between the checks is one question. Which node gets into the state, and what does the count then do to it? The offline check has an answer, and the three exceptions that were deleted had none.<sup class="basis">inferred</sup></span></p>
 </section>
 
 <section>
 <h2>Run it again</h2>
 <ol data-b="none">
   <li>Clone <code>https://github.com/fcecin/logos-delivery</code>.</li>
-  <li>Put <a href="evidence/count.sh">count.sh</a> and <a href="evidence/tests-of-the-exceptions.txt">tests-of-the-exceptions.txt</a> in one directory.</li>
-  <li>Run <code>sh count.sh</code> in the clone. It gets each version by its commit.</li>
+  <li>Put <a href="evidence/count.sh">count.sh</a> and <a href="evidence/tests-of-the-exceptions.txt">tests-of-the-exceptions.txt</a> in a directory outside the clone.</li>
+  <li>In the clone, run <code>sh</code> with the path of <code>count.sh</code>. The script gets each version by its commit.</li>
+  <li>For the count of <code>connectPeer</code>, check out <code>cbed6963e9f6e9eba73c0b43ff3bbe90291f7786</code>, copy <a href="evidence/test_note_connect_counts.nim">test_note_connect_counts.nim</a> to <code>tests/</code>, and run <code>POSTGRES=1 make test tests/test_note_connect_counts.nim</code>.</li>
 </ol>
-<p><span data-b="measured" data-d="d-versions">On December 3, 2026, the script ran in a new clone of the public repository, and it printed the table of this note.<sup class="basis"><a href="#d-versions">run</a></sup></span></p>
+<p><span data-b="measured" data-d="d-versions">On December 3, 2026, the script ran in a new clone of the public repository, and it printed the table of this note.<sup class="basis"><a href="#d-versions">run</a></sup></span> <span data-b="measured" data-d="d-counts">On the same day, the test ran in a new checkout of that commit of <code>master</code>. <a href="evidence/connect-counts.table.txt">connect-counts.table.txt</a> has the lines that it printed.<sup class="basis"><a href="#d-counts">run</a></sup></span></p>
+</section>
+
+<section>
+<h2>Corrections</h2>
+<p data-b="none">December 3, 2026. The first form of this note gave only quoted lines for the statement that <code>connectPeer</code> counts the three causes, and a reader with no knowledge of the work showed that the lines did not prove it. The note now has a test for it. The first form also said that one exception stayed. The current form of the change has four checks before the count, and one of them is about the cause. The first form said that the relay loops stay away from a peer for up to 32 min after an outage of 15 min. The value for that case is about 27 min.</p>
 </section>
 
 <section>
 <h2>Cited sources</h2>
 <ol class="cited">
-<li id="c-count-any" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/peer_manager/peer_manager.nim#L399-405"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/peer_manager/peer_manager.nim#L399-L405">peer_manager.nim, lines 399 to 405</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  let timedOut = not workfut.finished()
+<li id="c-connect-fail" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/peer_manager/peer_manager.nim#L396-431"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/peer_manager/peer_manager.nim#L396-L431">peer_manager.nim, lines 396 to 431</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  let res = catch:
+    await workfut or deadline
+
+  let timedOut = not workfut.finished()
   let reasonFailed =
     if timedOut:
       await workfut.cancelAndWait()
       "timed out"
     elif res.isErr():
-      res.error.msg</code></pre></li>
-<li id="c-count" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/peer_manager/peer_manager.nim#L429-431"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/peer_manager/peer_manager.nim#L429-L431">peer_manager.nim, lines 429 to 431</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  peerStore[NumberFailedConnBook][peerId] = peerStore[NumberFailedConnBook][peerId] + 1
+      res.error.msg
+    else:
+      if not deadline.finished():
+        await deadline.cancelAndWait()
+
+      logos_delivery_peers_dials.inc(labelValues = ["successful"])
+      logos_delivery_node_conns_initiated.inc(labelValues = [dialSourceLabel(source)])
+
+      peerStore[NumberFailedConnBook][peerId] = 0
+      peerStore[ConnectionBook][peerId] = Connected
+
+      return true
+
+  # The free-form reason goes to the trace above: labels must stay bounded.
+  logos_delivery_peers_dials.inc(
+    labelValues = [if timedOut: "timed_out" else: "failed"]
+  )
+
+  # The peer connected in while our dial was in flight, so it is reachable.
+  if pm.switch.isConnected(peerId):
+    trace "Dial failed but peer is connected", peerId = peerId, reason = reasonFailed
+    peerStore[ConnectionBook][peerId] = Connected
+    return true
+
+  peerStore[NumberFailedConnBook][peerId] = peerStore[NumberFailedConnBook][peerId] + 1
   peerStore[LastFailedConnBook][peerId] = Moment.init(getTime().toUnix, Second)
   peerStore[ConnectionBook][peerId] = CannotConnect</code></pre></li>
 <li id="c-canbe" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/peer_manager/peer_manager.nim#L570-581"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/peer_manager/peer_manager.nim#L570-L581">peer_manager.nim, lines 570 to 581</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  # if there are too many failed attempts, do not reconnect
@@ -132,6 +179,48 @@
   # 120s, 480s, 1920, 7680s
   InitialBackoffInSec = 120
   BackoffFactor = 4</code></pre></li>
+<li id="c-max" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/peer_manager/peer_manager.nim#L64-65"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/peer_manager/peer_manager.nim#L64-L65">peer_manager.nim, lines 64 to 65</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  # Max attempts before removing the peer
+  MaxFailedAttempts = 5</code></pre></li>
+<li id="c-test-cases" data-cite="fcecin/fcecin.github.io@780019bb34ad2689827e13a8232f1369345fb717:notes/2026-12-03-exceptions-in-a-failure-count/evidence/test_note_connect_counts.nim#L41-80"><a href="https://github.com/fcecin/fcecin.github.io/blob/780019bb34ad2689827e13a8232f1369345fb717/notes/2026-12-03-exceptions-in-a-failure-count/evidence/test_note_connect_counts.nim#L41-L80">test_note_connect_counts.nim, lines 41 to 80</a>, at <code>780019bb</code> of <code>fcecin/fcecin.github.io</code><pre><code>    # Cause 1. Each outgoing connection slot of the node is in use. The peer is a
+    # node that runs and that accepts connections.
+    block:
+      let connManager = node.switch.connManager
+      var slots: seq[ConnectionSlot]
+      for _ in 0 ..&lt; connManager.availableSlots(Direction.Out):
+        slots.add(connManager.getOutgoingSlot().tryGet())
+      let peer = server.peerInfo.toRemotePeerInfo()
+      let connected = await pm.connectPeer(peer)
+      report("no free outgoing connection slot", peer.peerId, connected)
+      for slot in slots:
+        slot.release()
+
+    # Cause 2. The node aborts its dials while the connect waits for the peer.
+    block:
+      let peer = RemotePeerInfo.init(
+        PeerId.init(generateSecp256k1Key()).tryGet(),
+        @[
+          MultiAddress.init("/ip4/127.0.0.1/tcp/" &amp; $silent.localAddress().port).tryGet()
+        ],
+      )
+      let connect = pm.connectPeer(peer)
+      let waitUntil = Moment.now() + chronos.seconds(5)
+      while held.len == 0 and Moment.now() &lt; waitUntil:
+        await sleepAsync(chronos.milliseconds(10))
+      node.switch.abortDials()
+      let ended = await connect.withTimeout(chronos.seconds(5))
+      report(
+        "the node aborts the connect",
+        peer.peerId,
+        ended and connect.completed() and connect.read(),
+      )
+
+    # Cause 3. The node has no address of the peer.
+    block:
+      let peer = RemotePeerInfo.init(
+        PeerId.init(generateSecp256k1Key()).tryGet(), newSeq[MultiAddress]()
+      )
+      let connected = await pm.connectPeer(peer)
+      report("the node has no address of the peer", peer.peerId, connected)</code></pre></li>
 <li id="c-dialpeer-count" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L438-452"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L438-L452">peer_manager.nim, lines 438 to 452</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>proc recordFailedStreamDial(pm: PeerManager, peerId: PeerId) =
   ## Records a failed `dialPeer` when it shows that the node cannot connect to `peerId`.
   # Every dial fails while the node is offline, so this one says nothing about the peer.
@@ -147,10 +236,23 @@
   if not pm.canBeConnected(peerId):
     return
   pm.recordFailedDial(peerId)</code></pre></li>
+<li id="c-record" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L432-436"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L432-L436">peer_manager.nim, lines 432 to 436</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>proc recordFailedDial(pm: PeerManager, peerId: PeerId) =
+  let peerStore = pm.switch.peerStore
+  peerStore[NumberFailedConnBook][peerId] = peerStore[NumberFailedConnBook][peerId] + 1
+  peerStore[LastFailedConnBook][peerId] = Moment.init(getTime().toUnix, Second)
+  peerStore[ConnectionBook][peerId] = CannotConnect</code></pre></li>
+<li id="c-dialpeer-call" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L616-618"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L616-L618">peer_manager.nim, lines 616 to 618</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  trace "Dialing peer failed", peerId = peerId, reason = reasonFailed, proto = proto
+
+  pm.recordFailedStreamDial(peerId)</code></pre></li>
+<li id="c-order-backoff" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L341-344"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L341-L344">peer_manager.nim, lines 341 to 344</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  if preferConnected:
+    peers.moveLastIt(
+      not pm.switch.isConnected(it.peerId) and not pm.canBeConnected(it.peerId)
+    )</code></pre></li>
 <li id="c-libp2p-slot" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/dialer.nim#L542-543"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/dialer.nim#L542-L543">dialer.nim, lines 542 to 543</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>  let slot = self.connManager.getOutgoingSlot(forceDial).valueOr:
     return err(error, "failed getOutgoingSlot in establishConnection")</code></pre></li>
 <li id="c-libp2p-dial" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/dialer.nim#L549-550"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/dialer.nim#L549-L550">dialer.nim, lines 549 to 550</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>    try:
       await self.dialAndUpgrade(</code></pre></li>
+<li id="c-libp2p-raises" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/dialer.nim#L607"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/dialer.nim#L607">dialer.nim, line 607</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>) {.async: (raises: [DialFailedError, CancelledError]).} =</code></pre></li>
 <li id="c-libp2p-type" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/dialer.nim#L616-617"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/dialer.nim#L616-L617">dialer.nim, lines 616 to 617</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>    raise error.toException(
       DialFailedError, "failed connect: peer_id=" &amp; $peerId &amp; " addrs=" &amp; $addrs</code></pre></li>
 <li id="c-v5-type" data-cite="fcecin/logos-delivery@b3b905490ac28e5291a61f24e632ee11d6e1b6ca:logos_delivery/waku/node/delivery_dialer.nim#L73-74" data-history="1"><a href="https://github.com/fcecin/logos-delivery/blob/b3b905490ac28e5291a61f24e632ee11d6e1b6ca/logos_delivery/waku/node/delivery_dialer.nim#L73-L74">delivery_dialer.nim, lines 73 to 74</a>, at <code>b3b90549</code> of <code>fcecin/logos-delivery</code><pre><code>type LocalDialError* = object of DialFailedError
@@ -187,8 +289,21 @@
         PublishLocalErrorCode.RlnProofAttachmentRejected,
       }:
         task.resendCount.dec()</code></pre></li>
+<li id="c-max-resends" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/messaging/delivery_service/send_service/send_service.nim#L54"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/messaging/delivery_service/send_service/send_service.nim#L54">send_service.nim, line 54</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>const MaxStoreMissResends* = 3 ## The most resends of one message after a Store miss.</code></pre></li>
+<li id="c-inbackoff" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L449-451"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L449-L451">peer_manager.nim, lines 449 to 451</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  # A failed dial in a backoff counts nothing, so a burst of dials counts once.
+  if not pm.canBeConnected(peerId):
+    return</code></pre></li>
 <li id="c-v6" data-ref="https://github.com/fcecin/logos-delivery/commit/c3038f70f44882dc77b294cc1620f0b53124dd46"><a href="https://github.com/fcecin/logos-delivery/commit/c3038f70f44882dc77b294cc1620f0b53124dd46">The commit of the sixth version</a>: <q>delete the special cases for local dial failures</q></li>
-<li id="c-count-first" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L62"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L62">lightpush_processor.nim, line 62</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  task.tryCount.inc()</code></pre></li>
+<li id="c-count-first" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L62-71"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L62-L71">lightpush_processor.nim, lines 62 to 71</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  task.tryCount.inc()
+  debug "Trying message delivery via Lightpush",
+    msgHash = task.msgHash.to0xHex(), tryCount = task.tryCount
+
+  # A stop of the send service during the publish must leave `deanonymized` set.
+  let wasDeanonymized = task.deanonymized
+  task.deanonymized = true
+  let peer = self.waku.selectLightpushPeer(task.pubsubTopic)
+  let published =
+    await self.waku.lightpushPublishToPeer(task.pubsubTopic, task.msg, peer)</code></pre></li>
 <li id="c-resend-first" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L38-40"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L38-L40">lightpush_processor.nim, lines 38 to 40</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  task.resendCount.inc()
   try:
     let peer = self.waku.selectLightpushPeer(task.pubsubTopic, task.resendExclude)</code></pre></li>
@@ -211,6 +326,7 @@
 <li id="c-online-loop" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/health_monitor/online_monitor.nim#L67-69"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/health_monitor/online_monitor.nim#L67-L69">online_monitor.nim, lines 67 to 69</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  while true:
     await self.updateOnlineState()
     await sleepAsync(5.seconds)</code></pre></li>
+<li id="c-relay-canbe" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/peer_manager/peer_manager.nim#L738"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/peer_manager/peer_manager.nim#L738">peer_manager.nim, line 738</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  var outsideBackoffPeers = notConnectedPeers.filterIt(pm.canBeConnected(it.peerId))</code></pre></li>
 <li id="c-offline-test" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:tests/test_peer_manager.nim#L2557-2558"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/tests/test_peer_manager.nim#L2557-L2558">test_peer_manager.nim, lines 2557 to 2558</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  asyncTest "dialPeer() counts no failed dial while the node is offline":
     ## Every dial fails while the node is offline, so none of them counts.</code></pre></li>
 </ol>

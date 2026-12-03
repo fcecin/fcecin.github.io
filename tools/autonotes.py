@@ -368,6 +368,20 @@ def check_note(path, tree, problems):
         bad('no commit and date of the last verification (data-verified-commit, data-verified-date)')
 
 
+def own_commit_has(url):
+    """True for a link to a file of this repository at a commit that the next push sends."""
+    origin = run(['git', 'remote', 'get-url', 'origin'], cwd=ROOT).stdout.strip()
+    m = re.search(r'github\.com[:/]([\w.-]+/[\w.-]+?)(?:\.git)?$', origin)
+    if not m:
+        return False
+    link = re.fullmatch(r'https://github\.com/' + re.escape(m.group(1)) + r'/blob/([0-9a-f]{40})/([^#]+)(?:#.*)?', url)
+    if not link:
+        return False
+    sha, path = link.groups()
+    in_head = run(['git', 'merge-base', '--is-ancestor', sha, 'HEAD'], cwd=ROOT).returncode == 0
+    return in_head and run(['git', 'cat-file', '-e', f'{sha}:{path}'], cwd=ROOT).returncode == 0
+
+
 def check_links(path, tree, problems, offline, status):
     name = rel(path)
     ids_of = {}
@@ -384,6 +398,8 @@ def check_links(path, tree, problems, offline, status):
             if not url or url.startswith(('mailto:', 'data:')):
                 continue
             if url.startswith(('http://', 'https://')):
+                if own_commit_has(url):
+                    continue
                 if offline:
                     continue
                 key = url.split('#')[0]
@@ -553,9 +569,11 @@ def stale():
 
     def head(repo):
         if repo not in heads:
-            info = json.loads(fetch(f'https://api.github.com/repos/{repo}') or '{}')
-            branch = info.get('default_branch', 'master')
-            c = json.loads(fetch(f'https://api.github.com/repos/{repo}/commits/{branch}') or '{}')
+            info = json.loads(api(f'repos/{repo}') or '{}')
+            branch = info.get('default_branch')
+            c = json.loads(api(f'repos/{repo}/commits/{branch}') or '{}') if branch else {}
+            if not c.get('sha'):
+                sys.exit(f'stale: no answer for the default branch of {repo}')
             heads[repo] = (branch, c.get('sha'))
         return heads[repo]
 
