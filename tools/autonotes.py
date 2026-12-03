@@ -25,7 +25,9 @@ VOID = {'meta', 'link', 'input', 'br', 'img', 'hr', 'source', 'col', 'wbr'}
 
 
 def cache_dir():
-    d = ROOT / '.git' / 'autonotes-cache'
+    # In a work tree of git, `.git` is a file. The directory of git is then in another place.
+    git_dir = subprocess.run(['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    d = (ROOT / git_dir if git_dir else ROOT / '.git') / 'autonotes-cache'
     d.mkdir(parents=True, exist_ok=True)
     return d
 
