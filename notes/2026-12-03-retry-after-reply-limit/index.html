@@ -95,12 +95,13 @@
 <h2>Why the second peer refuses</h2>
 <p><span data-b="read" data-c="c-relay-seen c-seen-ttl">Relay refuses to publish a message that it saw in the last 2 min.<sup class="basis"><a href="#c-relay-seen">39</a>, <a href="#c-seen-ttl">40</a></sup></span> <span data-b="read" data-c="c-dup-reply">The lightpush service gives that refusal the status code <code>INVALID_MESSAGE</code> and the text “Dropping already-seen message”.<sup class="basis"><a href="#c-dup-reply">41</a></sup></span> <span data-b="read" data-c="c-send-codes">The send processor retries after five status codes. <code>INVALID_MESSAGE</code> is not one of them, so the send ends with an error.<sup class="basis"><a href="#c-send-codes">44</a></sup></span></p>
 <p><span data-b="read" data-c="c-invalid-reply">The same status code is also the answer for a message that is not valid.<sup class="basis"><a href="#c-invalid-reply">42</a></sup></span> <span data-b="read" data-c="c-wire-reply">The reply of a lightpush service has a status code and a text.<sup class="basis"><a href="#c-wire-reply">43</a></sup></span> <span data-b="inferred">So the status code alone does not say that the network has the message. Only the text says it.<sup class="basis">inferred</sup></span></p>
-<p><span data-b="read" data-c="c-seen-doc c-seen-set"><code>master</code> has a rule for this case. When the node receives its own message from the network, the send counts as propagated.<sup class="basis"><a href="#c-seen-doc">45</a>, <a href="#c-seen-set">46</a></sup></span> <span data-b="read" data-c="c-test-client c-edge-norelay">The client of the test is an Edge node, and the Edge mode sets relay to off.<sup class="basis"><a href="#c-test-client">13</a>, <a href="#c-edge-norelay">14</a></sup></span> <span data-b="inferred">So it does not receive its message from the network, and the rule does not apply.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-pr484">The text of the proposed change has a note for a peer that publishes the message and gives no reply.<sup class="basis"><a href="#c-pr484">47</a></sup></span></p>
+<p><span data-b="read" data-c="c-seen-doc c-seen-set"><code>master</code> has a rule for this case. When the node receives its own message from the network, the send counts as propagated.<sup class="basis"><a href="#c-seen-doc">45</a>, <a href="#c-seen-set">46</a></sup></span> <span data-b="read" data-c="c-test-client c-edge-norelay">The client of the test is an Edge node, and the Edge mode sets relay to off.<sup class="basis"><a href="#c-test-client">13</a>, <a href="#c-edge-norelay">14</a></sup></span> <span data-b="inferred">So it does not receive its message from the network, and the rule does not apply.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-pr484">The text of the proposed change has a note for a peer that publishes the message and gives no reply.<sup class="basis"><a href="#c-pr484">52</a></sup></span></p>
 </section>
 
 <section>
 <h2>What follows</h2>
-<p><span data-b="measured" data-d="d-dup">A peer that publishes and never replies fails the send on <code>master</code> and with the limit, at 600 s and at 10.5 s. A peer that publishes and replies after 10.5 s fails the send only with the limit.<sup class="basis"><a href="#d-dup">run</a></sup></span> <span data-b="inferred">In each of these sends the first request did its work, and the client could not know it when that attempt ended. A retry after such a request is a second publish of the same message.<sup class="basis">inferred</sup></span> <span data-b="inferred">So a client that has a reply limit must read “already seen” on a retry as a propagated message.<sup class="basis">inferred</sup></span> <span data-b="inferred">A longer limit makes the case less frequent. It does not remove it.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="measured" data-d="d-dup">A peer that publishes and never replies fails the send on <code>master</code> and with the limit, at 600 s and at 10.5 s. A peer that publishes and replies after 10.5 s fails the send only with the limit.<sup class="basis"><a href="#d-dup">run</a></sup></span> <span data-b="inferred">In each of these sends the first request did its work, and the client could not know it when that attempt ended. A retry after such a request is a second publish of the same message.<sup class="basis">inferred</sup></span> <span data-b="inferred">In a network with no RLN, a client that has a reply limit can read “already seen” on a retry as a propagated message.<sup class="basis">inferred</sup></span> <span data-b="inferred">A longer limit makes the case less frequent. It does not remove it.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-svc-validate c-rln-dup c-rln-spam">With RLN, a lightpush service validates a message before it publishes it, and the RLN validator gives the result “spam” for a message whose epoch and nullifier it has in its log.<sup class="basis"><a href="#c-svc-validate">47</a>, <a href="#c-rln-dup">48</a>, <a href="#c-rln-spam">49</a></sup></span> <span data-b="read" data-c="c-pr4882-refuse">The public change that added the rule for a received message measured the same case for a send over mix. The reply came after the limit of 5 s, and the second peer refused the retry with “RLN validation failed”.<sup class="basis"><a href="#c-pr4882-refuse">50</a></sup></span> <span data-b="inferred">So with RLN the refusal does not say “already seen”, and that reading of the reply does not help.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-pr4882-limit">That change names its limit. A sender that does not receive its own content topic keeps the old behaviour.<sup class="basis"><a href="#c-pr4882-limit">51</a></sup></span> <span data-b="inferred">A reply limit for a plain lightpush request brings the same case to the plain path, and the same limit.<sup class="basis">inferred</sup></span></p>
 <p><span data-b="none">A reading of “already seen” as propagated gives a service no new power. A service can already answer with success for a message that it did not publish.</span></p>
 </section>
 
@@ -111,6 +112,7 @@
   <li>Each run was made one time.</li>
   <li>No test ran a client that has a subscription for the content topic of its message.</li>
   <li>No test ran a change that reads “already seen” as propagated.</li>
+  <li>No test ran a network with RLN. The statements about RLN are from the code and from a public thread.</li>
 </ul>
 </section>
 
@@ -127,6 +129,7 @@
 
 <section>
 <h2>Corrections</h2>
+<p data-b="none">December 3, 2026, a third correction. An earlier form inferred that a client with a reply limit must read “already seen” on a retry as a propagated message. With RLN, the second peer refuses the message with the text of the RLN validator, so that reading helps only in a network with no RLN. A public change of the project has the same case for a send over mix, and the note now cites it.</p>
 <p data-b="none">December 3, 2026, a second correction. An earlier form said that the node closes its connections after more than two failed rounds of the keepalive, which gives 30 s and not the 39.30 s of the run. The keepalive reads its count at the start of the next round, and the note now has the log lines of the run. An earlier form also said that the client cannot know that the network has the message. The status code does not say it, and the text of the reply does.</p>
 <p data-b="none">December 3, 2026. In the first form of this note, three sentences showed code of a template in the place of their numbers, which are 10.51 s, 600.01 s, 600.00 s and 39.30 s. A reader with no knowledge of the work found it, and the checks of the site now look for such code. The first form also said that a reply limit creates a request that did its work and looks like a failure. <code>master</code> has that result too, for a peer that publishes and never replies. The limit adds it for a reply that is only late.</p>
 </section>
@@ -366,6 +369,32 @@ func isRequestFault(error: ErrorStatus): bool =
       let task = self.deliveryTasks.getOrDefault(msgHash)
       if not task.isNil() and not task.propagatedEventEmitted:
         task.seenOnNetwork = true</code></pre></li>
+<li id="c-svc-validate" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/waku_lightpush/callbacks.nim#L34-45"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/waku_lightpush/callbacks.nim#L34-L45">callbacks.nim, lines 34 to 45</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    (await wakuRelay.validateMessage(pubSubTopic, message)).isOkOr:
+      let desc = $error
+      return lighpushErrorResult(
+        LightPushErrorCode.INVALID_MESSAGE,
+        desc,
+        if isRlnValidatorRejection(LightPushErrorCode.INVALID_MESSAGE, desc):
+          PublishLocalErrorCode.RlnRejectedLocally
+        else:
+          PublishLocalErrorCode.RelayValidationFailed,
+      )
+
+    let published = await publish(wakuRelay, pubsubTopic, message)</code></pre></li>
+<li id="c-rln-dup" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/rln/rln_evm/nullifier_log.nim#L24-26"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/rln/rln_evm/nullifier_log.nim#L24-L26">nullifier_log.nim, lines 24 to 26</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    if rlnEvm.nullifierLog[epoch].hasKey(nullifier):
+      # there is an identical record, mark it as spam
+      return ok(true)</code></pre></li>
+<li id="c-rln-spam" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/rln/rln_evm/rln_evm.nim#L130-138"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/rln/rln_evm/rln_evm.nim#L130-L138">rln_evm.nim, lines 130 to 138</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  let msgEpoch = proof.epoch
+  let hasDup = rlnEvm.hasDuplicate(msgEpoch, proofMetadata)
+  if hasDup.isErr():
+    logos_delivery_rln_errors_total.inc(labelValues = ["duplicate_check"])
+  elif hasDup.value == true:
+    trace "invalid message: message is spam",
+      payloadLen = msg.payload.len, contentTopic = msg.contentTopic
+    logos_delivery_rln_spam_messages_total.inc()
+    return MessageValidationResult.Spam</code></pre></li>
+<li id="c-pr4882-refuse" data-ref="https://github.com/logos-messaging/logos-delivery/pull/4882"><a href="https://github.com/logos-messaging/logos-delivery/pull/4882">The change that counts a received message as propagated</a>: <q>the next attempt goes through another exit, which has already relayed the message and refuses it with `RLN validation failed` (`Dropping already-seen message` without RLN)</q></li>
+<li id="c-pr4882-limit" data-ref="https://github.com/logos-messaging/logos-delivery/pull/4882"><a href="https://github.com/logos-messaging/logos-delivery/pull/4882">The same change, on its limits</a>: <q>A sender that does not receive its own content topic keeps the old behaviour.</q></li>
 <li id="c-pr484" data-ref="https://github.com/fcecin/logos-delivery/pull/484"><a href="https://github.com/fcecin/logos-delivery/pull/484">The text of the proposed change</a>: <q>A lightpush peer can publish the message and give no reply, so the next lightpush peer can refuse the message as already seen</q></li>
 </ol>
 </section>
