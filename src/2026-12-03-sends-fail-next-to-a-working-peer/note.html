@@ -23,7 +23,7 @@
 
 <section>
 <h2>The belief</h2>
-<p>{{r c-shuffle c-first|On <code>master</code>, the selection returns the lightpush peers in a random order, and a send goes to the first one.}} {{n|The belief was that a bad pick only makes a send slower, because the next attempt of the send selects again.}} {{r c-more|<a href="../2026-12-03-connected-first-repeats-a-peer/">Another note</a> agrees with that belief for a peer that refuses each request at once. In three runs there, 8 of 8, 48 of 48 and 48 of 48 sends on <code>master</code> propagated.}}</p>
+<p>{{r c-shuffle c-first|On <code>master</code>, the selection returns the lightpush peers in a random order. When the node has no configured lightpush peer, a send goes to the first peer of that order.}} {{n|The belief was that a bad pick only makes a send slower, because the next attempt of the send selects again.}} {{r c-n2-test c-more|<a href="../2026-12-03-connected-first-repeats-a-peer/">Another note</a> agrees with that belief for a connected peer that answers each request at once with an error. In three runs there, 8 of 8, 48 of 48 and 48 of 48 sends on <code>master</code> propagated.}}</p>
 <p>{{r c-issue c-issue-dial|An issue of the project names another case. The selection can return a peer that the node never reached, and a dial with no answer uses up to 10 s of the 15 s of a send.}}</p>
 </section>
 
@@ -32,7 +32,7 @@
 <p>{{r c-test-client c-test-w|The test runs each send through the real send service and the real lightpush processor. The client is an Edge node. The test connects it to peer W, which is a lightpush peer that accepts each request.}} {{r c-test-silent c-test-peers|The peer store of the client also has four silent peers. The address of each one is a TCP server that accepts a connection, counts it, and sends nothing.}} {{r c-test-loop|Each send has a new client and new peers.}}</p>
 <div class="scroll">
 <table id="d-silent" data-b="measured">
-  <caption>24 sends in each run, with one connected lightpush peer that works and four silent peers</caption>
+  <caption>24 sends in each run, with one connected lightpush peer that works and four silent peers. {{include caption-times.html}}</caption>
   <thead><tr><th>Commit</th><th>Run</th><th class="n">Sends</th><th class="n">Propagated with one attempt</th><th class="n">Propagated after one dial to a silent peer</th><th class="n">Failed after two dials to silent peers</th></tr></thead>
   <tbody>
 {{include rows.html}}
@@ -44,13 +44,13 @@
 
 <section>
 <h2>Why the second pick ends a send</h2>
-<p>{{r c-dial-timeout c-dial-fail c-retry-codes|A dial that gets no answer ends after 10 s. The lightpush client then returns an error, and the send processor makes a new attempt after that error.}} {{r c-retry-interval c-window c-window-fail|The new attempt comes at the next tick of the retry loop, which has an interval of 1 s. A send ends with an error when its message is 15 s old.}} {{i|So one pick of a silent peer uses 10 s and leaves time for one more attempt. A second pick of a silent peer ends at about 20.5 s, and the send fails.}} {{i|With one peer that works in five, the second attempt goes to that peer in one of five sends.}}</p>
+<p>{{r c-dial-timeout c-dial-use c-dial-wait c-dial-fail c-retry-codes|A dial of a service peer waits 10 s for its connection. The lightpush client then returns an error, and the send processor leaves the send for a new attempt after that error.}} {{r c-retry-interval c-send-loop c-window c-window-fail|The retry loop has an interval of 1 s. Before each attempt, the send service examines the age of the message, and it ends the send with an error when the message is more than 15 s old.}} {{m d-silent|It does not stop a dial that is in progress. Each send that failed ended after its second dial, more than 20 s after the send.}} {{i|So one pick of a silent peer uses 10 s and leaves time for one more attempt. A second pick of a silent peer ends at about 20.5 s, and the send fails.}} {{i|With one peer that works in five, the second attempt goes to that peer in one of five sends.}}</p>
 </section>
 
 <section>
 <h2>Which of the proposed changes repairs it</h2>
-<p>{{r c-pr3-order c-pr3-record|At the third of the four proposed commits, the order is still random, and a peer with a failed request goes after the others. A dial that fails is a failed request.}} {{include train-findings.html}} {{i|So the record of a failed request does not repair this case. After one silent peer, the second pick is a random peer of the other four, and three of them are silent.}}</p>
-<p>{{r c-order|At the head of the proposed commits, the selection puts connected peers first.}} {{include head-findings.html}} {{i|So the order by connection is the change that repairs the case of the issue.}}</p>
+<p>{{r c-pr3-order c-pr3-record c-pr3-faults c-pr3-dial|At the third of the four proposed commits, the order is still random, and a peer with a failed request goes after the others. The lightpush client records a failed request for a dial that fails.}} {{include train-findings.html}} {{i|So the record of a failed request does not repair this case. After one silent peer, the second pick is a random peer of the other four, and three of them are silent.}} {{include second-pick.html}}</p>
+<p>{{r c-order-head c-order|At the head of the proposed commits, the selection puts connected peers first by default, in each of its two groups.}} {{include head-findings.html}} {{i|So the order by connection is the change that repairs the case of the issue.}}</p>
 </section>
 
 <section>
@@ -58,6 +58,7 @@
 <ul data-b="none">
   <li>A silent peer of the test accepts the TCP connection. No test ran an address that drops each packet, or an address that refuses the connection at once.</li>
   <li>The number of silent peers is four in each run. With another number, the counts are different.</li>
+  <li>The fourth commit has other changes, for example a count of failed dials. No test ran its changes one by one.</li>
   <li>The client had its connection to peer W before each send. No test ran a client with no connection at all.</li>
   <li>The runs on <code>master</code> and at the head were made one time, and the run at the third commit two times. The test has no RLN, and its nodes are on one machine.</li>
 </ul>
@@ -86,7 +87,11 @@
 {{cite c-test-silent fcecin/fcecin.github.io@94ceb754b45aba37bbd57e589b3e28175e56bfe7:notes/2026-12-03-sends-fail-next-to-a-working-peer/evidence/test_note_unreachable_peers.nim:47-62}}
 {{cite c-test-peers fcecin/fcecin.github.io@94ceb754b45aba37bbd57e589b3e28175e56bfe7:notes/2026-12-03-sends-fail-next-to-a-working-peer/evidence/test_note_unreachable_peers.nim:97-107}}
 {{cite c-test-loop fcecin/fcecin.github.io@94ceb754b45aba37bbd57e589b3e28175e56bfe7:notes/2026-12-03-sends-fail-next-to-a-working-peer/evidence/test_note_unreachable_peers.nim:176-177}}
+{{cite c-n2-test fcecin/fcecin.github.io@75680afe22d48d7a8d62fd2013c3972134b345c3:notes/2026-12-03-connected-first-repeats-a-peer/evidence/test_note_selection_order.nim:8-12}}
 {{cite c-dial-timeout M:PM:62}}
+{{cite c-dial-use M:PM:489-494}}
+{{cite c-dial-wait M:PM:511}}
+{{cite c-send-loop M:SS:512-523}}
 {{cite c-dial-fail M:LPC:40-45}}
 {{cite c-retry-codes M:LPP:78-82}}
 {{cite c-retry-interval M:SS:42-44}}
@@ -94,6 +99,9 @@
 {{cite c-window-fail M:SS:391-401}}
 {{cite c-pr3-order fcecin/logos-delivery@7730fcaca1c2b88926b8c77606d489e3c80e7980:logos_delivery/waku/node/peer_manager/peer_manager.nim:308-309}}
 {{cite c-pr3-record fcecin/logos-delivery@7730fcaca1c2b88926b8c77606d489e3c80e7980:logos_delivery/waku/waku_lightpush/client.nim:151-155}}
+{{cite c-pr3-faults fcecin/logos-delivery@7730fcaca1c2b88926b8c77606d489e3c80e7980:logos_delivery/waku/waku_lightpush/client.nim:31-41}}
+{{cite c-pr3-dial fcecin/logos-delivery@7730fcaca1c2b88926b8c77606d489e3c80e7980:logos_delivery/waku/waku_lightpush/client.nim:57-63}}
+{{cite c-order-head T:PM:315-325}}
 {{cite c-order T:PM:337-344}}
 </ol>
 </section>

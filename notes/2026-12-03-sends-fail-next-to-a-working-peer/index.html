@@ -23,7 +23,7 @@
 
 <section>
 <h2>The belief</h2>
-<p><span data-b="read" data-c="c-shuffle c-first">On <code>master</code>, the selection returns the lightpush peers in a random order, and a send goes to the first one.<sup class="basis"><a href="#c-shuffle">1</a>, <a href="#c-first">2</a></sup></span> <span data-b="none">The belief was that a bad pick only makes a send slower, because the next attempt of the send selects again.</span> <span data-b="read" data-c="c-more"><a href="../2026-12-03-connected-first-repeats-a-peer/">Another note</a> agrees with that belief for a peer that refuses each request at once. In three runs there, 8 of 8, 48 of 48 and 48 of 48 sends on <code>master</code> propagated.<sup class="basis"><a href="#c-more">3</a></sup></span></p>
+<p><span data-b="read" data-c="c-shuffle c-first">On <code>master</code>, the selection returns the lightpush peers in a random order. When the node has no configured lightpush peer, a send goes to the first peer of that order.<sup class="basis"><a href="#c-shuffle">1</a>, <a href="#c-first">2</a></sup></span> <span data-b="none">The belief was that a bad pick only makes a send slower, because the next attempt of the send selects again.</span> <span data-b="read" data-c="c-n2-test c-more"><a href="../2026-12-03-connected-first-repeats-a-peer/">Another note</a> agrees with that belief for a connected peer that answers each request at once with an error. In three runs there, 8 of 8, 48 of 48 and 48 of 48 sends on <code>master</code> propagated.<sup class="basis"><a href="#c-n2-test">11</a>, <a href="#c-more">3</a></sup></span></p>
 <p><span data-b="read" data-c="c-issue c-issue-dial">An issue of the project names another case. The selection can return a peer that the node never reached, and a dial with no answer uses up to 10 s of the 15 s of a send.<sup class="basis"><a href="#c-issue">4</a>, <a href="#c-issue-dial">5</a></sup></span></p>
 </section>
 
@@ -32,7 +32,7 @@
 <p><span data-b="read" data-c="c-test-client c-test-w">The test runs each send through the real send service and the real lightpush processor. The client is an Edge node. The test connects it to peer W, which is a lightpush peer that accepts each request.<sup class="basis"><a href="#c-test-client">6</a>, <a href="#c-test-w">7</a></sup></span> <span data-b="read" data-c="c-test-silent c-test-peers">The peer store of the client also has four silent peers. The address of each one is a TCP server that accepts a connection, counts it, and sends nothing.<sup class="basis"><a href="#c-test-silent">8</a>, <a href="#c-test-peers">9</a></sup></span> <span data-b="read" data-c="c-test-loop">Each send has a new client and new peers.<sup class="basis"><a href="#c-test-loop">10</a></sup></span></p>
 <div class="scroll">
 <table id="d-silent" data-b="measured">
-  <caption>24 sends in each run, with one connected lightpush peer that works and four silent peers</caption>
+  <caption>24 sends in each run, with one connected lightpush peer that works and four silent peers. A send with one attempt ended at 0.00 s. A send with one dial to a silent peer ended at 10.51 s, and a send that failed ended at 20.50 s or 20.51 s.</caption>
   <thead><tr><th>Commit</th><th>Run</th><th class="n">Sends</th><th class="n">Propagated with one attempt</th><th class="n">Propagated after one dial to a silent peer</th><th class="n">Failed after two dials to silent peers</th></tr></thead>
   <tbody>
     <tr><td><code>cbed6963</code></td><td>Master</td><td class="n">24</td><td class="n">4</td><td class="n">4</td><td class="n">16</td></tr>
@@ -48,13 +48,13 @@
 
 <section>
 <h2>Why the second pick ends a send</h2>
-<p><span data-b="read" data-c="c-dial-timeout c-dial-fail c-retry-codes">A dial that gets no answer ends after 10 s. The lightpush client then returns an error, and the send processor makes a new attempt after that error.<sup class="basis"><a href="#c-dial-timeout">11</a>, <a href="#c-dial-fail">12</a>, <a href="#c-retry-codes">13</a></sup></span> <span data-b="read" data-c="c-retry-interval c-window c-window-fail">The new attempt comes at the next tick of the retry loop, which has an interval of 1 s. A send ends with an error when its message is 15 s old.<sup class="basis"><a href="#c-retry-interval">14</a>, <a href="#c-window">15</a>, <a href="#c-window-fail">16</a></sup></span> <span data-b="inferred">So one pick of a silent peer uses 10 s and leaves time for one more attempt. A second pick of a silent peer ends at about 20.5 s, and the send fails.<sup class="basis">inferred</sup></span> <span data-b="inferred">With one peer that works in five, the second attempt goes to that peer in one of five sends.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-dial-timeout c-dial-use c-dial-wait c-dial-fail c-retry-codes">A dial of a service peer waits 10 s for its connection. The lightpush client then returns an error, and the send processor leaves the send for a new attempt after that error.<sup class="basis"><a href="#c-dial-timeout">12</a>, <a href="#c-dial-use">13</a>, <a href="#c-dial-wait">14</a>, <a href="#c-dial-fail">16</a>, <a href="#c-retry-codes">17</a></sup></span> <span data-b="read" data-c="c-retry-interval c-send-loop c-window c-window-fail">The retry loop has an interval of 1 s. Before each attempt, the send service examines the age of the message, and it ends the send with an error when the message is more than 15 s old.<sup class="basis"><a href="#c-retry-interval">18</a>, <a href="#c-send-loop">15</a>, <a href="#c-window">19</a>, <a href="#c-window-fail">20</a></sup></span> <span data-b="measured" data-d="d-silent">It does not stop a dial that is in progress. Each send that failed ended after its second dial, more than 20 s after the send.<sup class="basis"><a href="#d-silent">run</a></sup></span> <span data-b="inferred">So one pick of a silent peer uses 10 s and leaves time for one more attempt. A second pick of a silent peer ends at about 20.5 s, and the send fails.<sup class="basis">inferred</sup></span> <span data-b="inferred">With one peer that works in five, the second attempt goes to that peer in one of five sends.<sup class="basis">inferred</sup></span></p>
 </section>
 
 <section>
 <h2>Which of the proposed changes repairs it</h2>
-<p><span data-b="read" data-c="c-pr3-order c-pr3-record">At the third of the four proposed commits, the order is still random, and a peer with a failed request goes after the others. A dial that fails is a failed request.<sup class="basis"><a href="#c-pr3-order">17</a>, <a href="#c-pr3-record">18</a></sup></span> <span data-b="measured" data-d="d-silent">At that commit, 9 and 15 of 24 sends failed in two runs, and 10 and 4 propagated after one dial to a silent peer.<sup class="basis"><a href="#d-silent">run</a></sup></span> <span data-b="inferred">So the record of a failed request does not repair this case. After one silent peer, the second pick is a random peer of the other four, and three of them are silent.<sup class="basis">inferred</sup></span></p>
-<p><span data-b="read" data-c="c-order">At the head of the proposed commits, the selection puts connected peers first.<sup class="basis"><a href="#c-order">19</a></sup></span> <span data-b="measured" data-d="d-silent">There, 24 of 24 sends propagated at 0.00 s, and no silent peer got a connection.<sup class="basis"><a href="#d-silent">run</a></sup></span> <span data-b="inferred">So the order by connection is the change that repairs the case of the issue.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-pr3-order c-pr3-record c-pr3-faults c-pr3-dial">At the third of the four proposed commits, the order is still random, and a peer with a failed request goes after the others. The lightpush client records a failed request for a dial that fails.<sup class="basis"><a href="#c-pr3-order">21</a>, <a href="#c-pr3-record">22</a>, <a href="#c-pr3-faults">23</a>, <a href="#c-pr3-dial">24</a></sup></span> <span data-b="measured" data-d="d-silent">At that commit, 9 and 15 of 24 sends failed in two runs, and 10 and 4 propagated after one dial to a silent peer.<sup class="basis"><a href="#d-silent">run</a></sup></span> <span data-b="inferred">So the record of a failed request does not repair this case. After one silent peer, the second pick is a random peer of the other four, and three of them are silent.<sup class="basis">inferred</sup></span> <span data-b="measured" data-d="d-silent">In the two runs at that commit, 10 of 19 and 4 of 19 sends with a silent first pick went to the peer that works at the second attempt.<sup class="basis"><a href="#d-silent">run</a></sup></span> <span data-b="none">The first count is high for a pick of one peer in four, and the second run was made for that reason.</span></p>
+<p><span data-b="read" data-c="c-order-head c-order">At the head of the proposed commits, the selection puts connected peers first by default, in each of its two groups.<sup class="basis"><a href="#c-order-head">25</a>, <a href="#c-order">26</a></sup></span> <span data-b="measured" data-d="d-silent">There, 24 of 24 sends propagated at 0.00 s, and no silent peer got a connection.<sup class="basis"><a href="#d-silent">run</a></sup></span> <span data-b="inferred">So the order by connection is the change that repairs the case of the issue.<sup class="basis">inferred</sup></span></p>
 </section>
 
 <section>
@@ -62,6 +62,7 @@
 <ul data-b="none">
   <li>A silent peer of the test accepts the TCP connection. No test ran an address that drops each packet, or an address that refuses the connection at once.</li>
   <li>The number of silent peers is four in each run. With another number, the counts are different.</li>
+  <li>The fourth commit has other changes, for example a count of failed dials. No test ran its changes one by one.</li>
   <li>The client had its connection to peer W before each send. No test ran a client with no connection at all.</li>
   <li>The runs on <code>master</code> and at the head were made one time, and the run at the third commit two times. The test has no RLN, and its nodes are on one machine.</li>
 </ul>
@@ -177,7 +178,31 @@ MORE|a second run with 48 sends|48|27|21|71|48|48|tests run 2, OK 2, FAILED 0</c
     peerStore.setShardInfo(info.peerId, @[0'u16])</code></pre></li>
 <li id="c-test-loop" data-cite="fcecin/fcecin.github.io@94ceb754b45aba37bbd57e589b3e28175e56bfe7:notes/2026-12-03-sends-fail-next-to-a-working-peer/evidence/test_note_unreachable_peers.nim#L176-177"><a href="https://github.com/fcecin/fcecin.github.io/blob/94ceb754b45aba37bbd57e589b3e28175e56bfe7/notes/2026-12-03-sends-fail-next-to-a-working-peer/evidence/test_note_unreachable_peers.nim#L176-L177">test_note_unreachable_peers.nim, lines 176 to 177</a>, at <code>94ceb754</code> of <code>fcecin/fcecin.github.io</code><pre><code>    for n in 1 .. Sends:
       echo await runSend(n)</code></pre></li>
+<li id="c-n2-test" data-cite="fcecin/fcecin.github.io@75680afe22d48d7a8d62fd2013c3972134b345c3:notes/2026-12-03-connected-first-repeats-a-peer/evidence/test_note_selection_order.nim#L8-12"><a href="https://github.com/fcecin/fcecin.github.io/blob/75680afe22d48d7a8d62fd2013c3972134b345c3/notes/2026-12-03-connected-first-repeats-a-peer/evidence/test_note_selection_order.nim#L8-L12">test_note_selection_order.nim, lines 8 to 12</a>, at <code>75680afe</code> of <code>fcecin/fcecin.github.io</code><pre><code>## The second test runs eight sends through the real `SendService` and the real
+## `LightpushSendProcessor`, with the constants of the tree. The client is an Edge
+## node. Peer A is connected, and
+## its lightpush handler answers each request with the error "no peers to relay".
+## Peer B has no connection, and its lightpush handler accepts each request.</code></pre></li>
 <li id="c-dial-timeout" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/peer_manager/peer_manager.nim#L62"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/peer_manager/peer_manager.nim#L62">peer_manager.nim, line 62</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  DefaultDialTimeout* = chronos.seconds(10)</code></pre></li>
+<li id="c-dial-use" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/peer_manager/peer_manager.nim#L489-494"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/peer_manager/peer_manager.nim#L489-L494">peer_manager.nim, lines 489 to 494</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>proc dialPeer(
+    pm: PeerManager,
+    peerId: PeerID,
+    addrs: seq[MultiAddress],
+    proto: string,
+    dialTimeout = DefaultDialTimeout,</code></pre></li>
+<li id="c-dial-wait" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/peer_manager/peer_manager.nim#L511"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/peer_manager/peer_manager.nim#L511">peer_manager.nim, line 511</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>    if await dialFut.withTimeout(dialTimeout):</code></pre></li>
+<li id="c-send-loop" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/messaging/delivery_service/send_service/send_service.nim#L512-523"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/messaging/delivery_service/send_service/send_service.nim#L512-L523">send_service.nim, lines 512 to 523</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>proc sendUntilPropagated(
+    self: SendService, task: DeliveryTask
+): Future[bool] {.async: (raises: [CancelledError]).} =
+  ## Makes the first attempt at once, then one attempt at each tick of
+  ## `retryLoop`, until the task propagates. Returns false when the task failed.
+  while true:
+    if self.propagatedAsSeen(task):
+      return true
+    # A restart can come after the window, and validators would refuse the
+    # message then, so the window is checked before each attempt too.
+    if self.failExpired(task):
+      return false</code></pre></li>
 <li id="c-dial-fail" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/waku_lightpush/client.nim#L40-45"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/waku_lightpush/client.nim#L40-L45">client.nim, lines 40 to 45</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>    (await wl.peerManager.dialPeer(peer, WakuLightPushCodec)).valueOr:
       logos_delivery_lightpush_v3_errors.inc(labelValues = [dialFailure])
       return lighpushErrorResult(
@@ -214,6 +239,35 @@ MORE|a second run with 48 sends|48|27|21|71|48|48|tests run 2, OK 2, FAILED 0</c
           wl.peerManager.recordFailedRequest(
             when dest is PeerId: dest else: dest.peerId
           )</code></pre></li>
+<li id="c-pr3-faults" data-cite="fcecin/logos-delivery@7730fcaca1c2b88926b8c77606d489e3c80e7980:logos_delivery/waku/waku_lightpush/client.nim#L31-41"><a href="https://github.com/fcecin/logos-delivery/blob/7730fcaca1c2b88926b8c77606d489e3c80e7980/logos_delivery/waku/waku_lightpush/client.nim#L31-L41">client.nim, lines 31 to 41</a>, at <code>7730fcac</code> of <code>fcecin/logos-delivery</code><pre><code>const RequestFaults = [
+  LightPushErrorCode.BAD_REQUEST, LightPushErrorCode.PAYLOAD_TOO_LARGE,
+  LightPushErrorCode.INVALID_MESSAGE,
+] ## A lightpush peer refuses a request with these codes.
+
+func isRequestFault(error: ErrorStatus): bool =
+  ## True for an error of the request, which shows no fault of the peer.
+  ## An RLN rejection is not one, because the RLN state of the peer can cause it.
+  return
+    error.code in RequestFaults and
+    error.localErrorCode != PublishLocalErrorCode.RlnRejectedByService</code></pre></li>
+<li id="c-pr3-dial" data-cite="fcecin/logos-delivery@7730fcaca1c2b88926b8c77606d489e3c80e7980:logos_delivery/waku/waku_lightpush/client.nim#L57-63"><a href="https://github.com/fcecin/logos-delivery/blob/7730fcaca1c2b88926b8c77606d489e3c80e7980/logos_delivery/waku/waku_lightpush/client.nim#L57-L63">client.nim, lines 57 to 63</a>, at <code>7730fcac</code> of <code>fcecin/logos-delivery</code><pre><code>    (await wl.peerManager.dialPeer(peer, WakuLightPushCodec)).valueOr:
+      logos_delivery_lightpush_v3_errors.inc(labelValues = [dialFailure])
+      return lighpushErrorResult(
+        LightPushErrorCode.NO_PEERS_TO_RELAY,
+        dialFailure &amp; ": " &amp; $peer &amp; " is not accessible",
+        PublishLocalErrorCode.DialFailure,
+      )</code></pre></li>
+<li id="c-order-head" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L315-325"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L315-L325">peer_manager.nim, lines 315 to 325</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>proc selectPeers*(
+    pm: PeerManager,
+    proto: string,
+    shard: Opt[PubsubTopic] = Opt.none(PubsubTopic),
+    preferConnected = true,
+): seq[RemotePeerInfo] =
+  ## Returns all peers that support the given protocol (and optionally shard),
+  ## shuffled randomly. Callers can further filter or pick from this list.
+  ## A peer with a failed request is after the other peers.
+  ## With `preferConnected`, a connected peer is first in each of these two groups.
+  ## A peer with no connection in a dial backoff (not `canBeConnected`) is then last.</code></pre></li>
 <li id="c-order" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L337-344"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L337-L344">peer_manager.nim, lines 337 to 344</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  shuffle(peers)
   if preferConnected:
     peers.moveLastIt(not pm.switch.isConnected(it.peerId))
