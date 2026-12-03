@@ -6,10 +6,10 @@ STATEMENT|2026-12-03-resend-needs-another-peer|1242003b|inferred|The peer that a
 STATEMENT|2026-12-03-retry-after-reply-limit|2a331181|inferred|A limit on a reply creates a result that master does not have, which is a request that did its work and looks like a failure. A retry after such a request is a second publish of the same message.|GATE PASS|e772890b
 STATEMENT|2026-12-03-retry-after-reply-limit|2a331181|measured|The send in which A did not publish also had two attempts, and it propagated at '+cp[2][2]+' s.|GATE PASS|e772890b
 STATEMENT|2026-12-03-retry-after-reply-limit|86adce76|read|The keepalive of the node has a default period of 10 s. It counts each round in which no ping gets an answer, and after more than two such rounds in sequence it closes all its connections.|GATE PASS|3015158f
-CORRECTIONS-HEAD|note|dated corrections in the page|a correction says that a reader found it
+CORRECTIONS-HEAD|note|dated corrections in the page|a correction names a reader with no knowledge of the work
 CORRECTIONS|2026-12-03-connected-first-repeats-a-peer|0|no
 CORRECTIONS|2026-12-03-exceptions-in-a-failure-count|1|yes
-CORRECTIONS|2026-12-03-lightpush-send-time-budget|2|no
+CORRECTIONS|2026-12-03-lightpush-send-time-budget|2|yes
 CORRECTIONS|2026-12-03-resend-needs-another-peer|1|yes
 CORRECTIONS|2026-12-03-retry-after-reply-limit|2|yes
 CORRECTIONS|2026-12-03-test-passed-without-its-code|1|yes

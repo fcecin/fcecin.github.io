@@ -4,12 +4,17 @@
 Run it in a clone of the repository of the site. For each statement of the list CASES, it reads
 the page of the note at the last commit that had the statement, and it prints the statement with
 its basis mark. With --gate, it also makes a clone at that commit in WORK_DIR, and it runs the
-checks of the site as they were at that commit (`tools/autonotes.py check`). Then it prints, for
-each note of the current commit, the number of its dated corrections.
+checks of the site as they were at that commit (`tools/autonotes.py check`). The result of the
+checks is the last line that they print. Then it prints, for each note of the commit NOTES_AT, the
+number of the dated corrections of its page.
 """
 import html, pathlib, re, shutil, subprocess, sys
 
+# The commit of the site whose notes are counted. It has the six notes that this note is about.
+NOTES_AT = '1451a4aa6f1d37926b0fabbc21bb5d1ea35244df'
+
 # The note, the commit that corrected the statement, and words of the statement.
+# The script reads the statement at the parent of that commit.
 CASES = [
     ('2026-12-03-lightpush-send-time-budget', '10fbcc9', 'It failed when that request started at 4.7 s'),
     ('2026-12-03-exceptions-in-a-failure-count', '0cec736', 'No line there reads the cause'),
@@ -53,10 +58,11 @@ for note, fix, words in CASES:
             gates[before] = last[-1].strip() if last else f'no output, exit {run.returncode}'
         result = gates[before]
     print(f'STATEMENT|{note}|{before[:8]}|{mark}|{text}|{result}|{git("rev-parse", fix).strip()[:8]}')
-print('CORRECTIONS-HEAD|note|dated corrections in the page|a correction says that a reader found it')
-for page in sorted(pathlib.Path('notes').glob('*/index.html')):
-    m = re.search(r'<h2>Corrections</h2>(.*?)</section>', page.read_text(encoding='utf-8'), re.S)
+print('CORRECTIONS-HEAD|note|dated corrections in the page|a correction names a reader with no knowledge of the work')
+for note in git('ls-tree', '--name-only', NOTES_AT, 'notes/').split():
+    page = git('show', f'{NOTES_AT}:{note}/index.html')
+    m = re.search(r'<h2>Corrections</h2>(.*?)</section>', page, re.S)
     body = m.group(1) if m else ''
     dated = len(re.findall(r'<p[^>]*>\s*(?:January|February|March|April|May|June|July|August|September|October|November|December) \d+, \d{4}', body))
-    reader = 'yes' if re.search(r'reader with no knowledge of the work (found|showed)', body) else 'no'
-    print(f'CORRECTIONS|{page.parent.name}|{dated}|{reader}')
+    reader = 'yes' if 'reader with no knowledge of the work' in body else 'no'
+    print(f'CORRECTIONS|{pathlib.Path(note).name}|{dated}|{reader}')

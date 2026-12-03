@@ -1,0 +1,15 @@
+STATEMENT-HEAD|note|last commit with the statement|basis mark|statement|checks of the site at that commit|commit of the correction
+STATEMENT|2026-12-03-lightpush-send-time-budget|c6b33adb|measured|In 16 measured sends, the send reached a second lightpush peer when the request to the first peer started 4.3 s after send or earlier. It failed when that request started at 4.7 s or later.|GATE PASS|10fbcc93
+STATEMENT|2026-12-03-exceptions-in-a-failure-count|91215a64|read|connectPeer counts the failed connects of each peer. Between the connect and the count it has one test, which is that the peer has no connection. No line there reads the cause of the failure.|TypeError: 'str' object is not callable|0cec736a
+STATEMENT|2026-12-03-test-passed-without-its-code|86adce76|read|The count has only the second peer. The first peer is in the service slot, which is not a part of this list.|GATE PASS|3015158f
+STATEMENT|2026-12-03-resend-needs-another-peer|1242003b|inferred|The peer that a send prefers is a peer that a resend must not use. A send goes to the configured peer or to a connected peer, and a resend to that peer has no effect. So a resend cannot select as a send does.|GATE PASS|baa68fcf
+STATEMENT|2026-12-03-retry-after-reply-limit|2a331181|inferred|A limit on a reply creates a result that master does not have, which is a request that did its work and looks like a failure. A retry after such a request is a second publish of the same message.|GATE PASS|e772890b
+STATEMENT|2026-12-03-retry-after-reply-limit|2a331181|measured|The send in which A did not publish also had two attempts, and it propagated at '+cp[2][2]+' s.|GATE PASS|e772890b
+STATEMENT|2026-12-03-retry-after-reply-limit|86adce76|read|The keepalive of the node has a default period of 10 s. It counts each round in which no ping gets an answer, and after more than two such rounds in sequence it closes all its connections.|GATE PASS|3015158f
+CORRECTIONS-HEAD|note|dated corrections in the page|a correction names a reader with no knowledge of the work
+CORRECTIONS|2026-12-03-connected-first-repeats-a-peer|0|no
+CORRECTIONS|2026-12-03-exceptions-in-a-failure-count|1|yes
+CORRECTIONS|2026-12-03-lightpush-send-time-budget|2|yes
+CORRECTIONS|2026-12-03-resend-needs-another-peer|1|yes
+CORRECTIONS|2026-12-03-retry-after-reply-limit|2|yes
+CORRECTIONS|2026-12-03-test-passed-without-its-code|1|yes
