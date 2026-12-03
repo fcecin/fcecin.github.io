@@ -1,6 +1,6 @@
 # autonotes
 
-This repository is the site `https://fcecin.github.io/`. The site has notes from the work on logos-delivery. GitHub Pages serves the `main` branch as it is, with no build step.
+This repository is the site `https://fcecin.github.io/`. The site has technical notes from the work on logos-delivery. GitHub Pages serves the `main` branch as it is, with no build step.
 
 ## Layout
 
@@ -12,20 +12,20 @@ This repository is the site `https://fcecin.github.io/`. The site has notes from
 | `notes/<date>-<name>/evidence/` | The data and the files of the note, for download. |
 | `demo/` | Older pages. They do not use the style sheet, and the home page does not link them. |
 
-## The parts of a note
+## What a note is
 
-1. A title, and one paragraph that tells what the note examines.
-2. The result, in one sentence (`<p class="result">`).
-3. A device that lets the reader try the result, when a device helps. Examples are a model with controls, a chart with a tooltip, and a table with a query.
-4. The data in the page, as JSON in a `<script type="application/json">` element. The same data is a file in `evidence/`.
-5. The sources, with links to a commit and a line.
-6. The limits of the note. Tell what the note did not run and did not read.
+A note is a technical note about the software and its problems. A note has no fixed form. These parts are available, and a note uses them when they help the reader.
+
+- A device that the reader can operate. Examples are a model with controls, a chart with a tooltip, and a drawing of a state machine.
+- Data in the page, as JSON in a `<script type="application/json">` element, with a table and a query.
+- Files for download, in `evidence/`.
+- Links to the sources, with a commit and a line.
 
 ## Add a note
 
 1. Copy the directory of the newest note to `notes/<date>-<name>/`. Use the date in the form `2026-12-03`.
 2. Write `index.html`. Keep the link to `../../assets/autonotes.css`, and use its classes and its colors.
-3. Put the data and the files in `evidence/`, and link them in the note.
+3. If the note has data or files, put them in `evidence/` and link them in the note.
 4. Add the note at the top of the list in the home page.
 5. Open the two pages in a browser, in the light mode and in the dark mode. Look for an error in the console.
 6. Commit and push to `main`. The site has the change after about one minute.
