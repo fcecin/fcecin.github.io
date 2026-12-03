@@ -11,7 +11,7 @@
 <header>
   <a class="back" href="../../">autonotes</a>
   <h1>A test passed without the code that it tests</h1>
-  <p class="meta">December 3, 2026. The code is logos-delivery at <code>a938b589</code>, which is the head of four proposed changes. The older setup of the test is from an earlier saved version of the same changes, at <code>11598d87</code>. <span data-verified-commit="415fd36b295918d8de12403d09ed6c370f97c5b5" data-verified-date="2026-12-03">On December 3, 2026, the cited lines of <code>waku_node.nim</code> and of <code>peer_manager.nim</code> had the same text at the head of <code>master</code> of logos-delivery, <code>415fd36b</code>. The cited lines of the rule and of the test are only in the proposed changes.</span></p>
+  <p class="meta">December 3, 2026. The code is logos-delivery at <code>a938b589</code>, which is the head of four proposed changes. The older setup of the test is from an earlier saved version of the same changes, at <code>11598d87</code>. <span data-verified-commit="415fd36b295918d8de12403d09ed6c370f97c5b5" data-verified-date="2026-12-03">On December 3, 2026, the cited lines that give the cause had the same text at the head of <code>master</code> of logos-delivery, <code>415fd36b</code>. They are the lines of <code>waku_node.nim</code>, the write of the shards and the shard filter. The other cited lines are only in the proposed changes.</span></p>
 </header>
 <main>
 
@@ -63,7 +63,7 @@ tests/messaging/test_send_service_store_validation.nim(1080, 51): Check failed: 
 </table>
 </div>
 <p><span data-b="measured" data-d="d-selection">With the older setup, the selection returned one peer before the first resend and no peer after it. With the setup of <code>a938b589</code>, it returned one peer each time. The two runs had the rule in the code.<sup class="basis"><a href="#d-selection">run</a></sup></span> <span data-b="read" data-c="c-test-peers c-slot">The count has only the second peer. The first peer is in the service slot, which is not a part of this list.<sup class="basis"><a href="#c-test-peers">7</a>, <a href="#c-slot">8</a></sup></span> <span data-b="inferred">So with the older setup the second resend had no peer to select, with the rule and without it.<sup class="basis">inferred</sup></span></p>
-<p><span data-b="read" data-c="c-advertise">A node advertises its shards only when it has relay, Store, filter or lightpush in a field of the node. The comment gives the reason. An Edge node does not advertise shards, because that shows its interests.<sup class="basis"><a href="#c-advertise">15</a></sup></span> <span data-b="read" data-c="c-setup-before">The older test put lightpush on the switch only, so the test node had no such field.<sup class="basis"><a href="#c-setup-before">13</a></sup></span> <span data-b="read" data-c="c-refresh">When the peer manager gets the metadata of a peer, it writes the shards that the peer advertises to the peer store.<sup class="basis"><a href="#c-refresh">16</a></sup></span> <span data-b="read" data-c="c-shard-filter">A selection for a shard keeps only the peers that have that shard.<sup class="basis"><a href="#c-shard-filter">17</a></sup></span> <span data-b="inferred">So the first resend connected the client to the test node, the peer store then had no shard for it, and the selection for the shard did not return it.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-advertise">A node advertises its shards only when it has relay, Store, filter or lightpush in a field of the node. The comment gives the reason. An Edge node does not advertise shards, because that shows its interests.<sup class="basis"><a href="#c-advertise">15</a></sup></span> <span data-b="read" data-c="c-setup-before">The older test put lightpush on the switch only, so the test node had no such field.<sup class="basis"><a href="#c-setup-before">13</a></sup></span> <span data-b="read" data-c="c-refresh">When the peer manager gets the metadata of a peer, it writes the shards that the peer advertises to the peer store.<sup class="basis"><a href="#c-refresh">16</a></sup></span> <span data-b="read" data-c="c-select-head c-shard-filter">A selection for a shard keeps only the peers that have that shard.<sup class="basis"><a href="#c-select-head">17</a>, <a href="#c-shard-filter">18</a></sup></span> <span data-b="inferred">So the first resend connected the client to the test node, the peer store then had no shard for it, and the selection for the shard did not return it.<sup class="basis">inferred</sup></span></p>
 <p><span data-b="inferred">The second test node was not built as a real service node. That made the second resend find no peer, and the test took this for the effect of the rule.<sup class="basis">inferred</sup></span></p>
 </section>
 
@@ -193,22 +193,13 @@ tests/messaging/test_send_service_store_validation.nim(1080, 51): Check failed: 
     return relayShards()</code></pre></li>
 <li id="c-refresh" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L927-928"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L927-L928">peer_manager.nim, lines 927 to 928</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>      let shards = metadata.shards.mapIt(it.uint16)
       pm.switch.peerStore.setShardInfo(peerId, shards)</code></pre></li>
-<li id="c-shard-filter" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L315-335"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L315-L335">peer_manager.nim, lines 315 to 335</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>proc selectPeers*(
+<li id="c-select-head" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L315-320"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L315-L320">peer_manager.nim, lines 315 to 320</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>proc selectPeers*(
     pm: PeerManager,
     proto: string,
     shard: Opt[PubsubTopic] = Opt.none(PubsubTopic),
     preferConnected = true,
-): seq[RemotePeerInfo] =
-  ## Returns all peers that support the given protocol (and optionally shard),
-  ## shuffled randomly. Callers can further filter or pick from this list.
-  ## A peer with a failed request is after the other peers.
-  ## With `preferConnected`, a connected peer is first in each of these two groups.
-  ## A peer with no connection in a dial backoff (not `canBeConnected`) is then last.
-  var peers = pm.candidatePeers(proto)
-  trace "Selecting peers from peerstore",
-    protocol = proto, num_peers = peers.len, address = cast[uint](pm.switch.peerStore)
-
-  if shard.isSome() and proto notin pm.exclusivePeers:
+): seq[RemotePeerInfo] =</code></pre></li>
+<li id="c-shard-filter" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L330-335"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L330-L335">peer_manager.nim, lines 330 to 335</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  if shard.isSome() and proto notin pm.exclusivePeers:
     let shardInfo = RelayShard.parse(shard.get()).valueOr:
       trace "Failed to parse shard from pubsub topic", topic = shard.get()
       return @[]
