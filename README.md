@@ -32,7 +32,9 @@ This repository is the site `https://fcecin.github.io/`. The site has notes from
 
 ## Rules
 
-- A note has no private path, no email address and no private name. Refer to a person by a link to the public PR.
+- A note is about the software and its problems. It does not name a person or a team, and it has no personal data.
+- A note has no local disk path, no email address and no secret. This rule includes the files for download.
+- Refer to a change by a link to its public PR or commit, and not by its author.
 - A note gives the commit of each code line that it quotes.
 - A page uses no file from another site. The style sheet and the scripts are in this repository.
 - Write short sentences in the active voice, with plain words.
