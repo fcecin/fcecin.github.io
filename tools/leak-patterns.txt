@@ -1,0 +1,18 @@
+# One regular expression in each line. A match in a page or in a file for download is a problem.
+# Local paths.
+/home/[A-Za-z0-9_.-]+
+/Users/[A-Za-z0-9_.-]+
+/root/
+(?<![\w.])~/
+(?<![\w./<])/tmp/
+[A-Za-z]:\\Users
+# Email addresses.
+[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}
+# Private records, and the tools that write the notes.
+\bADR-\d+
+\bHANDOFF\b
+\bVERSIONS\.md\b
+(?i)\bclaude\b
+(?i)\banthropic\b
+# The owner of the site, outside the addresses of the site and of its repositories.
+(?i)\bfcecin\b

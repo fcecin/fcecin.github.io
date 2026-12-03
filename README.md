@@ -7,34 +7,87 @@ This repository is the site `https://fcecin.github.io/`, which has technical not
 | Path | Content |
 |---|---|
 | `index.html` | The home page. It has a category index, and then one list for each category with one line for each note. |
-| `assets/autonotes.css` | The style sheet of the home page and of each note. |
+| `assets/` | The style sheet and the shared script of the pages. |
 | `notes/<date>-<name>/index.html` | One note. |
 | `notes/<date>-<name>/evidence/` | The data and the files of the note, for download. |
-| `demo/` | Older pages. They do not use the style sheet, and the home page does not link them. |
+| `tools/autonotes.py` | The checks. `tools/hooks/pre-push` runs them before each push. |
+| `demo/` | Older pages. The checks do not read them, and the home page does not link them. |
 
 ## What a note is
 
-A note is a technical note about the software and its problems. A note has no fixed form. These parts are available, and a note uses them when they help the reader.
+A note records one thing that the work on a codebase showed. Its best subject is a belief that changed, with the evidence that changed it. A text that only describes a change is not a note.
 
-- A device that the reader can operate. Examples are a model with controls, a chart with a tooltip, and a drawing of a state machine.
-- Data in the page, as JSON in a `<script type="application/json">` element, with a table and a query.
-- Files for download, in `evidence/`.
-- Links to the sources, with a commit and a line.
+- A note has one claim, in the paragraph with the class `result`.
+- A category is the name of a module of the codebase, as the codebase writes it. A note that is about two modules has a line in each list.
+- The address of a published note does not change.
+- A correction of a published note is a dated line in the note. The old statement stays readable.
+
+## The basis of each statement
+
+Each statement of fact has one of four marks. The reader sees the mark after the statement.
+
+| Mark in the source | The reader sees | Meaning |
+|---|---|---|
+| `<span data-b="read" data-c="c-a c-b">` | the numbers of the sources | The statement was read at these entries of the list of cited sources. |
+| `<span data-b="measured" data-d="d-x">` | `run` | A run of the real code gave the statement. `d-x` is the `id` of its data in the page. |
+| `<span data-b="model">` | `model` | A model gave the statement, and no run checked it. |
+| `<span data-b="inferred">` | `inferred` | A conclusion that no run and no line shows. |
+| `data-b="none"` | no mark | Not a statement of fact, for example an instruction or a label. |
+
+A `span` with a basis has no `span` in it. A table of measured data has `data-b="measured"` and an `id`, and its rows are in the page source.
+
+## Cited sources
+
+The list `<ol class="cited">` at the end of a note has each source.
+
+- A code line is `<li id="c-name" data-cite="owner/repo@<40 hex of the commit>:path#L12-14"></li>`. The command `fill` writes the link and the quoted lines into the item. The quoted lines let the note stand if the link stops.
+- A line of an old commit that the note cites as history also has `data-history="1"`.
+- A pull request, an issue or a commit is `<li id="c-name" data-ref="URL"><a href="URL">label</a>: <q>quoted words</q></li>`. The check finds the quoted words in the text of the source.
+- A link to a code line is only in this list.
+
+## Devices
+
+A device is an element with the class `device`.
+
+- `data-basis="measured"` and `data-check="check.mjs"`. The script `check.mjs` of the note runs with `node`. It reads the data in `evidence/` and ends with a status that is not 0 when the model of the device does not give the data.
+- `data-basis="model"`. The device has a visible text with the class `model-note`, which says that its numbers are results of a model.
+
+Put the model of a device in a file of its own with no page code, so that the page and `check.mjs` use the same code.
+
+## Commands
+
+```
+git config core.hooksPath tools/hooks     # one time in each clone
+tools/autonotes.py fill notes/<note>/index.html
+tools/autonotes.py check
+tools/autonotes.py stale
+```
+
+- `fill` quotes the cited lines and writes the marks.
+- `check` is the gate. A problem blocks the push. It checks the basis of each statement, each quoted line against its source, each device against its data, each link, the result and the data in the page source (so that they are readable with no script), the HTML with the Nu Html Checker, and it scans each page and each file for a leak.
+- `stale` finds each cited line in the current default branch of its repository. It reports the lines that changed. `tools/repos.json` names the repository to compare with, for a repository that is a copy of another.
+- The leak scan uses `tools/leak-patterns.txt`, `tools/leak-allow.txt` and a list of the author names of the cited repositories. The list of names stays in `.git`, and it is not a file of this repository.
+- `check` needs `vnu.jar` of the Nu Html Checker, at `tools/vnu.jar` or at the path in `VNU_JAR`. `AUTONOTES_LOCAL="owner/repo=dir;owner/repo=dir"` reads repositories from local clones.
 
 ## Add a note
 
-1. Copy the directory of the newest note to `notes/<date>-<name>/`. Use the date in the form `2026-12-03`.
-2. Write `index.html`. Keep the link to `../../assets/autonotes.css`, and use its classes and its colors.
-3. If the note has data or files, put them in `evidence/` and link them in the note.
-4. Add one line for the note at the top of the list of its category in the home page. If no category fits, add a category with a short name, and add it to the category index at the top.
-5. Open the two pages in a browser, in the light mode and in the dark mode. Look for an error in the console.
-6. Commit and push to `main`. The site has the change after about one minute.
+1. Find the statement that the note makes, and the evidence for it. Get the evidence from the code, from a run, or from a public thread, and not from a summary.
+2. Write `notes/<date>-<name>/index.html`. Use the date in the form `2026-12-03`. Give each statement its basis, and add each source to the list of cited sources.
+3. If the note has a test, follow its instructions in a new clone of the pinned commit. Compare the result with the data of the note, and write the result of that run in the note.
+4. Put the data and the files in `evidence/`, and link them in the note.
+5. Write in the note the commit of the default branch that `stale` compared with, in an element with `data-verified-commit` and `data-verified-date`.
+6. Add one line for the note at the top of the list of its category in the home page. If the home page does not have the module, add the category and its entry in the category index.
+7. Run `fill`, then `check`. Look at the pages in a browser, in the light mode and in the dark mode.
+8. Commit and push to `main`. The site has the change after about one minute.
+
+## Keep a note current
+
+Run `stale` when the code of a note changes, or when work touches the subject of a note. If each statement is still correct, change the commit and the date of the last comparison. If a statement is no longer correct, add a dated correction to the note.
 
 ## Rules
 
 - A note is about the software and its problems. It does not name a person or a team, and it has no personal data.
 - A note has no local disk path, no email address and no secret. This rule includes the files for download.
-- Refer to a change by a link to its public PR or commit, and not by its author.
-- A note gives the commit of each code line that it quotes.
+- Refer to a change by a link to its public pull request or commit, and not by its author.
 - A page uses no file from another site. The style sheet and the scripts are in this repository.
 - Write only what the reader needs, in short sentences with plain words.

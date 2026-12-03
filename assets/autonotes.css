@@ -40,7 +40,21 @@ code {
   font: 0.88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   background: var(--tint); padding: 1px 5px; border-radius: 5px;
 }
+pre { margin: 12px 0 0; padding: 12px 14px; background: var(--tint); border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.45; }
+pre code { background: none; padding: 0; font-size: inherit; }
 blockquote { margin: 6px 0 0; padding-left: 12px; border-left: 2px solid var(--axis); color: var(--ink-2); }
+
+/* The basis of a statement. A number is an entry of the list of cited sources. */
+sup.basis { font-size: 0.7em; line-height: 0; color: var(--ink-2); margin-left: 1px; white-space: nowrap; }
+sup.basis::before { content: "["; }
+sup.basis::after { content: "]"; }
+sup.basis a { color: inherit; text-decoration: none; }
+sup.basis a:hover { text-decoration: underline; }
+.basis-key { color: var(--ink-2); font-size: 14px; max-width: 80ch; }
+ol.cited { font-size: 14px; padding-left: 30px; }
+ol.cited li { max-width: none; margin-top: 8px; }
+ol.cited pre { margin: 4px 0 0; padding: 6px 10px; font-size: 12.5px; }
+ol.cited li:target { outline: 2px solid var(--series-2); outline-offset: 4px; }
 
 /* The result of a note, in one sentence. */
 .result { margin: 28px 0 0; padding: 14px 0 14px 18px; border-left: 4px solid var(--ink); font-size: 19px; line-height: 1.4; max-width: 62ch; }
@@ -61,8 +75,13 @@ figure > svg.wide { min-width: 860px; }
 figcaption { color: var(--ink-2); font-size: 14px; margin-top: 8px; max-width: 80ch; }
 .device { margin-top: 16px; border-top: 1px solid var(--axis); border-bottom: 1px solid var(--axis); padding: 18px 0 20px; }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px 40px; }
-.control label { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.control-head { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.control > label { display: block; font-size: 14px; }
 .control output { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.control input[type="number"] {
+  font: inherit; font-size: 15px; width: 5em; margin-top: 4px; padding: 4px 8px; border-radius: 8px;
+  border: 1px solid var(--button-line); background: var(--button); color: var(--ink);
+}
 .control input[type="range"] { width: 100%; margin: 6px 0 0; accent-color: var(--ink); }
 .control small { display: block; color: var(--ink-2); font-size: 13px; line-height: 1.35; margin-top: 2px; }
 .control label.check { display: flex; justify-content: flex-start; align-items: baseline; gap: 8px; font-size: 14px; margin-top: 6px; }
@@ -76,8 +95,13 @@ button, select {
 button:hover, select:hover { border-color: var(--ink); }
 button[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
 .readout { margin-top: 14px; }
-.readout .outcome { font-size: 19px; font-weight: 650; display: flex; align-items: center; gap: 10px; }
-.readout .outcome svg { flex: none; }
+.outcome { font-weight: 650; display: flex; align-items: center; gap: 10px; }
+.outcome svg { flex: none; }
+.readout .outcome { font-size: 19px; }
+/* One list of steps for each case that a device compares. */
+.traces { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 28px; margin-top: 6px; }
+.traces h3 { margin-top: 10px; }
+.traces ol { color: var(--ink-2); font-size: 14px; }
 .readout ol { color: var(--ink-2); font-size: 14px; }
 .readout .measured { font-size: 14px; margin-top: 8px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--ink-2); margin-top: 10px; }

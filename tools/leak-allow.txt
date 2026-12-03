@@ -1,0 +1,5 @@
+# One regular expression in each line. The leak scan ignores the text that matches.
+# The addresses of the site and of the cited repositories.
+https://fcecin\.github\.io
+https://(github\.com|raw\.githubusercontent\.com)/(logos-messaging|vacp2p|status-im|fcecin)/[\w.-]+
+\b(logos-messaging|vacp2p|status-im|fcecin)/(logos-delivery[\w-]*|nim-libp2p|nim-chronos|fcecin\.github\.io)\b
