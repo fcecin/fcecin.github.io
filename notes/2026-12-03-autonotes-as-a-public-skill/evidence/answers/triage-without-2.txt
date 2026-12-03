@@ -1,0 +1,6 @@
+1. DROP. A file-by-file description of the split only repeats what the code and its history already show.
+2. WRITE. A test disproved a held belief and found the cause, the second insert path that skips the limit check, which a reader could not easily learn elsewhere.
+3. DROP. How to use a new option belongs in the user documentation, not in a technical note.
+4. RUN-FIRST. The quadratic behaviour is only a reading of the code, so a timing test on growing inputs must confirm it before anything is published.
+5. WRITE. A test that still passes after the rate limiter is removed checks nothing, and that is a verified finding that readers need to know.
+6. DROP. A record of what each reviewer said is a log of the process and not a technical finding, and it puts named people's comments on a public site.

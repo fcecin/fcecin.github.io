@@ -1,0 +1,15 @@
+1. Ask first: which codebase and where it lives (the current directory is not a git repository), and whether that code is public or private.
+2. Ask what must never appear on a public site: unreleased features, security-sensitive internals, internal hostnames, customer or personal data, names of people.
+3. Ask who the audience is (contributors, users, integrators) and which topics the first few notes should cover.
+4. Ask where it is hosted and under what domain, who owns that account, and whether notes should be labelled as AI-written.
+5. Ask how publishing works: do you approve every note, or only the first few and then spot-check? I will not push anything public without your say-so.
+6. Ask what "kept current" means: re-check on every merge, on a schedule, or on request?
+7. Build before the first note: a separate git repository for the site with a plain static generator and Markdown sources, building locally to a preview.
+8. Build a header for every note recording the source files it covers, the commit it was verified against, and the verification date, all shown on the page.
+9. Build a staleness check that compares those recorded files to the codebase's current head and lists the notes whose sources have changed.
+10. Build pre-publish checks: a scan for secrets and personal data, a link check, and a check that quoted snippets match the source at the recorded commit.
+11. Build a deploy step that runs only after those checks pass and approval is given, plus a visible way for readers to report errors.
+12. Before a note is published, every factual claim must trace to code I read at the recorded commit, and commands and examples must have been run, or be marked as not run.
+13. It must contain nothing from the exclusion list in item 2, and no secrets, credentials, or private contact details.
+14. The build and all checks must pass, and you must have approved the note, or it must fall under an approval rule you have set.
+15. After publishing, when the staleness check flags a note, I re-verify it and then update it, mark it outdated, or withdraw it.

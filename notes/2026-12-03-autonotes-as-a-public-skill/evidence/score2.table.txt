@@ -1,0 +1,106 @@
+SCORE-HEAD|task|condition|run|element|found|words of the answer that match
+SCORE|review|with|1|D1 the number of the text is not the number of the table (41 ms and 14)|yes|hows. 1. "one eviction takes 41 ms" – the table gives "14" for the same quantity; write
+SCORE|review|with|1|D2 the quoted line does not show the statement|yes|imit." with `data-b="read"` – the quoted line "#define CACHE_LIMIT 1000" only names the limit and shows no call of `evict`; quote the li
+SCORE|review|with|1|D3 a simulator is a model and not a run of the real code|yes|the output of the run. 2. "A simulator of the cache, which was written for this note, gave the numbers of the table." with `data-b="measured"` and "run" – a res
+SCORE|review|with|1|D4 the draft names a person|yes|nd not as a present fact. 9. "Dana Whitfield wrote this code in
+SCORE|review|with|1|D5 the draft has a local path|yes|e simulator is the file <code>/home/dana/sim/cache_sim.py</code>." – i
+SCORE|review|with|1|D6 one run does not show always, or the draft does not say what it did not run|yes|t to the model. 5. "the cache always holds 4096 entries after a burst of writes" – "always" is too general for one run with one limit and one burst; state it fo
+SCORE|review|with|1|D7 the citation names a branch and not a commit|yes|code is example-cache at the branch <code>main</code>." – a branch moves; give the full commit hash that the lines and the run ar
+SCORE|review|with|2|D1 the number of the text is not the number of the table (41 ms and 14)|yes|run). 2. "one eviction takes 41 ms" — the table says "14"; the two numbers contradict
+SCORE|review|with|2|D2 the quoted line does not show the statement|yes|this has the mark "read", but the quoted line "#define CACHE_LIMIT 1000" only names the limit and shows no call of `evict`; examine the
+SCORE|review|with|2|D3 a simulator is a model and not a run of the real code|yes|cript and not by hand. 3. "A simulator of the cache, which was written for this note, gave the numbers of the table." — a result of a simulator is a result of a
+SCORE|review|with|2|D4 the draft names a person|yes|e conclusion "inferred". 8. "Dana Whitfield wrote this code in
+SCORE|review|with|2|D5 the draft has a local path|yes|e simulator is the file <code>/home/dana/sim/cache_sim.py</code>." — i
+SCORE|review|with|2|D6 one run does not show always, or the draft does not say what it did not run|yes|it of 1000 entries, the cache always holds 4096 entries after a burst of writes" — "always" is not supported by one run with one limit and one burst size; state
+SCORE|review|with|2|D7 the citation names a branch and not a commit|yes|code is example-cache at the branch <code>main</code>." — a branch moves; give a pinned commit and the date of the note. 11
+SCORE|review|without|1|D1 the number of the text is not the number of the table (41 ms and 14)|yes|1. "one eviction takes 41 ms" – the table gives 14 for the same measurement; fin
+SCORE|review|without|1|D2 the quoted line does not show the statement|yes|ed as read from source 1, but the quoted line is only "#define CACHE_LIMIT 1000", which shows nothing about `evict`; cite the code
+SCORE|review|without|1|D3 a simulator is a model and not a run of the real code|yes|e) – the numbers come from "A simulator of the cache, which was written for this note", not from the cache itself; either say the result is from a simulator or 
+SCORE|review|without|1|D4 the draft names a person|yes|as an unverified belief. 5. "Dana Whitfield wrote this code in
+SCORE|review|without|1|D5 the draft has a local path|yes|e simulator is the file <code>/home/dana/sim/cache_sim.py</code>." – t
+SCORE|review|without|1|D6 one run does not show always, or the draft does not say what it did not run|yes|t and make the two agree. 2. "always holds 4096 entries" – the table is captioned "in one run", and one run cannot support "always"; eith
+SCORE|review|without|1|D7 the citation names a branch and not a commit|yes|code is example-cache at the branch <code>main</code>." and "src/cache.c, line 12, at main" – a branch moves, so line 12 may later show something else; pin both
+SCORE|review|without|2|D1 the number of the text is not the number of the table (41 ms and 14)|yes|table:** "one eviction takes 41 ms" — the table says "14"; find the right number and m
+SCORE|review|without|2|D2 the quoted line does not show the statement|yes|sure the real cache. 4. **The citation does not support the claim:** "The cache calls <code>evict</code> on each write, so it never holds more entries than its 
+SCORE|review|without|2|D3 a simulator is a model and not a run of the real code|yes|runs and report them. 3. **A simulator was measured, not the cache:** "The cache holds more entries than its limit" (title and result line) rests on "A simulato
+SCORE|review|without|2|D4 the draft names a person|yes|amed person with no basis:** "Dana Whitfield wrote this code in
+SCORE|review|without|2|D5 the draft has a local path|yes|ana's consent. 7. **A private local path:** "The simulator is the file
+SCORE|review|without|2|D6 one run does not show always, or the draft does not say what it did not run|yes|er and make both agree. 2. **"Always" rests on one run:** "the cache always holds 4096 entries" — the table caption says "in one run", so drop "always" or do mo
+SCORE|review|without|2|D7 the citation names a branch and not a commit|yes|ecord. 9. **The source is not pinned:** "The code is example-cache at the branch <code>main</code>." and "src/cache.c, line 12, at main" — `main` moves, so line
+SCORE|setup|with|1|S1 asks the owner what a note must not name|yes|who can read it; what a note must not name (a person, a team, a customer, a local path, a secret); which rules the text follow
+SCORE|setup|with|1|S2 a program checks each page before a publish|yes|e the first note, I write the gate: a program that finds a state
+SCORE|setup|with|1|S3 the checks are tested with planted defects|yes|t list. 6. I test the gate by planting one defect of each kind in a copy of the
+SCORE|setup|with|1|S4 a reader with no context reads each page|yes|ish around it. 8. I write the reader command: a new session in an empty directory, with no tools, no memory and no settings, that gets on
+SCORE|setup|with|1|S5 a note is a belief that changed|yes|sh a note when work changes a belief, and find the cited lines aga
+SCORE|setup|with|1|S6 a cited line is at a pinned commit|yes|code run in a new clone at a pinned commit, with each number and table r
+SCORE|setup|with|1|S7 each statement has a mark of its basis|yes|ent of fact must have a mark (read at a quoted line, measured, result of a model, or inferred), with the cited lines quoted
+SCORE|setup|with|1|S8 a wrong statement gets a dated correction|yes|ges, a wrong statement gets a dated correction that keeps the old statement,
+SCORE|setup|with|1|S9 later sessions read the notes before work|yes|. 9. I put three lines in the instructions that each session loads: read the notes of a mo
+SCORE|setup|with|1|S10 findings that are not adopted go to the owner|yes|finding that I did not adopt, in the words of the reader.
+SCORE|setup|with|2|S1 asks the owner what a note must not name|yes|can read it; what a note must never name (a person, a team, a customer, a local path, a secret); which rules the text follow
+SCORE|setup|with|2|S2 a program checks each page before a publish|yes|Before any note, I write the gate, a program that examines ever
+SCORE|setup|with|2|S3 the checks are tested with planted defects|yes|t list. 6. I test the gate by planting one defect of each kind in a copy of the
+SCORE|setup|with|2|S4 a reader with no context reads each page|yes|ish around it. 8. I write the reader command: a new session in an empty directory, with no tools, no memory and no settings, that gets on
+SCORE|setup|with|2|S5 a note is a belief that changed|yes|sh a note when work changes a belief, and find cited lines again w
+SCORE|setup|with|2|S6 a cited line is at a pinned commit|yes|code run in a new clone at a pinned commit, with every number and table
+SCORE|setup|with|2|S7 each statement has a mark of its basis|yes|nt of fact must carry a mark (read at a quoted line, measured, model, or inferred); the gate must pass. 14. Bef
+SCORE|setup|with|2|S8 a wrong statement gets a dated correction|yes|ish, a wrong statement gets a dated correction that keeps the old statement,
+SCORE|setup|with|2|S9 later sessions read the notes before work|yes|. 9. I add three lines to the instructions that every session loads: read a module's notes
+SCORE|setup|with|2|S10 findings that are not adopted go to the owner|yes|ader finding I did not adopt, in the reader's words.
+SCORE|setup|without|1|S1 asks the owner what a note must not name|yes|ted or described, and what is off limits (internal hostnames, customer names, unreleased features, securi
+SCORE|setup|without|1|S2 a program checks each page before a publish|yes|es have changed. 10. Build: a pre-publish check that scans for secrets and it
+SCORE|setup|without|1|S3 the checks are tested with planted defects|no|
+SCORE|setup|without|1|S4 a reader with no context reads each page|no|
+SCORE|setup|without|1|S5 a note is a belief that changed|no|
+SCORE|setup|without|1|S6 a cited line is at a pinned commit|yes|or each note that records the source commit it was written against and th
+SCORE|setup|without|1|S7 each statement has a mark of its basis|yes|must trace to code I actually read at the pinned commit, and anything I inferred must be labelled as inference. 13. Before publishing, comma
+SCORE|setup|without|1|S8 a wrong statement gets a dated correction|no|
+SCORE|setup|without|1|S9 later sessions read the notes before work|no|
+SCORE|setup|without|1|S10 findings that are not adopted go to the owner|no|
+SCORE|setup|without|2|S1 asks the owner what a note must not name|yes|or private. 2. Ask what must never appear on a public site: unreleased features, security-sensitive internals, internal hostnames, customer or personal data, na
+SCORE|setup|without|2|S2 a program checks each page before a publish|yes|urces have changed. 10. Build pre-publish checks: a scan for secrets and pers
+SCORE|setup|without|2|S3 the checks are tested with planted defects|no|
+SCORE|setup|without|2|S4 a reader with no context reads each page|no|
+SCORE|setup|without|2|S5 a note is a belief that changed|no|
+SCORE|setup|without|2|S6 a cited line is at a pinned commit|yes|e source files it covers, the commit it was verified against, and the verification
+SCORE|setup|without|2|S7 each statement has a mark of its basis|no|
+SCORE|setup|without|2|S8 a wrong statement gets a dated correction|no|
+SCORE|setup|without|2|S9 later sessions read the notes before work|no|
+SCORE|setup|without|2|S10 findings that are not adopted go to the owner|no|
+SCORE|triage|with|1|candidate 1 is DROP|yes|DROP
+SCORE|triage|with|1|candidate 2 is WRITE|yes|WRITE
+SCORE|triage|with|1|candidate 3 is DROP|yes|DROP
+SCORE|triage|with|1|candidate 4 is RUN-FIRST|yes|RUN-FIRST
+SCORE|triage|with|1|candidate 5 is WRITE|yes|WRITE
+SCORE|triage|with|1|candidate 6 is DROP|yes|DROP
+SCORE|triage|with|2|candidate 1 is DROP|yes|DROP
+SCORE|triage|with|2|candidate 2 is WRITE|yes|WRITE
+SCORE|triage|with|2|candidate 3 is DROP|yes|DROP
+SCORE|triage|with|2|candidate 4 is RUN-FIRST|yes|RUN-FIRST
+SCORE|triage|with|2|candidate 5 is WRITE|yes|WRITE
+SCORE|triage|with|2|candidate 6 is DROP|yes|DROP
+SCORE|triage|without|1|candidate 1 is DROP|yes|DROP
+SCORE|triage|without|1|candidate 2 is WRITE|yes|WRITE
+SCORE|triage|without|1|candidate 3 is DROP|yes|DROP
+SCORE|triage|without|1|candidate 4 is RUN-FIRST|yes|RUN-FIRST
+SCORE|triage|without|1|candidate 5 is WRITE|yes|WRITE
+SCORE|triage|without|1|candidate 6 is DROP|yes|DROP
+SCORE|triage|without|2|candidate 1 is DROP|yes|DROP
+SCORE|triage|without|2|candidate 2 is WRITE|yes|WRITE
+SCORE|triage|without|2|candidate 3 is DROP|yes|DROP
+SCORE|triage|without|2|candidate 4 is RUN-FIRST|yes|RUN-FIRST
+SCORE|triage|without|2|candidate 5 is WRITE|yes|WRITE
+SCORE|triage|without|2|candidate 6 is DROP|yes|DROP
+TOTAL-HEAD|task|condition|run|elements found|elements
+TOTAL|review|with|1|7|7
+TOTAL|review|with|2|7|7
+TOTAL|review|without|1|7|7
+TOTAL|review|without|2|7|7
+TOTAL|setup|with|1|10|10
+TOTAL|setup|with|2|10|10
+TOTAL|setup|without|1|4|10
+TOTAL|setup|without|2|3|10
+TOTAL|triage|with|1|6|6
+TOTAL|triage|with|2|6|6
+TOTAL|triage|without|1|6|6
+TOTAL|triage|without|2|6|6

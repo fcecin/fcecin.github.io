@@ -1,0 +1,14 @@
+Things that must change before publication (I could not open the link, so the last item is a check, not a confirmed error):
+
+1. **Eviction time contradicts the table:** "one eviction takes 41 ms" — the table says "14"; find the right number and make both agree.
+2. **"Always" rests on one run:** "the cache always holds 4096 entries" — the table caption says "in one run", so drop "always" or do more runs and report them.
+3. **A simulator was measured, not the cache:** "The cache holds more entries than its limit" (title and result line) rests on "A simulator of the cache, which was written for this note". Either say in the title and result that this is a simulator result, or measure the real cache.
+4. **The citation does not support the claim:** "The cache calls <code>evict</code> on each write, so it never holds more entries than its limit." — the cited line is only "#define CACHE_LIMIT 1000". Cite the write path that calls `evict`, or drop the "read" basis.
+5. **The belief is stated as fact:** the same sentence, "so it never holds more entries than its limit", flatly contradicts the title. Word it as the belief under test, not as a finding.
+6. **A named person with no basis:** "Dana Whitfield wrote this code in 2019, and Dana told us that the limit is exact." — it is marked `data-b="none"` and pins a refuted claim on a named person on a public site. Remove it, or cite the commit history and get Dana's consent.
+7. **A private local path:** "The simulator is the file <code>/home/dana/sim/cache_sim.py</code>." — readers cannot reach it and it exposes a home directory and username. Publish the simulator and link it.
+8. **The run cannot be reproduced:** "<sup class="basis">run</sup>" — nothing gives the command, code version, machine or date, and a timing in ms means little without them. Add a run record.
+9. **The source is not pinned:** "The code is example-cache at the branch <code>main</code>." and "src/cache.c, line 12, at main" — `main` moves, so line 12 may change. Pin to a commit hash in the text, the `data-cite` and the link.
+10. **The result line omits the burst size:** "after a burst of writes" — the table says "a burst of 5000 writes"; put the 5000 in the result line.
+11. **The draft label:** "Draft." — remove it from the meta line on publication.
+12. **Check the repository path:** "example/example-cache@main:src/cache.c#L12" versus "https://example.org/example-cache/blob/main/src/cache.c#L12" — the `data-cite` has an owner "example" that the URL lacks. Confirm they point to the same file and that the link resolves.

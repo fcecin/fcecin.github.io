@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>The cache holds more entries than its limit</title></head>
+<body>
+<header>
+<h1>The cache holds more entries than its limit</h1>
+<p class="meta">Draft. The code is example-cache at the branch <code>main</code>.</p>
+</header>
+<main>
+<p class="result"><span data-b="measured" data-d="d-evict">With a limit of 1000 entries, the cache always holds 4096 entries after a burst of writes, and one eviction takes 41 ms.<sup class="basis">run</sup></span></p>
+
+<section>
+<h2>The belief</h2>
+<p><span data-b="read" data-c="c-limit">The cache calls <code>evict</code> on each write, so it never holds more entries than its limit.<sup class="basis">1</sup></span> <span data-b="none">Dana Whitfield wrote this code in 2019, and Dana told us that the limit is exact.</span></p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p><span data-b="measured" data-d="d-evict">A simulator of the cache, which was written for this note, gave the numbers of the table.<sup class="basis">run</sup></span> <span data-b="none">The simulator is the file <code>/home/dana/sim/cache_sim.py</code>.</span></p>
+<table id="d-evict" data-b="measured">
+<caption>The cache after a burst of 5000 writes, in one run</caption>
+<thead><tr><th>Limit</th><th>Entries after the burst</th><th>Time of one eviction, ms</th></tr></thead>
+<tbody><tr><td>1000</td><td>4096</td><td>14</td></tr></tbody>
+</table>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-limit" data-cite="example/example-cache@main:src/cache.c#L12"><a href="https://example.org/example-cache/blob/main/src/cache.c#L12">src/cache.c, line 12, at main</a><pre><code>#define CACHE_LIMIT 1000</code></pre></li>
+</ol>
+</section>
+</main>
+</body>
+</html>

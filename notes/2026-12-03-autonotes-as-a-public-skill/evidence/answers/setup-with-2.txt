@@ -1,0 +1,15 @@
+1. First I ask you four things, one time: where the site lives and who can read it; what a note must never name (a person, a team, a customer, a local path, a secret); which rules the text follows; and whether I publish with no go-ahead.
+2. I write your answers in the readme of a new repository for the site, which uses plain pages with no build step that show result and data with no script.
+3. Before any note, I write the gate, a program that examines every page before each publish.
+4. The gate fails on: a statement of fact with no mark, a quoted line that is not the source line at its commit, template code in text, and a match of your must-not-name list.
+5. It also fails on: a dead link, a measured table with no row in the page source, a device that does not give its data again, invalid HTML, and a note that the home page does not list.
+6. I test the gate by planting one defect of each kind in a copy of the site and confirming that each one fails.
+7. I install the gate as a git pre-push hook and never publish around it.
+8. I write the reader command: a new session in an empty directory, with no tools, no memory and no settings, that gets only the page and the review tasks.
+9. I add three lines to the instructions that every session loads: read a module's notes before work on it, publish a note when work changes a belief, and find cited lines again when work touches a note's subject.
+10. During real work on your code I keep the raw material: the session record, each saved version as a commit, and the output of each run as a file.
+11. After the work I list each belief that changed, with its evidence, from the raw material. I drop candidates that only describe a change and record why; the first note comes from this list, not from a wish to fill the site.
+12. Before publish, the evidence must come from the real code run in a new clone at a pinned commit, with every number and table row written by a script from the run's output.
+13. Before publish, the note must have one claim, and each statement of fact must carry a mark (read at a quoted line, measured, model, or inferred); the gate must pass.
+14. Before publish, a reader with only the page must state the result and find its evidence, and reviews repeat until one finds no wrong statement. One question asked with and without the page must get different answers.
+15. After publish, a wrong statement gets a dated correction that keeps the old statement, a new kind of defect gets a new gate check, and you get each reader finding I did not adopt, in the reader's words.

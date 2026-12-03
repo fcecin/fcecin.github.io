@@ -1,0 +1,10 @@
+1. "one eviction takes 41 ms" – the table gives 14 for the same measurement; find out which number is right and make the two agree.
+2. "always holds 4096 entries" – the table is captioned "in one run", and one run cannot support "always"; either drop the word or report more runs.
+3. "The cache holds more entries than its limit" (title, and the result line) – the numbers come from "A simulator of the cache, which was written for this note", not from the cache itself; either say the result is from a simulator or measure the real code.
+4. "The cache calls <code>evict</code> on each write, so it never holds more entries than its limit." – this is marked as read from source 1, but the quoted line is only "#define CACHE_LIMIT 1000", which shows nothing about `evict`; cite the code that makes the call or mark the sentence as an unverified belief.
+5. "Dana Whitfield wrote this code in 2019, and Dana told us that the limit is exact." – this has no basis (data-b="none") and names a private person and a private conversation on a public site; remove it, or give a source for it and get Dana's agreement.
+6. "The simulator is the file <code>/home/dana/sim/cache_sim.py</code>." – this is a path on one person's machine that no reader can reach and that exposes a username; publish the simulator and link to it.
+7. "<sup class="basis">run</sup>" (both places) – the marker points to nothing a reader can check; give the command, the code version, the machine and the date of the run.
+8. "The code is example-cache at the branch <code>main</code>." and "src/cache.c, line 12, at main" – a branch moves, so line 12 may later show something else; pin both to a commit hash.
+9. "data-cite="example/example-cache@main:src/cache.c#L12"" against "https://example.org/example-cache/blob/main/src/cache.c#L12" – the two do not obviously name the same repository, and I cannot open the link to check; confirm that it resolves and matches.
+10. "Draft." – remove the label from the meta line when the note is published.

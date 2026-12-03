@@ -1,0 +1,15 @@
+1. Ask first: which codebase and branch? The current directory is not a git repository, so I need a path or clone URL.
+2. Ask: is the code itself public? If not, which parts may be quoted or described, and what is off limits (internal hostnames, customer names, unreleased features, security details)?
+3. Ask: who is the audience and what should the notes cover (architecture, module walkthroughs, design decisions, how-tos)?
+4. Ask: where is it hosted, on what domain, and under whose name and licence? State that I will not create accounts, push, or deploy without your explicit go-ahead.
+5. Ask: do you approve every note before it goes live, or only certain categories? I default to approving every note until you say otherwise.
+6. Ask: what does "current" mean: updated on each merge, on a schedule, or on request?
+7. Build: a static site skeleton (plain generator, Markdown sources in their own git repository) that builds locally with one command.
+8. Build: a metadata header for each note that records the source commit it was written against and the files it covers.
+9. Build: a staleness check that compares those files to the current head and lists notes whose sources have changed.
+10. Build: a pre-publish check that scans for secrets and items on the off-limits list, checks links, and confirms that quoted snippets match the source at the pinned commit.
+11. Build: a staging preview and a separate, deliberate publish step, plus a visible "last verified at commit X" line and a way for readers to report corrections.
+12. Before publishing, every factual claim in a note must trace to code I actually read at the pinned commit, and anything I inferred must be labelled as inference.
+13. Before publishing, commands and examples in the note must have been run successfully, or be marked as untested.
+14. Before publishing, the pre-publish check must pass, the note must contain nothing from the off-limits list, and you must have approved it under the rule from step 5.
+15. After launch: I run the staleness check at the agreed cadence, revise or flag affected notes, and send changes through the same gates. Stale notes get a visible banner so they are never silently wrong.

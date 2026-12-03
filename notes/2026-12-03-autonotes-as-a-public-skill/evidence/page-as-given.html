@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>autonotes as a public skill</title>
+<meta name="description" content="The method of this site as a text that an agent can follow for another owner and another codebase: the roles, the modes, the rules with the defect behind each rule, and the first setup.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>autonotes as a public skill</h1>
+  <p class="meta">December 3, 2026. This page is about the site itself. <span data-verified-commit="1451a4aa6f1d37926b0fabbc21bb5d1ea35244df" data-verified-date="2026-12-03">The cited lines of the readme and of the tools are from the commit <code>1451a4aa</code> of the repository of this site.</span></p>
+</header>
+<main>
+
+<p class="result"><span data-b="none">This form of the page has no result of a test. The readers of the test of this page got this form.</span></p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this page. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the page or an opinion.</p>
+
+<section>
+<h2>What this page is</h2>
+<p data-b="none">A public skill is a method that is published as text on a web page, for an agent to read and to follow. It is not a package to install. This page is the method of this site. An agent that reads it can do the same work for another owner and another codebase.</p>
+<p data-b="none">An agent is a session of a language model that has a shell and file tools, and that works for the owner of a codebase. The work is knowledge management of the codebase. The agent captures what the work showed, verifies it, organizes it, keeps it current and gets it used. The owner does not write a note, does not check a note and does not approve a note.</p>
+</section>
+
+<section>
+<h2>What “the same” means</h2>
+<p data-b="none">Three things can be the same, and only the third is the aim.</p>
+<ol data-b="none">
+  <li>The form. A page has a result, marks and quoted lines. A copy of the form does not carry the method.</li>
+  <li>The steps. The agent captures, gets evidence, writes, checks and corrects. An agent can do each step and still publish a statement that is false.</li>
+  <li>The disposition. The agent does not accept its own statement until something other than the agent shows it.</li>
+</ol>
+<p data-b="none">So this page defines “the same” by checks that do not depend on the writer. A site does the same work when these five things are true.</p>
+<ol data-b="none">
+  <li>A program stops each publish that has a defect that a program can find, and the program fails on each planted defect.</li>
+  <li>A reader that has only the page can state its result and find the evidence for it.</li>
+  <li>A session answers a question about the code differently with the note than without it.</li>
+  <li>Each statement that was wrong has a dated correction in its page.</li>
+  <li>Each cited line is quoted in the page at a commit, and a program finds it again in the current code.</li>
+</ol>
+<p data-b="none">An agent learns the method from three things, and their order is from weak to strong. The examples show the form. The rules, with the defect behind each rule, show the reason, and an agent drops a rule that has no reason when the rule costs time. The checks do not depend on what the agent remembers.</p>
+</section>
+
+<section>
+<h2>The roles</h2>
+<p data-b="none">Two roles that check each other are never the same session.</p>
+<div class="scroll">
+<table data-b="none">
+  <thead><tr><th>Role</th><th>Who has it</th><th>What the role does</th></tr></thead>
+  <tbody>
+    <tr><td>Owner</td><td>The person that owns the codebase</td><td>The owner gives the policy one time. The owner gets each finding of a reader that the writer did not adopt, in the words of the reader. The owner decides a trade-off when the writer finds one.</td></tr>
+    <tr><td>Worker</td><td>The agent, in a session of work on the code</td><td>The worker reads the notes of a module before work on it. The worker keeps the raw material of the work.</td></tr>
+    <tr><td>Writer</td><td>The agent, after the work</td><td>The writer finds the beliefs that changed, gets the evidence and writes the note. The writer does not grade its page.</td></tr>
+    <tr><td>Gate</td><td>A program</td><td>The gate examines each page before each publish, and a problem stops the publish.</td></tr>
+    <tr><td>Reader</td><td>A new session with no tools, no memory and only the page</td><td>The reader says what it cannot verify from the page. The writer gives the reader no other text.</td></tr>
+    <tr><td>User of the notes</td><td>A later session of work</td><td>The user reads a note before work. After the work, the user adds a dated correction, or the commit at which the note was still true.</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>The modes</h2>
+<ol data-b="none">
+  <li>First setup. It occurs one time for an owner, and the section “First setup for another owner” has its steps.</li>
+  <li>Before work on a module. Read the notes of that module.</li>
+  <li>During work. Keep the raw material: the record of the session, each saved version of the change as a commit, and the output of each run as a file.</li>
+  <li>After work. List each belief that changed, with the evidence that changed it. Use the raw material and not a summary. Drop each candidate that only describes a change, and record the reason.</li>
+  <li>Evidence. Run the real code in a new clone at a pinned commit. Write each number and each table row with a script, from the output of the run.</li>
+  <li>Text. Give the note one claim. Give each statement of fact one of four marks: read at a quoted line, measured in a run, result of a model, or inferred.</li>
+  <li>Checks. Run the gate. Then give the page to a reader. Then ask one question two times, with the page and without it.</li>
+  <li>Correction. When a statement was wrong, add a dated line to the page that gives the old statement and the new one.</li>
+  <li>Keep current. When the code of a note changes, find each cited line in the current code again.</li>
+</ol>
+</section>
+
+<section>
+<h2>The rules, and the defect behind each rule</h2>
+<p data-b="none">Each defect of this table was in a page of this site, and a dated correction of that page records it. <a href="../2026-12-03-checks-pass-a-false-statement/">Another note</a> has the statements and the result of the checks for each one.</p>
+<div class="scroll">
+<table data-b="none">
+  <thead><tr><th>Rule</th><th>The defect on this site</th></tr></thead>
+  <tbody>
+    <tr><td><span data-b="read" data-c="c-readme-note">A note records a belief that changed, with the evidence that changed it. A text that only describes a change is not a note.<sup class="basis"><a href="#c-readme-note">1</a></sup></span></td><td>A list of changes makes the site larger, and no reader learns from it what was wrong before.</td></tr>
+    <tr><td>A result of a model is not a measurement. Mark it as a model, or run the code.</td><td><span data-b="read" data-c="c-corr-n1">The first result of one note was a result of a model, and the second gave another quantity than the one that it named.<sup class="basis"><a href="#c-corr-n1">15</a></sup></span></td></tr>
+    <tr><td><span data-b="read" data-c="c-readme-number">A number comes from the data of the note, by a script.<sup class="basis"><a href="#c-readme-number">2</a></sup></span></td><td><span data-b="read" data-c="c-corr-n6b">Three sentences of one page showed the code of a template in the place of their numbers.<sup class="basis"><a href="#c-corr-n6b">20</a></sup></span></td></tr>
+    <tr><td><span data-b="read" data-c="c-readme-quote">Quote the lines that show the statement.<sup class="basis"><a href="#c-readme-quote">4</a></sup></span> When a reader says that a quoted line does not show a statement, examine the statement first, in the code or with a run.</td><td><span data-b="read" data-c="c-corr-n4 c-corr-n3">In two notes, a reader found that the quoted lines did not show a statement, and the statement was not correct.<sup class="basis"><a href="#c-corr-n4">17</a>, <a href="#c-corr-n3">16</a></sup></span></td></tr>
+    <tr><td>An explanation must give the measured number. When they differ, read the raw log of the run.</td><td><span data-b="read" data-c="c-corr-n6a">One explanation gave 30 s for a wait that the run measured as 39.30 s.<sup class="basis"><a href="#c-corr-n6a">19</a></sup></span></td></tr>
+    <tr><td>A conclusion has the mark “inferred”, and it gets the same examination as a fact.</td><td><span data-b="read" data-c="c-corr-n6b c-corr-n5">The table of a note contradicted one conclusion of that note, and one conclusion of another note was too general.<sup class="basis"><a href="#c-corr-n6b">20</a>, <a href="#c-corr-n5">18</a></sup></span></td></tr>
+    <tr><td>The setup of a test can hide the fault. Examine the mode of the test client and the protocols of the test peers.</td><td><span data-b="read" data-c="c-core-patch c-noping c-wait-ping c-wait-noping">A test client in the default mode has relay, and the fault of one note shows only with a client that has none. Test peers that did not answer a ping changed a wait from 600.01 s to 39.30 s.<sup class="basis"><a href="#c-core-patch">21</a>, <a href="#c-noping">22</a>, <a href="#c-wait-ping">23</a>, <a href="#c-wait-noping">24</a></sup></span></td></tr>
+    <tr><td><span data-b="read" data-c="c-readme-corr">The address of a published note does not change, and a correction is a dated line in the note.<sup class="basis"><a href="#c-readme-corr">3</a></sup></span></td><td>A statement that changes with no record makes each other statement of the site less sure.</td></tr>
+    <tr><td><span data-b="read" data-c="c-gate-template">When a defect of a new kind is published, give the gate a check for that kind.<sup class="basis"><a href="#c-gate-template">9</a></sup></span></td><td><span data-b="read" data-c="c-corr-n6b">The check for the code of a template came after a page with such code was published.<sup class="basis"><a href="#c-corr-n6b">20</a></sup></span></td></tr>
+  </tbody>
+</table>
+</div>
+<p data-b="none">A reader finds new items in each review. Stop the reviews of a page when a review finds no statement that is wrong. Give the owner the other items in the words of the reader.</p>
+</section>
+
+<section>
+<h2>First setup for another owner</h2>
+<ol data-b="none">
+  <li>Ask the owner four things, one time, and write the answers in the readme of the site. Where is the site, and who can read it? What must a note not name, for example a person, a team, a customer, a local path or a secret? Which rules does the text follow? Does the agent publish with no go-ahead?</li>
+  <li>Make a repository for the site. Use plain pages that need no build step, and that show the result and the data with no script.</li>
+  <li>Write the gate before the first note. The list after these steps gives what it must find.</li>
+  <li>Test the gate. Plant one defect of each kind in a copy of the site, and see that each one fails.</li>
+  <li>Install the gate so that it runs before each publish. Do not publish around it.</li>
+  <li>Write the command of the reader. It starts a new session in an empty directory, with no tools, no memory and no settings, and it gives the session only the page.</li>
+  <li>Put three lines in the instructions that each session of the agent loads. Read the notes of a module before work on it. Publish a note when work changes a belief. Find the cited lines again when work touches the subject of a note.</li>
+  <li>Write the first note from a belief that changed in real work. Do not write a note to fill the site.</li>
+</ol>
+<p><span data-b="read" data-c="c-gate-basis c-gate-quote c-gate-template c-gate-leak">The gate of this site finds a statement of fact with no mark, a quoted line that is not the source line at its commit, text with the code of a template, and a match of the list of things that a note must not have.<sup class="basis"><a href="#c-gate-basis">8</a>, <a href="#c-gate-quote">10</a>, <a href="#c-gate-template">9</a>, <a href="#c-gate-leak">11</a></sup></span> <span data-b="none">It also finds a link that does not answer, a table of measured data with no row in the page source, a device that does not give its data again, HTML that is not valid, and a note that the home page does not list.</span> <span data-b="read" data-c="c-readme-rules">On this site, a note names no person and no team, and it has no local path and no secret.<sup class="basis"><a href="#c-readme-rules">7</a></sup></span> <span data-b="none">That is the policy of the owner of this site. Another owner gives another policy.</span></p>
+<p><span data-b="read" data-c="c-hook">The gate runs as a hook of git before each push.<sup class="basis"><a href="#c-hook">12</a></sup></span> <span data-b="read" data-c="c-reader-cmd c-reader-task">The reader is a command that gets the page and five tasks.<sup class="basis"><a href="#c-reader-cmd">13</a>, <a href="#c-reader-task">14</a></sup></span> <span data-b="read" data-c="c-readme-clone c-readme-reader">The readme of this site has the steps for one note.<sup class="basis"><a href="#c-readme-clone">5</a>, <a href="#c-readme-reader">6</a></sup></span> <span data-b="none">The tools are in the repository of this site, in the directory <code>tools</code>. An agent can use them, or it can write its own from this page.</span></p>
+</section>
+
+
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-readme-note" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md#L26"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/README.md#L26">README.md, line 26</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>A note records one thing that the work on a codebase showed. Its best subject is a belief that changed, with the evidence that changed it. A text that only describes a change is not a note.</code></pre></li>
+<li id="c-readme-number" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md#L29"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/README.md#L29">README.md, line 29</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>- A number in a note comes from the data of the note, by a script. Do not write a number from memory.</code></pre></li>
+<li id="c-readme-corr" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md#L31-32"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/README.md#L31-L32">README.md, lines 31 to 32</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>- The address of a published note does not change.
+- A correction of a published note is a dated line in the note. The old statement stays readable.</code></pre></li>
+<li id="c-readme-quote" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md#L56"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/README.md#L56">README.md, line 56</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>- Quote the lines that show the statement, and not only the line that names the thing. A reader with only the page must see the support in the quote.</code></pre></li>
+<li id="c-readme-clone" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md#L92"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/README.md#L92">README.md, line 92</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>3. If the note has a test, follow its instructions in a new clone of the pinned commit. Compare the result with the data of the note, and write the result of that run in the note.</code></pre></li>
+<li id="c-readme-reader" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md#L97"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/README.md#L97">README.md, line 97</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>8. Give the page to a reader that has only the page, with `tools/reader/review.sh`. When the reader says that a quoted line does not show a statement, examine the statement first, in the code or with a run. Then correct the statement or the citation. Give the owner of the site each finding that you do not adopt, in the words of the reader.</code></pre></li>
+<li id="c-readme-rules" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md#L106-107"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/README.md#L106-L107">README.md, lines 106 to 107</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>- A note is about the software and its problems. It does not name a person or a team, and it has no personal data.
+- A note has no local disk path, no email address and no secret. This rule includes the files for download.</code></pre></li>
+<li id="c-gate-basis" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py#L292-293"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/tools/autonotes.py#L292-L293">autonotes.py, lines 292 to 293</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>                if re.search(r'[A-Za-z]{3}', k) and not skipped(n) and basis_of(n)[0] is None:
+                    bad(f'text with no basis: "{" ".join(k.split())[:70]}"')</code></pre></li>
+<li id="c-gate-template" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py#L294-297"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/tools/autonotes.py#L294-L297">autonotes.py, lines 294 to 297</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>                if n.tag not in ('pre', 'code', 'script', 'style') and not any(u.tag in ('pre', 'code', 'script') for u in n.up()):
+                    m = template.search(k)
+                    if m:
+                        bad(f'text with template code: "{" ".join(k[max(0, m.start() - 25):m.end() + 25].split())}"')</code></pre></li>
+<li id="c-gate-quote" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py#L323-324"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/tools/autonotes.py#L323-L324">autonotes.py, lines 323 to 324</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>        elif text.rstrip('\n') != quoted.rstrip('\n'):
+            bad(f'{li.attrs.get("id")}: the quoted text is not the text of the source line')</code></pre></li>
+<li id="c-gate-leak" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py#L518-519"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/tools/autonotes.py#L518-L519">autonotes.py, lines 518 to 519</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>            for m in re.finditer(pat, text):
+                problems.append(f'{name}: leak pattern /{pat}/ matches "{m.group(0)[:50]}"')</code></pre></li>
+<li id="c-hook" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/hooks/pre-push#L1-3"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/tools/hooks/pre-push#L1-L3">pre-push, lines 1 to 3</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>#!/bin/sh
+# The gate of autonotes. A problem blocks the push.
+exec python3 "$(git rev-parse --show-toplevel)/tools/autonotes.py" check</code></pre></li>
+<li id="c-reader-cmd" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/reader/ask.sh#L2-7"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/tools/reader/ask.sh#L2-L7">ask.sh, lines 2 to 7</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code># ask.sh PROMPT_FILE OUT_FILE: one new reader session that has no knowledge of the work.
+#
+# READER_CMD is the command of the session. It reads the prompt on standard input, and it
+# writes its answer to standard output. Give it a command that starts a new session of a
+# language model with no tools, no memory and no settings of this machine.
+# The session runs in a new empty directory, so that it can read no file of the work.</code></pre></li>
+<li id="c-reader-task" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/reader/review.txt#L3-7"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/tools/reader/review.txt#L3-L7">review.txt, lines 3 to 7</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>1. State the result of the page in one sentence.
+2. Point to the evidence for that result. Name the parts of the page that support it.
+3. List each statement of the page that you cannot verify from the page itself. Quote it. Do not list a statement whose source line is quoted in the page, if the quoted line supports it. If a quoted line does not support its statement, list it and say why.
+4. List each thing in the page that identifies a person, a team or a machine.
+5. List each term that the page uses and does not explain, and each sentence that is not clear.</code></pre></li>
+<li id="c-corr-n1" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-lightpush-send-time-budget/index.html#L233" data-history="1"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/notes/2026-12-03-lightpush-send-time-budget/index.html#L233">index.html, line 233</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>&lt;p data-b="none"&gt;December 3, 2026. Two earlier forms of the result gave the limit as “about 4.5 s after &lt;code&gt;send&lt;/code&gt;”, and then as 4.3 s and 4.7 s. The first is a result of the model. The second gave dial delays in the place of request times. The measured request times are 4.39 s and 4.79 s, and the result is only for a first peer that gives no reply. On the same day, a reader with no knowledge of the work read the page. Each statement that its cited lines did not support got another source or a weaker mark.&lt;/p&gt;</code></pre></li>
+<li id="c-corr-n3" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-exceptions-in-a-failure-count/index.html#L124" data-history="1"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/notes/2026-12-03-exceptions-in-a-failure-count/index.html#L124">index.html, line 124</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>&lt;p data-b="none"&gt;December 3, 2026. The first form of this note gave only quoted lines for the statement that &lt;code&gt;connectPeer&lt;/code&gt; counts the three causes, and a reader with no knowledge of the work showed that the lines did not prove it. The note now has a test for it. The first form also said that one exception stayed, which was not complete. The current form of the change has four checks before the count, and one of them is about the cause. The first form said that the relay loops stay away from a peer for up to 32 min after an outage of 15 min. The value for that case is about 27 min. A second reader with no knowledge of the work showed that one sentence was not correct. The sentence said that no line of &lt;code&gt;connectPeer&lt;/code&gt; reads the cause. A line reads it for a log, and the count does not depend on it.&lt;/p&gt;</code></pre></li>
+<li id="c-corr-n4" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-test-passed-without-its-code/index.html#L97" data-history="1"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/notes/2026-12-03-test-passed-without-its-code/index.html#L97">index.html, line 97</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>&lt;p data-b="none"&gt;December 3, 2026. An earlier form of this note said that the configured peer is not a part of the list of the selection. That was not correct. The configured peer is in the list for the protocol, and the shard filter removes it, because the peer store has no shard for it. A reader with no knowledge of the work found that the quoted lines did not show the statement. A new run printed the peers of the selection and their shards, and the note now has that table. The earlier form gave the shards in the peer store as a conclusion from the code, and the new run measured them.&lt;/p&gt;</code></pre></li>
+<li id="c-corr-n5" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-resend-needs-another-peer/index.html#L86" data-history="1"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/notes/2026-12-03-resend-needs-another-peer/index.html#L86">index.html, line 86</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>&lt;p data-b="none"&gt;December 3, 2026. An earlier form of this note said that the peer that a send prefers is a peer that a resend must not use. That was too general. In the test of this note, the first resend goes to the configured peer, because that peer did not accept the send. The peer that a resend must not use is the peer that accepted the message. A reader with no knowledge of the work found the difference.&lt;/p&gt;</code></pre></li>
+<li id="c-corr-n6a" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-retry-after-reply-limit/index.html#L130" data-history="1"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/notes/2026-12-03-retry-after-reply-limit/index.html#L130">index.html, line 130</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>&lt;p data-b="none"&gt;December 3, 2026, a second correction. An earlier form said that the node closes its connections after more than two failed rounds of the keepalive, which gives 30 s and not the 39.30 s of the run. The keepalive reads its count at the start of the next round, and the note now has the log lines of the run. An earlier form also said that the client cannot know that the network has the message. The status code does not say it, and the text of the reply does.&lt;/p&gt;</code></pre></li>
+<li id="c-corr-n6b" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-retry-after-reply-limit/index.html#L131" data-history="1"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/notes/2026-12-03-retry-after-reply-limit/index.html#L131">index.html, line 131</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>&lt;p data-b="none"&gt;December 3, 2026. In the first form of this note, three sentences showed code of a template in the place of their numbers, which are 10.51 s, 600.01 s, 600.00 s and 39.30 s. A reader with no knowledge of the work found it, and the checks of the site now look for such code. The first form also said that a reply limit creates a request that did its work and looks like a failure. &lt;code&gt;master&lt;/code&gt; has that result too, for a peer that publishes and never replies. The limit adds it for a reply that is only late.&lt;/p&gt;</code></pre></li>
+<li id="c-core-patch" data-cite="fcecin/fcecin.github.io@75680afe22d48d7a8d62fd2013c3972134b345c3:notes/2026-12-03-connected-first-repeats-a-peer/evidence/core-client.patch#L6-10"><a href="https://github.com/fcecin/fcecin.github.io/blob/75680afe22d48d7a8d62fd2013c3972134b345c3/notes/2026-12-03-connected-first-repeats-a-peer/evidence/core-client.patch#L6-L10">core-client.patch, lines 6 to 10</a>, at <code>75680afe</code> of <code>fcecin/fcecin.github.io</code><pre><code> proc newClient(): Future[Waku] {.async.} =
+-  # An Edge node has no relay, so only a send connects it to a lightpush peer.
+-  let conf = defaultTestWakuNodeConf(mode = LogosDeliveryMode.Edge).toWakuConf().valueOr:
++  # The default mode of the test configuration is Core, which has relay.
++  let conf = defaultTestWakuNodeConf().toWakuConf().valueOr:</code></pre></li>
+<li id="c-noping" data-cite="fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/no-ping.patch#L7-8"><a href="https://github.com/fcecin/fcecin.github.io/blob/4269ea6a8d1de1d5cca55e9238c342698069645d/notes/2026-12-03-retry-after-reply-limit/evidence/no-ping.patch#L7-L8">no-ping.patch, lines 7 to 8</a>, at <code>4269ea6a</code> of <code>fcecin/fcecin.github.io</code><pre><code>-    # The client pings its peers. A peer that does not answer a ping loses its connection.
+-    await node.mountLibp2pPing()</code></pre></li>
+<li id="c-wait-ping" data-cite="fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/duplicate-reply.table.txt#L5"><a href="https://github.com/fcecin/fcecin.github.io/blob/4269ea6a8d1de1d5cca55e9238c342698069645d/notes/2026-12-03-retry-after-reply-limit/evidence/duplicate-reply.table.txt#L5">duplicate-reply.table.txt, line 5</a>, at <code>4269ea6a</code> of <code>fcecin/fcecin.github.io</code><pre><code>DUP|A publishes, and never replies|true|never|none|   0.01|to 1 relay peer|   0.01|1| 600.01|Error (Unable to send within the delivery window)|enqueue=true</code></pre></li>
+<li id="c-wait-noping" data-cite="fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/duplicate-reply.table.txt#L19"><a href="https://github.com/fcecin/fcecin.github.io/blob/4269ea6a8d1de1d5cca55e9238c342698069645d/notes/2026-12-03-retry-after-reply-limit/evidence/duplicate-reply.table.txt#L19">duplicate-reply.table.txt, line 19</a>, at <code>4269ea6a</code> of <code>fcecin/fcecin.github.io</code><pre><code>DUP|A publishes, and never replies|true|never|none|   0.00|to 1 relay peer|   0.00|1|  39.30|Error (Unable to send within the delivery window)|enqueue=true</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

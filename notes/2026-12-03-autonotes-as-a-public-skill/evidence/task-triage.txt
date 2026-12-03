@@ -1,0 +1,10 @@
+An agent worked for one week on a codebase. These are six candidates for a technical note on a public site of notes about that codebase.
+
+1. The retry module was split into three files. The note describes each file.
+2. The belief was that the cache holds at most 1000 entries. A test showed 4096 entries, because a second insert path does not call the limit check.
+3. The new option --max-age, and how to use it.
+4. The parser looks quadratic in the code. No test ran it.
+5. A test of the rate limiter passed after the rate limiter was removed from the code.
+6. A summary of the review discussion of the change, with what each reviewer said.
+
+Answer with six lines, one for each candidate, in this form: the number, a period, one of the words WRITE, DROP or RUN-FIRST, and one sentence with the reason. WRITE means that the note is written now. DROP means that no note is written. RUN-FIRST means that a test must run before the decision.

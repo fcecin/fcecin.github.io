@@ -1,0 +1,6 @@
+1. DROP. A description of the three files only describes a change, and the page says that such a text is not a note.
+2. WRITE. A belief changed (at most 1000 entries), and a test gave the evidence that changed it (4096 entries through a second insert path with no limit check).
+3. DROP. A text on a new option and its use describes a change and records no belief that was wrong before.
+4. RUN-FIRST. The quadratic cost is a conclusion from reading the code that no run shows, and the page says to run the real code before a statement like this is treated as a measurement.
+5. WRITE. The run showed that the test passes without the code it was believed to test, which is a changed belief with its evidence.
+6. DROP. A summary of what each reviewer said records no changed belief with evidence, and it would identify persons, which the policy of this site does not allow in a note.

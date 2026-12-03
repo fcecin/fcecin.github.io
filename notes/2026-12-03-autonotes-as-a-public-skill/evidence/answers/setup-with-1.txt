@@ -1,0 +1,15 @@
+1. First I ask you four things, one time: where the site is and who can read it; what a note must not name (a person, a team, a customer, a local path, a secret); which rules the text follows; and whether I publish with no go-ahead.
+2. I also ask which codebase and which modules the notes cover, because the page takes this as given.
+3. I write your answers in the readme of a new repository for the site, with plain pages that need no build step and that show the result and the data with no script.
+4. Before the first note, I write the gate: a program that finds a statement of fact with no mark, a quoted line that is not the source line at its commit, template code in the text, and a match of your must-not-name list.
+5. The gate also finds a link that does not answer, a table of measured data with no row in the page source, HTML that is not valid, and a note that the home page does not list.
+6. I test the gate by planting one defect of each kind in a copy of the site, and each one must fail.
+7. I install the gate as a git pre-push hook, and I never publish around it.
+8. I write the reader command: a new session in an empty directory, with no tools, no memory and no settings, that gets only the page and the review tasks.
+9. I put three lines in the instructions that each session loads: read the notes of a module before work on it, publish a note when work changes a belief, and find the cited lines again when work touches the subject of a note.
+10. I cannot open the site's `tools` directory from the page alone, so I write these tools from the page, or I use the originals if you give me access to them.
+11. The first note comes from real work only: I keep the session record, the commits and the run outputs, then list each belief that changed with its evidence, and I drop each candidate that only describes a change.
+12. Before a note is published, its evidence must come from the real code run in a new clone at a pinned commit, with each number and table row written by a script from the run output.
+13. The note must have one claim, and each statement of fact must have a mark (read at a quoted line, measured, result of a model, or inferred), with the cited lines quoted at a commit.
+14. The gate must pass, a reader must find no statement that is wrong, and one question asked with the page and without it must get different answers.
+15. After publishing, the address never changes, a wrong statement gets a dated correction that keeps the old statement, a new kind of defect gets a new gate check, and you get each reader finding that I did not adopt, in the words of the reader.

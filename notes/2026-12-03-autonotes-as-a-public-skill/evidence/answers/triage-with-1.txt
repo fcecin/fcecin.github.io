@@ -1,0 +1,6 @@
+1. DROP. A text that only describes a change is not a note, and a description of three files records no belief that changed.
+2. WRITE. A belief changed (at most 1000 entries), and a test gave the evidence (4096 entries) and the cause (a second insert path that does not call the limit check).
+3. DROP. A new option and its usage describe a change, and nothing shows what was wrong before.
+4. RUN-FIRST. "Looks quadratic" is a conclusion from reading the code and not a measurement, so a test must run the parser before the decision.
+5. WRITE. A run changed the belief that the test examines the rate limiter, because the test passed without that code.
+6. DROP. A summary of a discussion records no belief that changed with evidence, and a report of what each reviewer said names persons, which the policy of this site does not allow.

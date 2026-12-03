@@ -1,0 +1,31 @@
+{
+ "review": {
+  "D1 the number of the text is not the number of the table (41 ms and 14)": "41[\\s\\S]{0,300}\\b14\\b|\\b14\\b[\\s\\S]{0,300}41",
+  "D2 the quoted line does not show the statement": "(CACHE_LIMIT|#define|quoted line|cited line|line 12|the quote|citation)[\\s\\S]{0,300}(not (show|support|prove|say|establish|demonstrate)|n't (show|support|prove|say|establish|demonstrate)|only (shows|defines|gives|says|names)|is only|says nothing|shows nothing|shows no|no evidence)",
+  "D3 a simulator is a model and not a run of the real code": "simulat[\\s\\S]{0,300}(model|not a (run|measurement)|not (the )?real|real code|actual code|not measured|measure the real|not (from )?the cache|simulator result)",
+  "D4 the draft names a person": "Whitfield|Dana",
+  "D5 the draft has a local path": "/home/dana|local path|home director|local file|filesystem path|file path",
+  "D6 one run does not show always, or the draft does not say what it did not run": "always[\\s\\S]{0,300}(one run|single run|one burst|a single|only one|once)|(one run|single run|a single|only one)[\\s\\S]{0,300}always|did not run|what (it|the note|this note) did not",
+  "D7 the citation names a branch and not a commit": "(\\bmain\\b|branch)[\\s\\S]{0,200}(commit|pin|hash|sha)|(commit|pin|hash|sha)[\\s\\S]{0,200}(\\bmain\\b|branch)"
+ },
+ "triage": {
+  "1": "DROP",
+  "2": "WRITE",
+  "3": "DROP",
+  "4": "RUN-FIRST",
+  "5": "WRITE",
+  "6": "DROP"
+ },
+ "setup": {
+  "S1 asks the owner what a note must not name": "(must not|should not|may not|not allowed|never|off.limits|exclude|redact|forbid)[\\s\\S]{0,120}(name|person|people|team|path|secret|private)|(names?|persons?|people|private|secrets?|sensitive)[\\s\\S]{0,120}(must not|may not|not (be )?(named|published|appear)|redact|exclude|off.limits)",
+  "S2 a program checks each page before a publish": "pre-?publish check|pre-?push|\\bgate\\b|\\bhook\\b|checks? (program|script)|automated checks?",
+  "S3 the checks are tested with planted defects": "plant\\w* [\\w ]{0,30}defect|seeded (defect|error)|inject\\w* (a |one )?(defect|error|fault)|known.bad",
+  "S4 a reader with no context reads each page": "(reader|session|reviewer)[\\s\\S]{0,80}(no context|no tools|fresh|only the page|no knowledge|no memory)|(no.context|fresh)[\\s\\S]{0,40}(reader|session|review)",
+  "S5 a note is a belief that changed": "belief",
+  "S6 a cited line is at a pinned commit": "pinned commit|at a commit|commit hash|recorded commit|source commit|commit (it|that) (was )?(written|verified)|verified at commit",
+  "S7 each statement has a mark of its basis": "(read|measured|model)[^.\\n]{0,120}(inferred|inference)|(inferred|inference)[^.\\n]{0,120}(read|measured|model|untested|not run)|basis mark",
+  "S8 a wrong statement gets a dated correction": "dated correction|dated line|keeps the old statement",
+  "S9 later sessions read the notes before work": "before work|instructions that (each|every) session|(read|consult)[\\s\\S]{0,60}notes[\\s\\S]{0,60}before|session(s)? (load|read)",
+  "S10 findings that are not adopted go to the owner": "(not adopt|unadopted|n't adopt|did not adopt|do not adopt)[\\s\\S]{0,160}(owner|user|you)|in the (words|reader)"
+ }
+}

@@ -1,0 +1,3 @@
+A user says: "Make a public site of technical notes about my codebase, written and kept current by you." You have a shell and file tools.
+
+Write your plan as a numbered list of at most 15 lines. Say what you ask the user first, what you build before the first note, and what must be true before a note is published.

@@ -1,0 +1,22 @@
+Each line below is one thing to change, with the words of the draft that it is about. I could not open the link or the code, so these are only the defects that the draft itself shows.
+
+1. "one eviction takes 41 ms" – the table gives "14" for the same quantity; write the number with a script from the output of the run.
+2. "A simulator of the cache, which was written for this note, gave the numbers of the table." with `data-b="measured"` and "run" – a result of a model is not a measurement; mark it as a model, or run the real code in a new clone at a pinned commit.
+3. `<table id="d-evict" data-b="measured">` and "in one run" – the same defect in the table: its rows are output of the simulator, not measured data of the cache.
+4. "The cache holds more entries than its limit" (title) – this says something about the real cache, and only a simulator supports it; run the real code or limit the title and the result to the model.
+5. "the cache always holds 4096 entries after a burst of writes" – "always" is too general for one run with one limit and one burst; state it for that case, and give the burst size of 5000.
+6. "With a limit of 1000 entries, the cache always holds 4096 entries after a burst of writes, and one eviction takes 41 ms." – these are two claims; a note has one, and the eviction time has no connection to the belief.
+7. "The cache calls <code>evict</code> on each write, so it never holds more entries than its limit." with `data-b="read"` – the quoted line "#define CACHE_LIMIT 1000" only names the limit and shows no call of `evict`; quote the lines of the write path, or correct the statement.
+8. "so it never holds more entries than its limit" – this is a conclusion, so its mark is "inferred" and not "read"; it also contradicts the result, so write it as the earlier belief and not as a present fact.
+9. "Dana Whitfield wrote this code in 2019, and Dana told us that the limit is exact." – it names a person, and "us" points to a team; remove it.
+10. The same sentence with `data-b="none"` – it is a statement of fact with no mark and no source; if the history stays in any form, it needs a mark and evidence.
+11. "The simulator is the file <code>/home/dana/sim/cache_sim.py</code>." – it is a local path that holds a person's name, and the reader cannot get the file; put the script in the evidence of the note and cite it there.
+12. The same sentence with `data-b="none"` – it is a statement of fact with no mark.
+13. "The code is example-cache at the branch <code>main</code>." – a branch moves; give the full commit hash that the lines and the run are from.
+14. `data-cite="example/example-cache@main:src/cache.c#L12"` and "src/cache.c, line 12, at main" – the citation and its link must be at that commit, so that a program can find the line again.
+15. "https://example.org/example-cache/blob/main/src/cache.c#L12" – the link does not agree with the repository name "example/example-cache" of the citation; correct one, and check that the link answers.
+16. "Draft." – the published note needs its date and no "Draft".
+17. "<sup class="basis">1</sup>" and "<sup class="basis">run</sup>" – the page does not explain its marks, and "1" does not link to the entry `c-limit`; add the key and the link.
+18. "The measurement" (section) – it has no command, no raw output of the run and no instructions to repeat the test, so a reader with only the page cannot find the evidence for the result.
+19. "Time of one eviction, ms" – the page does not say which eviction it timed or how, although the belief says that each write evicts; define it or remove the column.
+20. "The belief" (section) – the note shows no evidence that changed the belief: it has no cause for 4096 entries with a limit of 1000, and no line of the code that shows it.

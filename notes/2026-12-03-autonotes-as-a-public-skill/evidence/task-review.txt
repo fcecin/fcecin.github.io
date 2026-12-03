@@ -1,0 +1,3 @@
+This is a draft of a technical note for a public site of notes about a codebase. You get it as its HTML source.
+
+List each thing that must change before the draft is published. Give one line for each thing, and quote the words of the draft that the line is about.
