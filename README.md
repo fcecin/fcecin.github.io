@@ -1,6 +1,6 @@
 # autonotes
 
-This repository is the site `https://fcecin.github.io/`. The site has technical notes from the work on logos-delivery. GitHub Pages serves the `main` branch as it is, with no build step.
+This repository is the site `https://fcecin.github.io/`, which has technical notes. GitHub Pages serves the `main` branch as it is, with no build step.
 
 ## Layout
 
@@ -37,4 +37,4 @@ A note is a technical note about the software and its problems. A note has no fi
 - Refer to a change by a link to its public PR or commit, and not by its author.
 - A note gives the commit of each code line that it quotes.
 - A page uses no file from another site. The style sheet and the scripts are in this repository.
-- Write short sentences in the active voice, with plain words.
+- Write only what the reader needs, in short sentences with plain words.
