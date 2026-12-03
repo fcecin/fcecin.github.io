@@ -1,0 +1,39 @@
+diff --git a/tests/messaging/test_send_service_store_validation.nim b/tests/messaging/test_send_service_store_validation.nim
+index 8871e5de..c512c765 100644
+--- a/tests/messaging/test_send_service_store_validation.nim
++++ b/tests/messaging/test_send_service_store_validation.nim
+@@ -1018,11 +1018,34 @@ suite "SendService - Store validation loop":
+ 
+     let processor = LightpushSendProcessor.new(waku, waku.brokerCtx)
+     let task = newTask("resend-to-other-peer")
++
++    proc selectionNow(): string =
++      ## Which of the two test nodes a selection has, and what the peer store has for them.
++      let pm = waku.node.peerManager
++      let store = waku.node.switch.peerStore
++      proc has(peers: seq[RemotePeerInfo], node: WakuNode): bool =
++        return peers.anyIt(it.peerId == node.peerInfo.peerId)
++      let forShard = pm.selectPeers(WakuLightPushCodec, Opt.some(task.pubsubTopic))
++      let forNoShard = pm.selectPeers(WakuLightPushCodec)
++      return
++        "selection for the shard: " & $forShard.len & " (configured " &
++        $forShard.has(configured) & ", discovered " & $forShard.has(discovered) &
++        ")|selection for no shard: " & $forNoShard.len & " (configured " &
++        $forNoShard.has(configured) & ", discovered " & $forNoShard.has(discovered) &
++        ")|shards of configured in the peer store: " &
++        $store.getPeer(configured.peerInfo.peerId).shards &
++        "|shards of discovered in the peer store: " &
++        $store.getPeer(discovered.peerInfo.peerId).shards & "|discovered is: " &
++        $store.getPeer(discovered.peerInfo.peerId).connectedness
++
++    echo "PEERS|before the send|", selectionNow()
+     await processor.sendImpl(task)
+     check (configuredRequests, discoveredRequests) == (1, 0)
++    echo "PEERS|before the first resend|", selectionNow()
+ 
+     await processor.resend(task)
+     check (configuredRequests, discoveredRequests) == (1, 1)
++    echo "PEERS|after the first resend|", selectionNow()
+ 
+     # No lightpush peer is left for a resend.
+     await processor.resend(task)

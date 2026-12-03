@@ -1,0 +1,27 @@
+diff --git a/tests/messaging/test_send_service_store_validation.nim b/tests/messaging/test_send_service_store_validation.nim
+index 5766e2cf..8871e5de 100644
+--- a/tests/messaging/test_send_service_store_validation.nim
++++ b/tests/messaging/test_send_service_store_validation.nim
+@@ -912,7 +912,9 @@ suite "SendService - Store validation loop":
+       let lightpushNode = newTestWakuNode(generateSecp256k1Key())
+       lightpushNode.mountMetadata(TestClusterId, @[0'u16]).isOkOr:
+         raiseAssert "mountMetadata: " & error
+-      discard await newTestWakuLightpushNode(
++      # A node that serves lightpush advertises its shard.
++      # So the client still selects this node after a connection to it.
++      lightpushNode.wakuLightPush = await newTestWakuLightpushNode(
+         lightpushNode.switch, handlerOf(lightpushNode.peerInfo.peerId)
+       )
+       await lightpushNode.start()
+@@ -996,7 +998,10 @@ suite "SendService - Store validation loop":
+       server.mountMetadata(TestClusterId, @[0'u16]).isOkOr:
+         raiseAssert "mountMetadata: " & error
+     discard await newTestWakuLightpushNode(configured.switch, configuredHandler)
+-    discard await newTestWakuLightpushNode(discovered.switch, discoveredHandler)
++    # A node that serves lightpush advertises its shard.
++    # So the client still selects this node after a connection to it.
++    discovered.wakuLightPush =
++      await newTestWakuLightpushNode(discovered.switch, discoveredHandler)
+     await allFutures(configured.start(), discovered.start())
+     defer:
+       await allFutures(configured.stop(), discovered.stop())

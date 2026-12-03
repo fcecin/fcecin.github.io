@@ -1,0 +1,15 @@
+WAIT-HEAD|run|seconds after the start of the keepalive|source line of the log call|log text|fields
+WAIT|A and B do not answer a ping|0.00|node_health_monitor.nim:727|starting keepalive|randomPeersKeepalive=10s, allPeersKeepalive=2m
+WAIT|A and B do not answer a ping|10.00|node_health_monitor.nim:699|All pings failed|consecutiveFailures=1
+WAIT|A and B do not answer a ping|20.00|node_health_monitor.nim:699|All pings failed|consecutiveFailures=2
+WAIT|A and B do not answer a ping|30.00|node_health_monitor.nim:699|All pings failed|consecutiveFailures=3
+WAIT|A and B do not answer a ping|40.00|node_health_monitor.nim:660|Too many consecutive ping failures, node likely disconnected. Killing all connections|consecutiveIterationFailures=3, maxAllowedConsecutiveFailures=2
+WAIT|A and B do not answer a ping|40.00|client.nim:64|Failed to read response from peer|error=Stream Reset!
+WAIT|A and B do not answer a ping|40.00|lightpush_processor.nim:71|Lightpush send attempt failed|tryCount=1, error=Failed to read response from peer: Stream Reset!
+WAIT|A and B do not answer a ping|40.00|send_service.nim:402|Failed to send message|error=Unable to send within the delivery window
+WAIT|A and B do not answer a ping||test|the result line of the send|last event at 39.30 s after the send: Error (Unable to send within the delivery window)
+WAIT|A and B answer a ping|0.00|node_health_monitor.nim:727|starting keepalive|randomPeersKeepalive=10s, allPeersKeepalive=2m
+WAIT|A and B answer a ping|600.73|client.nim:64|Failed to read response from peer|error=Stream Reset!
+WAIT|A and B answer a ping|600.73|lightpush_processor.nim:71|Lightpush send attempt failed|tryCount=1, error=Failed to read response from peer: Stream Reset!
+WAIT|A and B answer a ping|600.73|send_service.nim:402|Failed to send message|error=Unable to send within the delivery window
+WAIT|A and B answer a ping||test|the result line of the send|last event at 600.01 s after the send: Error (Unable to send within the delivery window)

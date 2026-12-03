@@ -1,0 +1,7 @@
+PEERS-HEAD|setup of the test|time|selection for the shard|selection for no shard|shards of the configured node in the peer store|shards of the second node in the peer store|connection to the second node|tests of the file
+PEERS|of a938b589|before the send|1 (the second node)|2 (the configured node and the second node)|none|0|NotConnected|tests run 32, OK 32, FAILED 0
+PEERS|of a938b589|before the first resend|1 (the second node)|2 (the configured node and the second node)|none|0|NotConnected|tests run 32, OK 32, FAILED 0
+PEERS|of a938b589|after the first resend|1 (the second node)|2 (the configured node and the second node)|none|0|Connected|tests run 32, OK 32, FAILED 0
+PEERS|of the version before|before the send|1 (the second node)|2 (the configured node and the second node)|none|0|NotConnected|tests run 32, OK 32, FAILED 0
+PEERS|of the version before|before the first resend|1 (the second node)|2 (the configured node and the second node)|none|0|NotConnected|tests run 32, OK 32, FAILED 0
+PEERS|of the version before|after the first resend|0 (no node)|2 (the configured node and the second node)|none|none|Connected|tests run 32, OK 32, FAILED 0
