@@ -7,30 +7,20 @@
 <meta name="description" content="Technical notes.">
 <link rel="stylesheet" href="assets/autonotes.css">
 </head>
-<body>
+<body class="index">
 <header>
-  <h1 class="wordmark">autonotes</h1>
+  <h1>autonotes</h1>
+  <ul class="cats">
+    <li><a href="#send">send</a></li>
+  </ul>
 </header>
 <main>
-<ul class="notes">
-  <li>
-    <time datetime="2026-12-03">December 3, 2026</time>
-    <div>
-      <h2><a href="notes/2026-12-03-lightpush-send-time-budget/">The time budget of a lightpush send</a></h2>
-      <p>A send goes to a second lightpush peer only when the request to the first peer starts less than about 4.5 s after <code>send</code>. Sixteen measured sends agree with a model of three rules.</p>
-      <figure>
-      <svg viewBox="0 0 620 74" role="img" aria-label="Nine measured sends by the dial delay of the first peer. The sends with a dial delay from 4.7 s to 9.5 s failed.">
-        <rect class="g-band" x="257.3" y="16" width="290.0" height="36"/>
-        <line class="g-grid" x1="20.0" x2="20.0" y1="16" y2="52"/><text x="20.0" y="68" text-anchor="middle">0 s</text><line class="g-grid" x1="283.6" x2="283.6" y1="16" y2="52"/><text x="283.6" y="68" text-anchor="middle">5 s</text><line class="g-grid" x1="547.3" x2="547.3" y1="16" y2="52"/><text x="547.3" y="68" text-anchor="middle">10 s</text>
-        <line class="g-axis" x1="20" x2="600" y1="52" y2="52"/>
-        <text class="strong" x="402.3" y="12" text-anchor="middle">The send fails</text>
-        <circle class="g-good" cx="20.0" cy="34" r="6"/> <circle class="g-good" cx="125.5" cy="34" r="6"/> <circle class="g-good" cx="230.9" cy="34" r="6"/> <circle class="g-good" cx="246.7" cy="34" r="6"/> <path class="g-critical" d="M267.8 26.5 L275.3 34 L267.8 41.5 L260.3 34 Z"/> <path class="g-critical" d="M310.0 26.5 L317.5 34 L310.0 41.5 L302.5 34 Z"/> <path class="g-critical" d="M441.8 26.5 L449.3 34 L441.8 41.5 L434.3 34 Z"/> <path class="g-critical" d="M520.9 26.5 L528.4 34 L520.9 41.5 L513.4 34 Z"/> <circle class="g-good" cx="573.6" cy="34" r="6"/>
-      </svg>
-      <figcaption>Nine measured sends, by the dial delay of the first peer. A circle is a send that propagated. A diamond is a send that failed.</figcaption>
-      </figure>
-    </div>
-  </li>
+
+<h2 id="send">send</h2>
+<ul class="list">
+  <li><time>2026-12-03</time><a href="notes/2026-12-03-lightpush-send-time-budget/">The time budget of a lightpush send</a></li>
 </ul>
+
 </main>
 </body>
 </html>
