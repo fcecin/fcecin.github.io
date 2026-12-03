@@ -8,3 +8,7 @@ VARIANTS-CHECK|no-mechanism|tests/messaging/test_send_service_store_validation.n
 VARIANTS-CHECK|no-mechanism|task.resendCount was 2
 VARIANTS-CHECK|no-mechanism|tests/messaging/test_send_service_store_validation.nim(1080, 51): Check failed: (configuredRequests, discoveredRequests) == (1, 1)
 VARIANTS-CHECK|no-mechanism-setup-before|tests/messaging/test_send_service_store_validation.nim(1077, 51): Check failed: (configuredRequests, discoveredRequests) == (1, 1)
+SELECTION|setup of the test of a938b589|before the first resend|peers that the selection returns|1|tests run 32, OK 32, FAILED 0
+SELECTION|setup of the test of a938b589|after the first resend|peers that the selection returns|1|tests run 32, OK 32, FAILED 0
+SELECTION|setup of the test of the version before|before the first resend|peers that the selection returns|1|tests run 32, OK 32, FAILED 0
+SELECTION|setup of the test of the version before|after the first resend|peers that the selection returns|0|tests run 32, OK 32, FAILED 0

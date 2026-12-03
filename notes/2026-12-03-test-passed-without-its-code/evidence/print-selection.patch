@@ -1,0 +1,18 @@
+diff --git a/tests/messaging/test_send_service_store_validation.nim b/tests/messaging/test_send_service_store_validation.nim
+index 8871e5de..9f102a31 100644
+--- a/tests/messaging/test_send_service_store_validation.nim
++++ b/tests/messaging/test_send_service_store_validation.nim
+@@ -1020,9 +1020,13 @@ suite "SendService - Store validation loop":
+     let task = newTask("resend-to-other-peer")
+     await processor.sendImpl(task)
+     check (configuredRequests, discoveredRequests) == (1, 0)
++    echo "SELECTION|before the first resend|",
++      waku.node.peerManager.selectPeers(WakuLightPushCodec, Opt.some(task.pubsubTopic)).len
+ 
+     await processor.resend(task)
+     check (configuredRequests, discoveredRequests) == (1, 1)
++    echo "SELECTION|after the first resend|",
++      waku.node.peerManager.selectPeers(WakuLightPushCodec, Opt.some(task.pubsubTopic)).len
+ 
+     # No lightpush peer is left for a resend.
+     await processor.resend(task)
