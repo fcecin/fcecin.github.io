@@ -79,7 +79,7 @@
   </tbody>
 </table>
 </div>
-<p><span data-b="measured" data-d="d-sends">On <code>master</code>, each of the 8 sends propagated, after 1 to 5 attempts. The sends made 0 to 4 requests to A before the request to B.<sup class="basis"><a href="#d-sends">run</a></sup></span> <span data-b="measured" data-d="d-sends">With the first version of the change, each of the 8 sends made 16 requests to A and none to B. Each send ended at 15.51 s with the error “Unable to send within the delivery window”.<sup class="basis"><a href="#d-sends">run</a></sup></span> <span data-b="measured" data-d="d-sends">With the current form, each send made one request to A and one to B, and it propagated at 0.50 s, which is the first tick of the retry loop.<sup class="basis"><a href="#d-sends">run</a></sup></span></p>
+<p><span data-b="measured" data-d="d-sends">On <code>master</code>, each of the 8 sends propagated, after 1 to 5 attempts. The sends made 0 to 4 requests to A before the request to B. Of the 22 attempts, 14 went to A and 8 went to B.<sup class="basis"><a href="#d-sends">run</a></sup></span> <span data-b="measured" data-d="d-sends">With the first version of the change, each of the 8 sends made 16 requests to A and none to B. Each send ended at 15.51 s with the error “Unable to send within the delivery window”.<sup class="basis"><a href="#d-sends">run</a></sup></span> <span data-b="measured" data-d="d-sends">With the current form, each send made one request to A and one to B, and it propagated at 0.50 s, which is the first tick of the retry loop.<sup class="basis"><a href="#d-sends">run</a></sup></span></p>
 <p><span data-b="read" data-c="c-test-edge c-edge-norelay">The client of these sends is an Edge node, and the Edge mode sets relay to off.<sup class="basis"><a href="#c-test-edge">15</a>, <a href="#c-edge-norelay">25</a></sup></span> <span data-b="measured" data-d="d-core">With a client in the Core mode, the same test at the first version gave another result. Each of the 8 sends propagated, after 2 to 4 attempts.<sup class="basis"><a href="#d-core">run</a></sup></span> <span data-b="read" data-c="c-relay-start c-relay-loop c-relay-peers c-relay-dial">The peer manager has a loop that connects to peers of the peer store that have no connection, until the node has its target number of relay peers.<sup class="basis"><a href="#c-relay-start">21</a>, <a href="#c-relay-loop">22</a>, <a href="#c-relay-peers">23</a>, <a href="#c-relay-dial">24</a></sup></span> <span data-b="inferred">So in the Core mode the loop connected the client to B in the first second, and the selection then had two connected peers. The Edge client got no such connection.<sup class="basis">inferred</sup></span> <span data-b="inferred">So the fault of the first version shows in full on a node that connects to a lightpush peer only when it sends, which is an Edge node.<sup class="basis">inferred</sup></span></p>
 <div class="scroll">
 <table id="d-core" data-b="measured">
@@ -117,7 +117,7 @@
   <li>The peers of the test are on one machine, and a request to a connected peer ends in some milliseconds.</li>
   <li>Each count of 1000 selections ran one time.</li>
   <li>No test ran the filter loop of an Edge node, which also selects in a loop.</li>
-  <li>No test ran a configured lightpush peer. <span data-b="read" data-c="c-slot">At <code>a938b589</code>, <code>selectPeer</code> returns the peer of the service slot before it reads the order, also after a failed request to that peer.<sup class="basis"><a href="#c-slot">33</a></sup></span></li>
+  <li>No test ran a configured lightpush peer. <span data-b="read" data-c="c-slot">At <code>a938b589</code>, <code>selectPeer</code> returns the peer of the service slot before it reads the order, unless the caller excludes that peer. The lines do not read the record of a failed request.<sup class="basis"><a href="#c-slot">33</a></sup></span></li>
 </ul>
 </section>
 
@@ -126,7 +126,7 @@
 <ol data-b="none">
   <li>Clone <code>https://github.com/fcecin/logos-delivery</code>, which has the three commits, and check out one of them. They are <code>cbed6963e9f6e9eba73c0b43ff3bbe90291f7786</code>, <code>a73b1746890c64952dcd5fc4377d4a9e451d3df7</code> and <code>a938b589f419f7571de69d461aac4debfb4a0fef</code>.</li>
   <li>Copy <a href="evidence/test_note_selection_order.nim">test_note_selection_order.nim</a> to <code>tests/messaging/</code>.</li>
-  <li>Run <code>POSTGRES=1 make test tests/messaging/test_note_selection_order.nim</code>. The test prints one line for each result, and it asserts nothing.</li>
+  <li>Run <code>POSTGRES=1 make test tests/messaging/test_note_selection_order.nim</code>. The test prints one line for each result, and it checks no result.</li>
   <li>For the run in the Core mode, apply <a href="evidence/core-client.patch">core-client.patch</a> with <code>git apply</code> before the run.</li>
 </ol>
 <p><span data-b="measured" data-d="d-sends">On December 3, 2026, these steps ran in a new clone of the repository, with one checkout for each commit.<sup class="basis"><a href="#d-sends">run</a></sup></span> <span data-b="read" data-c="c-core-patch c-core-default">The run in the Core mode used the test with the default mode of the test configuration, which is Core.<sup class="basis"><a href="#c-core-patch">19</a>, <a href="#c-core-default">20</a></sup></span> <span data-b="none"><a href="evidence/selection-order.table.txt">selection-order.table.txt</a> has the lines that the test printed.</span></p>
@@ -307,7 +307,17 @@ proc selectionRank(pm: PeerManager, peerId: PeerId): PeerSelectionRank =
     peers.moveLastIt(
       not pm.switch.isConnected(it.peerId) and not pm.canBeConnected(it.peerId)
     )</code></pre></li>
-<li id="c-slot" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L372-376"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L372-L376">peer_manager.nim, lines 372 to 376</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  let slotted = pm.slotPeer(proto)
+<li id="c-slot" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L362-376"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L362-L376">peer_manager.nim, lines 362 to 376</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>proc selectPeer*(
+    pm: PeerManager,
+    proto: string,
+    shard: Opt[PubsubTopic] = Opt.none(PubsubTopic),
+    exclude: HashSet[PeerId] = initHashSet[PeerId](),
+    preferConnected = true,
+): Opt[RemotePeerInfo] =
+  ## Selects a single peer for a given protocol, checking service slots first
+  ## (for non-relay protocols).
+  ## A peer of `exclude` is never selected.
+  let slotted = pm.slotPeer(proto)
   if slotted.isSome() and slotted.get().peerId notin exclude:
     trace "Got peer from service slots",
       peerId = slotted.get().peerId, multi = slotted.get().addrs, protocol = proto
@@ -341,7 +351,7 @@ proc selectionRank(pm: PeerManager, peerId: PeerId): PeerSelectionRank =
     byRank[StorePeerRank.Preferred] &amp; byRank[StorePeerRank.Other] &amp;
     byRank[StorePeerRank.RecentlyFailed]</code></pre></li>
 <li id="c-pr-record" data-ref="https://github.com/fcecin/logos-delivery/pull/483"><a href="https://github.com/fcecin/logos-delivery/pull/483">The change with the record</a>: <q>put a peer with a failed request after the other peers</q></li>
-<li id="c-pr-base" data-ref="https://github.com/fcecin/logos-delivery/pull/486"><a href="https://github.com/fcecin/logos-delivery/pull/486">The change with connected peers first, on its base branch</a>: <q>the base branch of this PR records the [failed requests]</q></li>
+<li id="c-pr-base" data-ref="https://github.com/fcecin/logos-delivery/pull/486"><a href="https://github.com/fcecin/logos-delivery/pull/486">The change with connected peers first, on its base branch (the square brackets are a link in the text)</a>: <q>the base branch of this PR records the [failed requests]</q></li>
 <li id="c-pr-order" data-ref="https://github.com/fcecin/logos-delivery/pull/486"><a href="https://github.com/fcecin/logos-delivery/pull/486">The change with connected peers first</a>: <q>A random peer lets the node learn peers from the peer exchange peers that it has no connection to</q></li>
 <li id="c-pr-others" data-ref="https://github.com/fcecin/logos-delivery/pull/486"><a href="https://github.com/fcecin/logos-delivery/pull/486">The change with connected peers first</a>: <q>and it lets the other three callers, which record no failed request, reach another peer after a peer fails</q></li>
 <li id="c-px" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/waku_peer_exchange/client.nim#L107"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/waku_peer_exchange/client.nim#L107">client.nim, line 107</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    wpx.peerManager.selectPeer(WakuPeerExchangeCodec, preferConnected = false)</code></pre></li>
