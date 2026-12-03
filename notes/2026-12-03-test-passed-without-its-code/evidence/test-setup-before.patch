@@ -1,0 +1,16 @@
+diff --git a/tests/messaging/test_send_service_store_validation.nim b/tests/messaging/test_send_service_store_validation.nim
+index 8871e5de..acc708fb 100644
+--- a/tests/messaging/test_send_service_store_validation.nim
++++ b/tests/messaging/test_send_service_store_validation.nim
+@@ -998,10 +998,7 @@ suite "SendService - Store validation loop":
+       server.mountMetadata(TestClusterId, @[0'u16]).isOkOr:
+         raiseAssert "mountMetadata: " & error
+     discard await newTestWakuLightpushNode(configured.switch, configuredHandler)
+-    # A node that serves lightpush advertises its shard.
+-    # So the client still selects this node after a connection to it.
+-    discovered.wakuLightPush =
+-      await newTestWakuLightpushNode(discovered.switch, discoveredHandler)
++    discard await newTestWakuLightpushNode(discovered.switch, discoveredHandler)
+     await allFutures(configured.start(), discovered.start())
+     defer:
+       await allFutures(configured.stop(), discovered.stop())

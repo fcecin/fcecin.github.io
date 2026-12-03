@@ -1,0 +1,10 @@
+VARIANTS-HEAD|run|rule|setup of the test|tests run|OK|FAILED|failed tests
+VARIANTS|base|in the code|of a938b589|32|32|0|
+VARIANTS|setup-before|in the code|of the version before|32|32|0|
+VARIANTS|no-mechanism|removed|of a938b589|32|30|2|a Store miss resend skips a lightpush peer that accepted the message; a Store miss resend goes to another lightpush peer after a failed resend
+VARIANTS|no-mechanism-setup-before|removed|of the version before|32|31|1|a Store miss resend goes to another lightpush peer after a failed resend
+VARIANTS-CHECK|no-mechanism|tests/messaging/test_send_service_store_validation.nim(1030, 47): Check failed: (configuredRequests, discoveredRequests) == (1, 1)
+VARIANTS-CHECK|no-mechanism|tests/messaging/test_send_service_store_validation.nim(1031, 23): Check failed: task.resendCount == 1
+VARIANTS-CHECK|no-mechanism|task.resendCount was 2
+VARIANTS-CHECK|no-mechanism|tests/messaging/test_send_service_store_validation.nim(1080, 51): Check failed: (configuredRequests, discoveredRequests) == (1, 1)
+VARIANTS-CHECK|no-mechanism-setup-before|tests/messaging/test_send_service_store_validation.nim(1077, 51): Check failed: (configuredRequests, discoveredRequests) == (1, 1)

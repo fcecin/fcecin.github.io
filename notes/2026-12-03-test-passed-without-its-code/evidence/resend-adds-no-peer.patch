@@ -1,0 +1,14 @@
+diff --git a/logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim b/logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim
+index 6b339a92..44d29d2c 100644
+--- a/logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim
++++ b/logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim
+@@ -38,9 +38,6 @@ method resendImpl*(
+   task.resendCount.inc()
+   try:
+     let peer = self.waku.selectLightpushPeer(task.pubsubTopic, task.resendExclude)
+-    if peer.isSome():
+-      # Each resend goes to another peer, also after a resend that failed.
+-      task.resendExclude.incl(peer.get().peerId)
+     let publish = self.waku.lightpushPublishToPeer(task.pubsubTopic, task.msg, peer)
+     if not await publish.withTimeout(ResendTimeout):
+       debug "Lightpush resend timed out", msgHash = task.loggedHash()
