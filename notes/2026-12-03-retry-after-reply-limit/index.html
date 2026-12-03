@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A retry after a reply limit can fail a message that is on the network</title>
+<meta name="description" content="A lightpush peer published a message and replied after 10.5 s. With a reply limit of 10 s, the retry went to a second peer, which refused the message as already seen, and the send failed.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A retry after a reply limit can fail a message that is on the network</h1>
+  <p class="meta">December 3, 2026. The code is logos-delivery. The test ran at <code>cbed6963</code> of <code>master</code>, and at <code>a938b589</code>, which is the last of four proposed commits on it. The second of the four adds a limit of 10 s for a lightpush reply. <span data-verified-commit="415fd36b295918d8de12403d09ed6c370f97c5b5" data-verified-date="2026-12-03">On December 3, 2026, each cited line of <code>master</code> had the same text at the newer head of <code>master</code>, <code>415fd36b</code>.</span></p>
+</header>
+<main>
+
+<p class="result"><span data-b="measured" data-d="d-dup">A lightpush peer published a message and replied after 10.5 s. On <code>master</code> the send propagated at 10.51 s. With a reply limit of 10 s, the client made a second attempt, to a second peer. That peer had the message from relay, and the send ended at 10.51 s with the error “Dropping already-seen message”.<sup class="basis"><a href="#d-dup">run</a></sup></span></p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<p data-b="none">Lightpush is the protocol with which a node asks a service node to publish its message. The service node publishes with relay, which sends the message to the other nodes of the network. A message is propagated when a lightpush peer accepts it.</p>
+
+<section>
+<h2>The belief</h2>
+<p><span data-b="read" data-c="c-nolimit">On <code>master</code>, the lightpush client reads the reply with no limit of its own.<sup class="basis"><a href="#c-nolimit">1</a></sup></span> <span data-b="measured" data-d="d-dup">In the test on <code>master</code>, a send to a peer that gave no reply ended 600 s after the send, with an error.<sup class="basis"><a href="#d-dup">run</a></sup></span> <span data-b="read" data-c="c-limit c-limitfield c-limitconst c-dialtimeout-t">A proposed change ends the write of a request and the read of its reply after 10 s.<sup class="basis"><a href="#c-limit">2</a>, <a href="#c-limitfield">3</a>, <a href="#c-limitconst">4</a>, <a href="#c-dialtimeout-t">5</a></sup></span></p>
+<p><span data-b="none">The belief behind the limit was that it only helps. A request that ends at the limit is a failed attempt, and the next attempt goes to another peer.</span> <span data-b="read" data-c="c-v2-limit">An earlier saved version of the change had a limit of 5 s.<sup class="basis"><a href="#c-v2-limit">6</a></sup></span></p>
+<p><span data-b="none">The belief has a gap. A limit ends the wait of the client. It does not say if the peer got the request and published the message.</span></p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p><span data-b="read" data-c="c-test-setup c-test-handler">The test runs each send through the real send service and the real lightpush processor. The client is an Edge node, which has no relay. Peer A and peer B are relay nodes with a connection to each other. A has a lightpush handler that publishes the message through its relay, or does not, and that then replies late or never. B has the lightpush service of the tree. The client learns B after the first attempt selected A.<sup class="basis"><a href="#c-test-setup">7</a>, <a href="#c-test-handler">8</a></sup></span> <span data-b="read" data-c="c-test-relay">The test waits until relay works between A and B in the two directions.<sup class="basis"><a href="#c-test-relay">9</a></sup></span> <span data-b="none">Each send has a new client and new peers.</span></p>
+<div class="scroll">
+<table id="d-dup" data-b="measured">
+  <caption>Three sends at each of two commits. Each time is in seconds after the send.</caption>
+  <thead><tr><th>Commit</th><th>Peer A</th><th>Limit of the request</th><th class="n">B has the message from relay at</th><th class="n">Attempts</th><th>Last event</th><th class="n">At</th></tr></thead>
+  <tbody>
+    <tr><td><code>cbed6963</code></td><td>A publishes, and replies after 10.5 s</td><td>none</td><td class="n">0.00</td><td class="n">1</td><td>Propagated</td><td class="n">10.51</td></tr>
+    <tr><td><code>cbed6963</code></td><td>A publishes, and never replies</td><td>none</td><td class="n">0.01</td><td class="n">1</td><td>Error: Unable to send within the delivery window</td><td class="n">600.01</td></tr>
+    <tr><td><code>cbed6963</code></td><td>A does not publish, and never replies</td><td>none</td><td class="n">no message</td><td class="n">1</td><td>Error: Unable to send within the delivery window</td><td class="n">600.00</td></tr>
+    <tr><td><code>a938b589</code></td><td>A publishes, and replies after 10.5 s</td><td>10.0 s</td><td class="n">0.00</td><td class="n">2</td><td>Error: Dropping already-seen message</td><td class="n">10.51</td></tr>
+    <tr><td><code>a938b589</code></td><td>A publishes, and never replies</td><td>10.0 s</td><td class="n">0.00</td><td class="n">2</td><td>Error: Dropping already-seen message</td><td class="n">10.51</td></tr>
+    <tr><td><code>a938b589</code></td><td>A does not publish, and never replies</td><td>10.0 s</td><td class="n">10.51</td><td class="n">2</td><td>Propagated</td><td class="n">10.51</td></tr>
+  </tbody>
+</table>
+</div>
+<p><span data-b="measured" data-d="d-dup">With the limit, the two sends in which A published the message ended with the error “Dropping already-seen message”, after two attempts. B had the message from relay less than 0.1 s after the send.<sup class="basis"><a href="#d-dup">run</a></sup></span> <span data-b="measured" data-d="d-dup">The send in which A did not publish also had two attempts, and it propagated at '+cp[2][2]+' s.<sup class="basis"><a href="#d-dup">run</a></sup></span> <span data-b="none">So the limit does what the belief says for a peer that does nothing with the request. For a peer that publishes and replies late, it changes a propagated message to an error.</span></p>
+<p><span data-b="measured" data-d="d-dup">On <code>master</code>, the two sends in which A never replied ended at '+mp[1][2]+' s and at '+mp[2][2]+' s with the error “Unable to send within the delivery window”, after one attempt. The second peer got no request.<sup class="basis"><a href="#d-dup">run</a></sup></span></p>
+</section>
+
+<section>
+<h2>What ends the wait on master</h2>
+<p><span data-b="read" data-c="c-withyamux c-yamux-default c-idle-loop c-idle-poll">The node uses yamux with its default idle timeouts of 5 min, and the idle check of a libp2p stream runs one time in each timeout.<sup class="basis"><a href="#c-withyamux">12</a>, <a href="#c-yamux-default">13</a>, <a href="#c-idle-loop">14</a>, <a href="#c-idle-poll">15</a></sup></span> <span data-b="inferred">The first check sees the write of the request, and the second check resets the stream. That agrees with the 600 s of the test.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-test-ping">In the runs of the table, A and B answer the ping of the client.<sup class="basis"><a href="#c-test-ping">10</a></sup></span> <span data-b="read" data-c="c-noping">In one more run on <code>master</code>, they did not.<sup class="basis"><a href="#c-noping">11</a></sup></span> <span data-b="measured" data-d="d-noping">The two sends in which A never replied then ended at '+mn[1][2]+' s.<sup class="basis"><a href="#d-noping">run</a></sup></span> <span data-b="read" data-c="c-keepalive-kill c-keepalive-count c-keepalive-period">The node pings its peers every 10 s. After more than two rounds in which each ping fails, it closes all its connections.<sup class="basis"><a href="#c-keepalive-kill">16</a>, <a href="#c-keepalive-count">17</a>, <a href="#c-keepalive-period">18</a></sup></span> <span data-b="inferred">So on <code>master</code>, a peer that takes a request and answers nothing more holds a send for about 40 s. A peer that still answers a ping holds it for 10 min.<sup class="basis">inferred</sup></span></p>
+<div class="scroll">
+<table id="d-noping" data-b="measured">
+  <caption>The three sends on <code>master</code>, with peers that do not answer a ping</caption>
+  <thead><tr><th>Commit</th><th>Peer A</th><th>Limit of the request</th><th class="n">B has the message from relay at</th><th class="n">Attempts</th><th>Last event</th><th class="n">At</th></tr></thead>
+  <tbody>
+    <tr><td><code>cbed6963</code></td><td>A publishes, and replies after 10.5 s</td><td>none</td><td class="n">0.00</td><td class="n">1</td><td>Propagated</td><td class="n">10.50</td></tr>
+    <tr><td><code>cbed6963</code></td><td>A publishes, and never replies</td><td>none</td><td class="n">0.00</td><td class="n">1</td><td>Error: Unable to send within the delivery window</td><td class="n">39.30</td></tr>
+    <tr><td><code>cbed6963</code></td><td>A does not publish, and never replies</td><td>none</td><td class="n">no message</td><td class="n">1</td><td>Error: Unable to send within the delivery window</td><td class="n">39.30</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>Why the second peer refuses</h2>
+<p><span data-b="read" data-c="c-relay-seen c-seen-ttl">Relay refuses to publish a message that it saw in the last 2 min.<sup class="basis"><a href="#c-relay-seen">19</a>, <a href="#c-seen-ttl">20</a></sup></span> <span data-b="read" data-c="c-dup-reply">The lightpush service gives that refusal the status code <code>INVALID_MESSAGE</code> and the text “Dropping already-seen message”.<sup class="basis"><a href="#c-dup-reply">21</a></sup></span> <span data-b="read" data-c="c-send-codes">The send processor retries after five status codes. <code>INVALID_MESSAGE</code> is not one of them, so the send ends with an error.<sup class="basis"><a href="#c-send-codes">22</a></sup></span></p>
+<p><span data-b="none">The same status code is also the answer for a message that is not valid. The client cannot know from the code that the network has the message.</span></p>
+<p><span data-b="read" data-c="c-seen-doc c-seen-set"><code>master</code> has a rule for this case. When the node receives its own message from the network, the send counts as propagated.<sup class="basis"><a href="#c-seen-doc">23</a>, <a href="#c-seen-set">24</a></sup></span> <span data-b="read" data-c="c-test-setup">The client of the test is an Edge node with no subscription.<sup class="basis"><a href="#c-test-setup">7</a></sup></span> <span data-b="inferred">So it does not receive its message, and the rule does not apply.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-pr484">The text of the proposed change has the case as a note.<sup class="basis"><a href="#c-pr484">25</a></sup></span></p>
+</section>
+
+<section>
+<h2>What follows</h2>
+<p><span data-b="inferred">A limit on a reply creates a result that <code>master</code> does not have, which is a request that did its work and looks like a failure. A retry after such a request is a second publish of the same message.<sup class="basis">inferred</sup></span> <span data-b="inferred">So a client that has a reply limit must read “already seen” on a retry as a propagated message, or the limit must be longer than each slow reply.<sup class="basis">inferred</sup></span> <span data-b="inferred">A longer limit makes the case less frequent. It does not remove it.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="none">A reading of “already seen” as propagated gives a service no new power. A service can already answer with success for a message that it did not publish.</span></p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The test has no RLN and one shard, and its nodes are on one machine.</li>
+  <li>Each run was made one time.</li>
+  <li>No test ran a client that has a subscription for the content topic of its message.</li>
+  <li>No test ran a change that reads “already seen” as propagated.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Clone <code>https://github.com/fcecin/logos-delivery</code>, which has the two commits, and check out <code>a938b589f419f7571de69d461aac4debfb4a0fef</code>. For <code>master</code>, check out <code>cbed6963e9f6e9eba73c0b43ff3bbe90291f7786</code>.</li>
+  <li>Copy <a href="evidence/test_note_duplicate_reply.nim">test_note_duplicate_reply.nim</a> to <code>tests/messaging/</code>.</li>
+  <li>Run <code>POSTGRES=1 make test tests/messaging/test_note_duplicate_reply.nim</code>. The test prints one line for each send, and it asserts nothing. On <code>master</code> it takes about 20 min, because two sends wait 10 min.</li>
+  <li>For the run with peers that do not answer a ping, apply <a href="evidence/no-ping.patch">no-ping.patch</a> with <code>git apply</code> before the run.</li>
+</ol>
+<p><span data-b="measured" data-d="d-dup">On December 3, 2026, these steps ran in a new clone of the repository, with one checkout for each commit.<sup class="basis"><a href="#d-dup">run</a></sup></span> <span data-b="none"><a href="evidence/duplicate-reply.table.txt">duplicate-reply.table.txt</a> has the lines that the test printed in the three runs.</span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-nolimit" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/waku_lightpush/client.nim#L60-62"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/waku_lightpush/client.nim#L60-L62">client.nim, lines 60 to 62</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  var buffer: seq[byte]
+  try:
+    buffer = await connection.readLp(DefaultMaxPushResponseSize)</code></pre></li>
+<li id="c-limit" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/waku_lightpush/client.nim#L83"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/waku_lightpush/client.nim#L83">client.nim, line 83</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    buffer = await exchange().wait(wl.pushRequestTimeout)</code></pre></li>
+<li id="c-limitfield" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/waku_lightpush/client.nim#L26"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/waku_lightpush/client.nim#L26">client.nim, line 26</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  pushRequestTimeout*: Duration = PushRequestTimeout</code></pre></li>
+<li id="c-limitconst" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/waku_lightpush/client.nim#L19-21"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/waku_lightpush/client.nim#L19-L21">client.nim, lines 19 to 21</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>const PushRequestTimeout = DefaultDialTimeout
+  ## The limit for the write of a request and the read of its reply together.
+  ## The node waits for a reply as long as it waits for a connection.</code></pre></li>
+<li id="c-dialtimeout-t" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L62"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L62">peer_manager.nim, line 62</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  DefaultDialTimeout* = chronos.seconds(10)</code></pre></li>
+<li id="c-v2-limit" data-cite="fcecin/logos-delivery@87a333bfbfa184a0e71fb0baa302cbfb21e9e375:logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L12-13" data-history="1"><a href="https://github.com/fcecin/logos-delivery/blob/87a333bfbfa184a0e71fb0baa302cbfb21e9e375/logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L12-L13">lightpush_processor.nim, lines 12 to 13</a>, at <code>87a333bf</code> of <code>fcecin/logos-delivery</code><pre><code>const LightpushExchangeTimeout = chronos.seconds(5)
+  ## Bounds the request write and reply after the stream opens.</code></pre></li>
+<li id="c-test-setup" data-cite="fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim#L5-11"><a href="https://github.com/fcecin/fcecin.github.io/blob/4269ea6a8d1de1d5cca55e9238c342698069645d/notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim#L5-L11">test_note_duplicate_reply.nim, lines 5 to 11</a>, at <code>4269ea6a</code> of <code>fcecin/fcecin.github.io</code><pre><code>## Each send goes through the real `SendService` and the real `LightpushSendProcessor`,
+## with the constants of the tree. The client is an Edge node, which has no relay.
+## Peer A and peer B are relay nodes with a connection
+## to each other, and each is subscribed to the shard. A has a lightpush handler that
+## publishes the message through its relay when `publish` is true, and that then
+## replies after `reply`, or never. B has the lightpush service of the tree. The
+## client learns B after the first attempt selected A. A and B answer a ping.</code></pre></li>
+<li id="c-test-handler" data-cite="fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim#L107-124"><a href="https://github.com/fcecin/fcecin.github.io/blob/4269ea6a8d1de1d5cca55e9238c342698069645d/notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim#L107-L124">test_note_duplicate_reply.nim, lines 107 to 124</a>, at <code>4269ea6a</code> of <code>fcecin/fcecin.github.io</code><pre><code>  proc handlerA(
+      peerId: PeerId, pubsubTopic: PubsubTopic, message: WakuMessage
+  ): Future[WakuLightPushResult] {.async.} =
+    if st.requestAtA.isNone():
+      st.requestAtA = Opt.some(Moment.now())
+    if c.publish:
+      let published = await relayPushOfA(pubsubTopic, message)
+      st.publishedAtA = Opt.some(Moment.now())
+      st.publishOfA =
+        if published.isOk():
+          "to " &amp; $published.get() &amp; " relay peer"
+        else:
+          "error " &amp; published.error.desc.get("with no text")
+    if c.reply == Never:
+      await st.never
+    else:
+      await sleepAsync(c.reply)
+    return lightpushSuccessResult(1)</code></pre></li>
+<li id="c-test-relay" data-cite="fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim#L131-134"><a href="https://github.com/fcecin/fcecin.github.io/blob/4269ea6a8d1de1d5cca55e9238c342698069645d/notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim#L131-L134">test_note_duplicate_reply.nim, lines 131 to 134</a>, at <code>4269ea6a</code> of <code>fcecin/fcecin.github.io</code><pre><code>  # Relay must work in the two directions before the send.
+  let warmUntil = Moment.now() + chronos.seconds(20)
+  var warmCount = 0
+  while (not st.warmA or not st.warmB) and Moment.now() &lt; warmUntil:</code></pre></li>
+<li id="c-test-ping" data-cite="fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim#L83-84"><a href="https://github.com/fcecin/fcecin.github.io/blob/4269ea6a8d1de1d5cca55e9238c342698069645d/notes/2026-12-03-retry-after-reply-limit/evidence/test_note_duplicate_reply.nim#L83-L84">test_note_duplicate_reply.nim, lines 83 to 84</a>, at <code>4269ea6a</code> of <code>fcecin/fcecin.github.io</code><pre><code>    # The client pings its peers. A peer that does not answer a ping loses its connection.
+    await node.mountLibp2pPing()</code></pre></li>
+<li id="c-noping" data-cite="fcecin/fcecin.github.io@4269ea6a8d1de1d5cca55e9238c342698069645d:notes/2026-12-03-retry-after-reply-limit/evidence/no-ping.patch#L7-8"><a href="https://github.com/fcecin/fcecin.github.io/blob/4269ea6a8d1de1d5cca55e9238c342698069645d/notes/2026-12-03-retry-after-reply-limit/evidence/no-ping.patch#L7-L8">no-ping.patch, lines 7 to 8</a>, at <code>4269ea6a</code> of <code>fcecin/fcecin.github.io</code><pre><code>-    # The client pings its peers. A peer that does not answer a ping loses its connection.
+-    await node.mountLibp2pPing()</code></pre></li>
+<li id="c-withyamux" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/waku_switch.nim#L131"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/waku_switch.nim#L131">waku_switch.nim, line 131</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>    .withYamux()</code></pre></li>
+<li id="c-yamux-default" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/builders.nim#L227-232"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/builders.nim#L227-L232">builders.nim, lines 227 to 232</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc withYamux*(
+    b: SwitchBuilder,
+    maxChannCount: int = MaxChannelCount,
+    windowSize: int = YamuxDefaultWindowSize,
+    inTimeout: Duration = 5.minutes,
+    outTimeout: Duration = 5.minutes,</code></pre></li>
+<li id="c-idle-loop" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/stream/connection.nim#L137-144"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/stream/connection.nim#L137-L144">connection.nim, lines 137 to 144</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>  while true:
+    try: # Sleep at least once!
+      await sleepAsync(s.timeout)
+    except CancelledError:
+      return
+
+    if not await s.pollActivity():
+      return</code></pre></li>
+<li id="c-idle-poll" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/stream/connection.nim#L114-116"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/stream/connection.nim#L114-L116">connection.nim, lines 114 to 116</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>  if s.activity:
+    s.activity = false
+    return true</code></pre></li>
+<li id="c-keepalive-kill" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/health_monitor/node_health_monitor.nim#L659-662"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/health_monitor/node_health_monitor.nim#L659-L662">node_health_monitor.nim, lines 659 to 662</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>    if consecutiveIterationFailures &gt; maxAllowedConsecutiveFailures:
+      warn "Too many consecutive ping failures, node likely disconnected. Killing all connections",
+        consecutiveIterationFailures, maxAllowedConsecutiveFailures
+      await node.peerManager.disconnectAllPeers()</code></pre></li>
+<li id="c-keepalive-count" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/health_monitor/node_health_monitor.nim#L637"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/health_monitor/node_health_monitor.nim#L637">node_health_monitor.nim, line 637</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  const maxAllowedConsecutiveFailures = 2</code></pre></li>
+<li id="c-keepalive-period" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/health_monitor/node_health_monitor.nim#L706-708"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/health_monitor/node_health_monitor.nim#L706-L708">node_health_monitor.nim, lines 706 to 708</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>proc startKeepalive*(
+    hm: NodeHealthMonitor,
+    randomPeersKeepalive = 10.seconds,</code></pre></li>
+<li id="c-relay-seen" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/waku_relay/protocol.nim#L830-831"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/waku_relay/protocol.nim#L830-L831">protocol.nim, lines 830 to 831</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  if w.hasSeen(w.salt(msgId)):
+    return err(DuplicateMessage)</code></pre></li>
+<li id="c-seen-ttl" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/waku_relay/protocol.nim#L120"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/waku_relay/protocol.nim#L120">protocol.nim, line 120</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  seenTTL = chronos.minutes(2),</code></pre></li>
+<li id="c-dup-reply" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/waku_lightpush/common.nim#L124-128"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/waku_lightpush/common.nim#L124-L128">common.nim, lines 124 to 128</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  of DuplicateMessage:
+    return lighpushErrorResult(
+      LightPushErrorCode.INVALID_MESSAGE, "Dropping already-seen message",
+      PublishLocalErrorCode.DuplicateMessage,
+    )</code></pre></li>
+<li id="c-send-codes" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L85-93"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L85-L93">lightpush_processor.nim, lines 85 to 93</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    case error.code
+    of LightPushErrorCode.NO_PEERS_TO_RELAY, LightPushErrorCode.TOO_MANY_REQUESTS,
+        LightPushErrorCode.OUT_OF_RLN_PROOF, LightPushErrorCode.SERVICE_NOT_AVAILABLE,
+        LightPushErrorCode.INTERNAL_SERVER_ERROR:
+      task.state = DeliveryState.NextRoundRetry
+    else:
+      # the message is malformed, send error
+      task.state = DeliveryState.FailedToDeliver
+      task.errorDesc = errorMessage</code></pre></li>
+<li id="c-seen-doc" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/messaging/delivery_service/send_service/send_service.nim#L494-499"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/messaging/delivery_service/send_service/send_service.nim#L494-L499">send_service.nim, lines 494 to 499</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>proc propagatedAsSeen(self: SendService, task: DeliveryTask): bool =
+  ## Reports a task whose message this node received from the network as
+  ## propagated, with no further attempt. An attempt that timed out or a retry
+  ## that the network refuses as a duplicate then does not fail a message that
+  ## is on the network. True when it reported the task.
+  if not task.seenOnNetwork:</code></pre></li>
+<li id="c-seen-set" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/messaging/delivery_service/send_service/send_service.nim#L719-723"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/messaging/delivery_service/send_service/send_service.nim#L719-L723">send_service.nim, lines 719 to 723</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>      let msgHash = hexToHash(evt.messageHash).valueOr:
+        return
+      let task = self.deliveryTasks.getOrDefault(msgHash)
+      if not task.isNil() and not task.propagatedEventEmitted:
+        task.seenOnNetwork = true</code></pre></li>
+<li id="c-pr484" data-ref="https://github.com/fcecin/logos-delivery/pull/484"><a href="https://github.com/fcecin/logos-delivery/pull/484">The text of the proposed change</a>: <q>A lightpush peer can publish the message and give no reply, so the next lightpush peer can refuse the message as already seen</q></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

@@ -175,7 +175,7 @@
 <section>
 <h2>What this note did not run</h2>
 <ul>
-  <li><span data-b="none">No test ran <code>master</code>.</span> <span data-b="read" data-c="c-withyamux c-yamux-default c-idle-loop c-idle-poll">The node uses yamux with its default idle timeouts of 5 min, and the idle check of a libp2p stream runs one time in each timeout.<sup class="basis"><a href="#c-withyamux">55</a>, <a href="#c-yamux-default">56</a>, <a href="#c-idle-loop">57</a>, <a href="#c-idle-poll">58</a></sup></span> <span data-b="inferred">So on <code>master</code>, a request with no reply waits for the idle timeout of the stream. The first check sees the write of the request, and the reset comes about 10 min after the request.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="none">No test of this note ran <code>master</code>. <a href="../2026-12-03-retry-after-reply-limit/">Another note</a> has that run. There, a send to a peer that gave no reply ended 600 s after the send.</span> <span data-b="read" data-c="c-withyamux c-yamux-default c-idle-loop c-idle-poll">The node uses yamux with its default idle timeouts of 5 min, and the idle check of a libp2p stream runs one time in each timeout.<sup class="basis"><a href="#c-withyamux">55</a>, <a href="#c-yamux-default">56</a>, <a href="#c-idle-loop">57</a>, <a href="#c-idle-poll">58</a></sup></span></li>
   <li><span data-b="none">No test ran a mix node or a resend after a Store miss.</span></li>
   <li><span data-b="none">No test measured dial times on a real network.</span></li>
 </ul>
@@ -229,6 +229,7 @@
 
 <section>
 <h2>Corrections</h2>
+<p data-b="none">December 3, 2026. The first form of this note inferred that a request with no reply waits about 10 min on <code>master</code>. A test of another note measured 600 s, and this note now links it.</p>
 <p data-b="none">December 3, 2026. Two earlier forms of the result gave the limit as “about 4.5 s after <code>send</code>”, and then as 4.3 s and 4.7 s. The first is a result of the model. The second gave dial delays in the place of request times. The measured request times are 4.39 s and 4.79 s, and the result is only for a first peer that gives no reply. On the same day, a reader with no knowledge of the work read the page. Each statement that its cited lines did not support got another source or a weaker mark.</p>
 </section>
 
