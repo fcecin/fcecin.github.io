@@ -1,0 +1,21 @@
+RUN|cbed6963|master|A and B answer a ping
+DUP-CONST|DeliveryWindow=15.0|RetryInterval=1.0|DefaultDialTimeout=10.0
+DUP-HEAD|send|A publishes|reply of A|limit of the request|A got the request at|publish of A|B got the message from relay at|attempts|last event at|last event
+DUP|A publishes, and replies after 10.5 s|true|10.5|none|   0.00|to 1 relay peer|   0.00|1|  10.51|Propagated|enqueue=true
+DUP|A publishes, and never replies|true|never|none|   0.01|to 1 relay peer|   0.01|1| 600.01|Error (Unable to send within the delivery window)|enqueue=true
+DUP|A does not publish, and never replies|false|never|none|   0.00|no publish|      -|1| 600.00|Error (Unable to send within the delivery window)|enqueue=true
+DUP-DONE|sends=3
+RUN|a938b589|the head of the proposed changes|A and B answer a ping
+DUP-CONST|DeliveryWindow=15.0|RetryInterval=1.0|DefaultDialTimeout=10.0
+DUP-HEAD|send|A publishes|reply of A|limit of the request|A got the request at|publish of A|B got the message from relay at|attempts|last event at|last event
+DUP|A publishes, and replies after 10.5 s|true|10.5|10.0 s|   0.00|to 1 relay peer|   0.00|2|  10.51|Error (Dropping already-seen message)|enqueue=true
+DUP|A publishes, and never replies|true|never|10.0 s|   0.00|to 1 relay peer|   0.00|2|  10.51|Error (Dropping already-seen message)|enqueue=true
+DUP|A does not publish, and never replies|false|never|10.0 s|   0.00|no publish|  10.51|2|  10.51|Propagated|enqueue=true
+DUP-DONE|sends=3
+RUN|cbed6963|master|A and B do not answer a ping (no-ping.patch)
+DUP-CONST|DeliveryWindow=15.0|RetryInterval=1.0|DefaultDialTimeout=10.0
+DUP-HEAD|send|A publishes|reply of A|limit of the request|A got the request at|publish of A|B got the message from relay at|attempts|last event at|last event
+DUP|A publishes, and replies after 10.5 s|true|10.5|none|   0.00|to 1 relay peer|   0.00|1|  10.50|Propagated|enqueue=true
+DUP|A publishes, and never replies|true|never|none|   0.00|to 1 relay peer|   0.00|1|  39.30|Error (Unable to send within the delivery window)|enqueue=true
+DUP|A does not publish, and never replies|false|never|none|   0.00|no publish|      -|1|  39.30|Error (Unable to send within the delivery window)|enqueue=true
+DUP-DONE|sends=3

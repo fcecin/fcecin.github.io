@@ -1,0 +1,11 @@
+--- a/tests/messaging/test_note_duplicate_reply.nim
++++ b/tests/messaging/test_note_duplicate_reply.nim
+@@ -80,8 +80,6 @@
+     await node.start()
+     (await node.mountRelay()).isOkOr:
+       raiseAssert "mountRelay: " & error
+-    # The client pings its peers. A peer that does not answer a ping loses its connection.
+-    await node.mountLibp2pPing()
+     nodes.add(node)
+   let nodeA = nodes[0]
+   let nodeB = nodes[1]
