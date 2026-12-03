@@ -5,3 +5,5 @@ https://(github\.com|raw\.githubusercontent\.com)/(logos-messaging|vacp2p|status
 \b(logos-messaging|vacp2p|status-im|fcecin)/(logos-delivery[\w-]*|nim-libp2p|nim-chronos|fcecin\.github\.io)\b
 # The planted local path of the draft of a test, in the evidence of the note on the method.
 /home/dana(/sim/cache_sim\.py)?
+# The planted local path of a test script, in the evidence of the note on the method.
+/home/someone

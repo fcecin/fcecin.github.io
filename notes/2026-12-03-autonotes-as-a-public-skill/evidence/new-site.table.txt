@@ -1,0 +1,4 @@
+NEWSITE|the site as the template and the tools make it|GATE PASS|
+NEWSITE|a quoted line that is not the line of its source|GATE FAIL, 1 problems|PROBLEM notes/2026-12-03-example-note/index.html: c-what: the quoted text is not the text of the source line
+NEWSITE|a sentence with no mark|GATE FAIL, 1 problems|PROBLEM notes/2026-12-03-example-note/index.html: text with no basis: "The readme has 999 lines."
+NEWSITE|a local path|GATE FAIL, 1 problems|PROBLEM notes/2026-12-03-example-note/index.html: leak pattern //home/[A-Za-z0-9_.-]+/ matches "/home/someone"
