@@ -327,7 +327,7 @@ def check_note(path, tree, problems):
                 if c not in cited:
                     bad(f'a statement cites {c}, which is not in the list of cited code')
         if b == 'measured':
-            d = n.attrs.get('data-d') or (n.attrs.get('id') if n.tag == 'table' else None)
+            d = n.attrs.get('data-d') or n.attrs.get('id')
             if not d or d not in ids:
                 bad(f'a measured statement names no data of the page: "{" ".join(n.text().split())[:60]}"')
         if n.tag == 'span' and b in ('read', 'measured', 'model', 'inferred'):
