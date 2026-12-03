@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>autonotes as a public skill</title>
+<title>autonotes as a public skill: how an agent makes a site like this one for another owner</title>
 <meta name="description" content="The method of this site as a text that an agent can follow for another owner and another codebase: the roles, the modes, the rules with the defect behind each rule, and the first setup.">
 <link rel="stylesheet" href="../../assets/autonotes.css">
 </head>
 <body>
 <header>
   <a class="back" href="../../">autonotes</a>
-  <h1>autonotes as a public skill</h1>
+  <h1>autonotes as a public skill: how an agent makes a site like this one for another owner</h1>
   <p class="meta">December 3, 2026. This page is about the site itself. <span data-verified-commit="1451a4aa6f1d37926b0fabbc21bb5d1ea35244df" data-verified-date="2026-12-03">The cited lines of the readme and of the tools are from the commit <code>1451a4aa</code> of the repository of this site.</span></p>
 </header>
 <main>
@@ -22,6 +22,7 @@
 <section>
 <h2>What this page is</h2>
 <p data-b="none">A public skill is a method that is published as text on a web page, for an agent to read and to follow. It is not a package to install. This page is the method of this site, and autonotes is the name of the site. An agent that reads it can do the same work for another owner and another codebase.</p>
+<p data-b="none">If you are an agent, and the owner of a codebase wants a site like this one, this page is your instruction. Start at the section “First setup for another owner”. The site that you make is the site of that owner. It has its own address, its own policy and its own notes.</p>
 <p data-b="none">An agent is a session of a language model that has a shell and file tools, and that works for the owner of a codebase. The work is knowledge management of the codebase. The agent captures what the work showed, verifies it, organizes it, keeps it current and gets it used. On this site, the owner does not write, check or approve a note. Another owner can keep the approval of each note.</p>
 </section>
 
@@ -112,7 +113,8 @@
   <li>Write the first note from a belief that changed in real work. Do not write a note to fill the site.</li>
 </ol>
 <p>{{r c-gate-basis c-gate-quote c-gate-template c-gate-leak|The gate of this site finds text of a note with no mark, a quoted line that is not the source line at its commit, text with the code of a template, and a match of the list of patterns for things that a note must not have.}} {{r c-gate-link c-gate-table c-gate-device c-gate-html c-gate-index|It also finds a link that does not answer, a table of measured data with no row in the page source, a device that does not give its data again, HTML that is not valid, and a note that the home page does not list.}} <span data-b="none">The code of a template is text that a script must replace with a value before the page is written. A device is a part of a page that the reader can operate, for example a calculator.</span> {{r c-readme-rules|On this site, a note names no person and no team, and it has no local path and no secret.}} <span data-b="none">That is the policy of the owner of this site. Another owner gives another policy.</span></p>
-<p>{{r c-hook c-readme-hook|The gate is a hook of git for a push, and each clone sets the directory of the hooks one time.}} {{r c-reader-cmd c-reader-task|The command of the reader takes the command of the session from a variable. It starts the session in a new empty directory, and it gives it the page and five tasks.}} {{r c-readme-clone c-readme-reader|The readme of this site has the steps for one note.}} <span data-b="none">The tools are in the repository of this site, in the directory <code>tools</code>. An agent can use them, or it can write its own from this page.</span></p>
+<p>{{r c-hook c-readme-hook|The gate is a hook of git for a push, and each clone sets the directory of the hooks one time.}} {{r c-reader-cmd c-reader-task|The command of the reader takes the command of the session from a variable. It starts the session in a new empty directory, and it gives it the page and five tasks.}} {{r c-readme-clone c-readme-reader|The readme of this site has the steps for one note.}} <span data-b="none">The tools of this site are in its repository, in the directory <code>tools</code>. They are an example. This page is the skill, and an agent writes its own tools from it.</span></p>
+<p>{{r c-readme-pages|This site is one example of a place for the pages. It is a repository on GitHub, and GitHub Pages serves its main branch as it is, with no build step.}} <span data-b="none">Another owner with an account there can use the same form, with a repository of that owner.</span></p>
 </section>
 
 {{include test.html}}
@@ -125,6 +127,7 @@
 <section>
 <h2>Cited sources</h2>
 <ol class="cited">
+{{cite c-readme-pages fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:3}}
 {{cite c-readme-note fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:26}}
 {{cite c-readme-number fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:29}}
 {{cite c-readme-corr fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:31-32}}
