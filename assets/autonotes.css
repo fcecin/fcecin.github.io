@@ -132,18 +132,22 @@ svg text.in-orange { fill: #16181d; }
 }
 .tip b { display: block; font-size: 14px; }
 
-/* Home page. A category index, then one list for each category with one line for each note. */
+/* Home page. A category index, then the categories in columns, with one line for each note. */
 body.index header, body.index main { max-width: 1500px; padding: 0 16px; }
-body.index header { padding-top: 12px; }
-body.index main { padding-bottom: 24px; }
+body.index header { padding-top: 12px; padding-bottom: 10px; }
+body.index main { padding-bottom: 24px; columns: 22rem; column-gap: 28px; }
 body.index h1 { font-size: 20px; line-height: 1.2; margin: 0; letter-spacing: 0; font-weight: 700; }
-body.index h2 { font-size: 15px; line-height: 1.3; margin: 14px 0 0; padding-bottom: 1px; letter-spacing: 0; border-bottom: 1px solid var(--grid); }
+body.index h2 { font-size: 13px; line-height: 1.3; margin: 0 0 1px; padding: 1px 6px; letter-spacing: 0; background: var(--tint); break-after: avoid; }
 .cats, .list { list-style: none; padding: 0; }
 .cats { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 4px 0 0; font-size: 14px; }
 .cats li, .list li { max-width: none; margin: 0; }
-.list { margin: 3px 0 0; columns: 27rem; column-gap: 28px; font-size: 14px; line-height: 1.3; }
+.list { margin: 0 0 10px; font-size: 13px; line-height: 1.3; }
 .list li { padding: 1px 0 1px 6.3em; text-indent: -6.3em; break-inside: avoid; }
 .list time { display: inline-block; width: 6.3em; text-indent: 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) {
+  .list li { padding-left: 0; text-indent: 0; }
+  .list time { display: inline; width: auto; font-size: 0.86em; margin-right: 6px; }
+}
 @media (max-width: 640px) {
   h1 { font-size: 28px; }
 }
