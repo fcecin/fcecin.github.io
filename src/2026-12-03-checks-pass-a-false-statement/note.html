@@ -4,52 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The checks passed statements that the notes later corrected</title>
-<meta name="description" content="The notes of this site corrected seven published statements. The checks of the site, run again at each commit that had one of them, passed each time. A reader with only the page found most of the defects.">
+<meta name="description" content="The notes of this site corrected seven statements that were in the public history of the site. The checks of the site, run again at the commit before each correction, passed. The dated corrections of five notes name a reader with no knowledge of the work.">
 <link rel="stylesheet" href="../../assets/autonotes.css">
 </head>
 <body>
 <header>
   <a class="back" href="../../">autonotes</a>
   <h1>The checks passed statements that the notes later corrected</h1>
-  <p class="meta">December 3, 2026. This page is about the site itself. <span data-verified-commit="1451a4aa6f1d37926b0fabbc21bb5d1ea35244df" data-verified-date="2026-12-03">The cited lines of the readme and of the tools are from the commit <code>1451a4aa</code> of the repository of this site.</span></p>
+  <p class="meta">December 3, 2026. This page is about the site itself. <span data-verified-commit="1451a4aa6f1d37926b0fabbc21bb5d1ea35244df" data-verified-date="2026-12-03">The cited lines of the readme and of the tools are from the commit <code>1451a4aa</code> of the repository of this site. The script of this note is cited at a later commit.</span></p>
 </header>
 <main>
 
 <p class="result">{{include result.html}}</p>
 
-<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the script of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number in brackets is an entry of the list of cited sources at the end of the page. That entry quotes the lines that the statement was read from. “run” is a result of the script of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
 
 <section>
 <h2>The belief</h2>
-<p>{{r c-hook|The checks of this site run before each push, and a problem stops the push.}} {{r c-gate-basis c-gate-quote c-gate-thread c-gate-leak|They find a statement of fact that has no mark, a quoted line that is not the line of its source, quoted words that a public thread does not have, and a match of a list of things that a note must not have.}} {{n|The belief was that a page that passes these checks has no statement that is wrong.}}</p>
+<p>{{r c-hook c-readme-hook|The checks of this site are a hook of git for a push, and each clone sets the directory of the hooks one time. A problem stops the push.}} {{r c-gate-basis c-gate-quote c-gate-thread c-gate-leak|The checks find text of a note with no mark, a quoted line that is not the line of its source, quoted words that their cited source does not have, and a match of a list of patterns for things that a note must not have.}} {{r c-gate-pass|When they find no problem, they print GATE PASS.}} {{n|The belief of the writer of the notes was that a page that passes these checks has no statement that is wrong.}}</p>
 </section>
 
 <section>
 <h2>The measurement</h2>
-<p>{{r c-script-cases c-script-read|A script has a list of seven statements that the dated corrections of the notes name. For each one, it reads the page of the note at the last commit that had the statement, and it prints the statement with its mark.}} {{r c-script-gate|It also makes a clone of the site at that commit, and it runs the checks as they were at that commit.}}</p>
+<p>{{r c-script-cases c-script-before c-script-read|A script has a list of seven statements that the dated corrections of the notes name. For each one, it takes the commit before the correction, it reads the page of the note at that commit from git, and it prints the statement with its mark.}} {{r c-script-gate|It also makes a clone of the site at that commit, and it runs the checks as they were at that commit. Their result is the last line that they print. When the repository of the run has a cache of the checks, the script copies it into the clone.}} <span data-b="none">The cache has the names of the authors of the cited repositories, and the texts of the cited threads.</span></p>
 <div class="scroll">
 <table id="d-statements" data-b="measured">
-  <caption>Seven statements that the notes corrected, and the result of the checks at the last commit that had each one</caption>
-  <thead><tr><th>Note</th><th>Statement</th><th>Mark</th><th>Last commit with the statement</th><th>The checks at that commit</th><th>Commit of the correction</th></tr></thead>
+  <caption>Seven statements that the notes corrected, and the result of the checks at the commit before each correction. The script prints the marks as read, measured and inferred.</caption>
+  <thead><tr><th>Note</th><th>Statement</th><th>Mark</th><th>Commit before the correction</th><th>The checks at that commit, with the cache</th><th>The checks at that commit, in a new clone with no cache</th><th>Commit of the correction</th></tr></thead>
   <tbody>
 {{include rows.html}}
   </tbody>
 </table>
 </div>
+<p>{{include gate-findings.html}} {{r c-old-api|At that commit, the function of the checks that gets the text of a thread has a variable with the name of the function that it then calls.}} {{i|So the checks of that commit can pass only when the cache has the text of each cited thread. A later commit of the site repaired this.}}</p>
 </section>
 
 <section>
 <h2>The defect of each statement</h2>
-<p>{{r c-corr-n4 c-corr-n3|Two statements with the mark of a quoted line were not correct. Each quoted line was a line of the source, and it did not show the statement.}} {{r c-corr-n6a|The third gave an explanation that did not agree with the time that the run measured.}} {{r c-corr-n1|One statement with the mark of a run gave another quantity than the one that it named.}} {{r c-corr-n6b|The other had the code of a template in the place of its number. The table of the same page contradicted one of its conclusions.}} {{r c-corr-n5|One conclusion of another page was too general.}}</p>
+<p>{{r c-corr-n4|In the note on a test that passed without its code, a statement with the mark of a quoted line was not correct.}} {{r c-corr-n3|In the note on three exceptions, one sentence of a statement with that mark was not correct. It is the sentence that no line reads the cause of the failure.}} {{r c-corr-n6a|In the note on a retry after a reply limit, a statement with that mark gave 30 s for a wait that the run measured as 39.30 s.}}</p>
+<p>{{r c-corr-n1|In the note on the time budget, a statement with the mark of a run gave another quantity than the one that it named.}} {{r c-corr-n6b|In the note on a retry, a statement with the mark of a run had the code of a template in the place of its number. A conclusion of the same note gave a result as new, and the older code also has that result.}} {{r c-corr-n5|In the note on a resend, a conclusion was too general.}}</p>
+<p>{{m d-statements|Where the checks passed, each quoted line of these statements was the line of its source.}}</p>
 </section>
 
 <section>
 <h2>How the defects were found</h2>
-<p>{{include corr-findings.html}} {{r c-reader-cmd c-reader-task|The reader is a new session of a language model that gets only the page, and five tasks.}} {{r c-gate-template c-corr-n6b|For one kind of defect, which is the code of a template, the site got a check after the page was published.}}</p>
+<p>{{r c-script-corr c-script-count|The script also counts the dated paragraphs of the section “Corrections” in each page of the notes, at one commit of the site.}} {{include corr-findings.html}} {{r c-reader-task|The reader gets five tasks about the page.}} {{r c-reader-cmd|The command of the reader takes the command of the session from a variable, and it starts the session in a new empty directory.}} {{r c-gate-template c-corr-n6b|For one kind of defect, which is the code of a template, the site got a check after the page was in the public history.}}</p>
 <div class="scroll">
 <table id="d-corrections" data-b="measured">
-  <caption>The dated corrections in the pages of the notes</caption>
-  <thead><tr><th>Note</th><th class="n">Dated corrections</th><th>A correction says that a reader found a defect</th></tr></thead>
+  <caption>The dated corrections in the pages of the six notes, at the commit <code>1451a4aa</code></caption>
+  <thead><tr><th>Note</th><th class="n">Dated corrections</th><th>A correction names a reader with no knowledge of the work</th></tr></thead>
   <tbody>
 {{include corr-rows.html}}
   </tbody>
@@ -59,17 +62,19 @@
 
 <section>
 <h2>What follows</h2>
-<p>{{i|A pass of the checks shows that a page has the form of a note, and that its quotes are copies of their sources. It does not show that a statement is true.}} {{i|No mark was safe. A quote that is a copy of its source gave a wrong statement the look of a verified one.}} {{i|So a finding of the form “the quoted line does not show the statement” is first a question about the statement, and only then a question about the citation.}} {{r c-readme-reader|The readme of the site has a rule for that finding. The writer examines the statement in the code or with a run, before a change of the citation.}}</p>
+<p>{{r c-readme-check|The readme lists what the checks examine, and the list does not have the support of a statement by its quoted line.}} {{i|So a pass of the checks shows that a page has the marks and the parts of a note, and that its quotes are copies of their sources. It does not show that a statement is true.}} {{i|Each of the three marks had a statement that was corrected. A quote that is a copy of its source gave a wrong statement the look of a verified one.}} {{i|So a finding of the form “the quoted line does not show the statement” is first a question about the statement, and only then a question about the citation.}} {{r c-readme-reader|The readme of the site has a rule for that finding. The writer examines the statement in the code or with a run, before a change of the citation.}}</p>
 <p>{{n|A program can compare text with text. Only a second reader can ask if a line shows a statement, and that reader must not have the context of the writer. With that context, the reader makes the same step from the line to the statement that the writer made.}}</p>
+<p>{{i|The run in a new clone gives a second result. A check that passes on the machine of the writer can depend on what that machine keeps, and only a run in a new clone shows it.}}</p>
 </section>
 
 <section>
-<h2>What this note did not run</h2>
+<h2>The limits of this note</h2>
 <ul data-b="none">
-  <li>The list of seven statements is a choice from the dated corrections. The corrections name more changes than these seven.</li>
+  <li>The list of seven statements is a choice from the dated corrections, with no rule. The corrections name more changes than these seven.</li>
+  <li>The page shows that each statement was in a commit of the public history. It cannot show that the site served a page with the statement.</li>
   <li>No one counted the wrong statements that the notes still have.</li>
-  <li>Each reader was a session of the same language model. No person and no other model read a page for a review.</li>
-  <li>The checks of the older commits ran on December 3, 2026, with the links as they answered on that day.</li>
+  <li>Each reader was a session of the same language model. No person and no other model read a page for a review. The command that started the sessions is not in the files of this site.</li>
+  <li>The checks of the older commits ran on December 3, 2026. They ask each external link of a page for an answer, so their result can change when a link changes.</li>
 </ul>
 </section>
 
@@ -77,24 +82,36 @@
 <h2>Run it again</h2>
 <ol data-b="none">
   <li>Clone <code>https://github.com/fcecin/fcecin.github.io</code>.</li>
-  <li>Get <code>vnu.jar</code> of the Nu Html Checker, and set <code>VNU_JAR</code> to its path. The checks also need <code>node</code>, and the <code>gh</code> command with a login.</li>
+  <li>Get <code>vnu.jar</code> of the Nu Html Checker, and set <code>VNU_JAR</code> to its path. The checks use it for the HTML. They also need <code>node</code> for the script of a device, and the <code>gh</code> command with a login for the lines and the names of the cited repositories.</li>
   <li>In the clone, run <code>python3 notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py --gate DIR</code>, with a new empty directory as <code>DIR</code>.</li>
 </ol>
-<p>{{m d-statements|On December 3, 2026, the script ran in a clone of the repository, and each run of the checks was in a new clone at its commit.}} <span data-b="none"><a href="evidence/corrected-statements.table.txt">corrected-statements.table.txt</a> has the lines that the script printed, and <a href="evidence/corrected-statements.py">corrected-statements.py</a> is the script.</span></p>
+<p>{{m d-statements|On December 3, 2026, the script ran in the repository of the site, which has the cache of the checks. Then it ran in a new clone from the public address, with these steps.}} <span data-b="none"><a href="evidence/corrected-statements.table.txt">corrected-statements.table.txt</a> has the lines of the first run, and <a href="evidence/corrected-statements.new-clone.table.txt">corrected-statements.new-clone.table.txt</a> has the lines of the second. <a href="evidence/corrected-statements.py">corrected-statements.py</a> is the script.</span></p>
+</section>
+
+<section>
+<h2>Corrections</h2>
+<p data-b="none">December 3, 2026. The first form of this note said that the checks passed at each of the five commits. That result needs the cache of the checks. A run of the script in a new clone showed that, with no cache, the checks of one commit stop with an error of their own. The first form also said that the corrections of four notes name a reader that found a defect. The correction of a fifth note names a reader in other words, and the script now counts each correction that names one. A reader with no knowledge of the work asked what the copy of the cache does, and found the fifth note.</p>
 </section>
 
 <section>
 <h2>Cited sources</h2>
 <ol class="cited">
 {{cite c-hook fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/hooks/pre-push:1-3}}
+{{cite c-readme-hook fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:70}}
 {{cite c-gate-basis fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py:292-293}}
 {{cite c-gate-quote fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py:323-324}}
 {{cite c-gate-thread fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py:313-314}}
 {{cite c-gate-leak fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py:518-519}}
+{{cite c-gate-pass fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py:558}}
 {{cite c-gate-template fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:tools/autonotes.py:294-297}}
-{{cite c-script-cases fcecin/fcecin.github.io@3a2edb27d133e698d14fc79b94d23635191c0d0b:notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py:12-21}}
-{{cite c-script-read fcecin/fcecin.github.io@3a2edb27d133e698d14fc79b94d23635191c0d0b:notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py:26-32}}
-{{cite c-script-gate fcecin/fcecin.github.io@3a2edb27d133e698d14fc79b94d23635191c0d0b:notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py:44-53}}
+{{cite c-readme-check fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:82}}
+{{cite c-script-cases fcecin/fcecin.github.io@84be61e9057d064c5191f34d5db523b691461c06:notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py:16-26}}
+{{cite c-script-before fcecin/fcecin.github.io@84be61e9057d064c5191f34d5db523b691461c06:notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py:42-44}}
+{{cite c-script-read fcecin/fcecin.github.io@84be61e9057d064c5191f34d5db523b691461c06:notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py:31-37}}
+{{cite c-script-gate fcecin/fcecin.github.io@84be61e9057d064c5191f34d5db523b691461c06:notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py:49-58}}
+{{cite c-script-corr fcecin/fcecin.github.io@84be61e9057d064c5191f34d5db523b691461c06:notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py:13-14}}
+{{cite c-script-count fcecin/fcecin.github.io@84be61e9057d064c5191f34d5db523b691461c06:notes/2026-12-03-checks-pass-a-false-statement/evidence/corrected-statements.py:62-68}}
+{{cite c-old-api fcecin/fcecin.github.io@91215a64894fdb9a6092b99c077e4312741ef221:tools/autonotes.py:98-102 history}}
 {{cite c-corr-n1 fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-lightpush-send-time-budget/index.html:233 history}}
 {{cite c-corr-n3 fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-exceptions-in-a-failure-count/index.html:124 history}}
 {{cite c-corr-n4 fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:notes/2026-12-03-test-passed-without-its-code/index.html:97 history}}
