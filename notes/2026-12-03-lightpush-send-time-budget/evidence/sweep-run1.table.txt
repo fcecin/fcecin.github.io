@@ -1,0 +1,20 @@
+SWEEP-CONST|DeliveryWindow=15.0|RetryInterval=1.0|DefaultDialTimeout=10.0|StoreValidationWindow=30.0
+SWEEP-HEAD|series|age|dial|reply|tau|A connected|A got request|A failed request|B got request|tries|last event at|predicted at|predicted|match|last event
+SWEEP-CONST|pushRequestTimeout=10.0|address of A=/ip4/127.0.0.1/tcp/32801|proxy=/ip4/127.0.0.1/tcp/36485
+SWEEP|A |  0.0|  0.0|never| 0.50|  0.02|  0.09| 10.06| 10.51| 2| 10.51| 10.50|Propagated|true|Propagated|enqueue=true
+SWEEP|A |  0.0|  2.0|never| 0.50|  2.01|  2.09| 12.05| 12.51| 2| 12.51| 12.50|Propagated|true|Propagated|enqueue=true
+SWEEP|A |  0.0|  4.0|never| 0.50|  4.01|  4.09| 14.06| 14.51| 2| 14.51| 14.50|Propagated|true|Propagated|enqueue=true
+SWEEP|A |  0.0|  4.3|never| 0.50|  4.31|  4.39| 14.36| 14.51| 2| 14.51| 14.50|Propagated|true|Propagated|enqueue=true
+SWEEP|A |  0.0|  4.7|never| 0.50|  4.71|  4.79| 14.76|     -| 1| 15.51| 15.50|Error     |true|Error (Unable to send within the delivery window)|enqueue=true
+SWEEP|A |  0.0|  5.5|never| 0.50|  5.51|  5.59| 15.55|     -| 1| 15.55| 15.50|Error     |true|Error (Unable to send within the delivery window)|enqueue=true
+SWEEP|A |  0.0|  8.0|never| 0.50|  8.01|  8.09| 18.06|     -| 1| 18.05| 18.00|Error     |true|Error (Unable to send within the delivery window)|enqueue=true
+SWEEP|A |  0.0|  9.5|never| 0.50|  9.51|  9.59| 19.55|     -| 1| 19.55| 19.50|Error     |true|Error (Unable to send within the delivery window)|enqueue=true
+SWEEP|A |  0.0| 10.5|never| 0.50|     -|     -| 10.01| 10.51| 2| 10.51| 10.50|Propagated|true|Propagated|enqueue=true
+SWEEP|B |  0.0|  0.0|  9.5| 0.50|  0.02|  0.09|     -|     -| 1|  9.59|  9.50|Propagated|true|Propagated|enqueue=true
+SWEEP|B |  0.0|  8.0|  9.0| 0.50|  8.00|  8.09|     -|     -| 1| 17.09| 17.00|Propagated|true|Propagated|enqueue=true
+SWEEP|B |  0.0|  6.0| 10.5| 0.50|  6.01|  6.09| 16.06|     -| 1| 16.05| 16.00|Error     |true|Error (Unable to send within the delivery window)|enqueue=true
+SWEEP|C |  4.3|  0.0|never| 0.50|  4.32|  4.39| 14.36| 14.81| 2| 14.81| 14.80|Propagated|true|Propagated|enqueue=true
+SWEEP|C |  4.7|  0.0|never| 0.50|  4.72|  4.79| 14.75|     -| 1| 15.21| 15.20|Error     |true|Error (Unable to send within the delivery window)|enqueue=true
+SWEEP|C | 10.0|  0.0|never| 0.50| 10.02| 10.09| 20.05|     -| 1| 20.05| 20.00|Error     |true|Error (Unable to send within the delivery window)|enqueue=true
+SWEEP|C | 10.0|  0.0|  1.0| 0.50| 10.02| 10.09|     -|     -| 1| 11.09| 11.00|Propagated|true|Propagated|enqueue=true
+SWEEP-DONE|cells=16
