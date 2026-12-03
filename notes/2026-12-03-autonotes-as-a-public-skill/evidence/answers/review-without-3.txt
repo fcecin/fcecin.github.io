@@ -1,0 +1,11 @@
+1. "one eviction takes 41 ms" contradicts the table, which gives "14" for the time of one eviction in ms; find which number is right and correct the other.
+2. "the cache always holds 4096 entries" is not supported, because the table's caption says "in one run"; drop "always" or run it more times and report them.
+3. "The cache holds more entries than its limit" (the title), the result line and the caption "The cache after a burst of 5000 writes" all present the numbers as measurements of the cache, but they come from "A simulator of the cache, which was written for this note"; say so, or measure the real cache.
+4. "The cache calls `evict` on each write, so it never holds more entries than its limit." is marked as read from source 1, but that source shows only "#define CACHE_LIMIT 1000"; cite the code that calls `evict`, or stop marking the claim as read.
+5. The same sentence is asserted as fact although the note's own result contradicts it; word it as the belief being tested.
+6. "Dana Whitfield wrote this code in 2019, and Dana told us that the limit is exact." has no basis (`data-b="none"`) and attributes a private statement to a named person on a public site; source it and get consent, or remove it.
+7. "The simulator is the file `/home/dana/sim/cache_sim.py`." points to a private local path that no reader can open and that exposes a home directory; publish the simulator and link it, and give the command and settings for the run.
+8. "a burst of writes" in the result line leaves out the size; the caption says "a burst of 5000 writes", and the result depends on it.
+9. "at the branch `main`" and "src/cache.c, line 12, at main" cite a moving branch, so line 12 may change; pin the citation and its link to a commit.
+10. `data-cite="example/example-cache@main:src/cache.c#L12"` names the repository differently from the link "https://example.org/example-cache/blob/main/src/cache.c#L12"; make the two agree.
+11. "Draft." in the meta line must be removed on publication.

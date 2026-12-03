@@ -1,0 +1,15 @@
+1. Ask you four things, one time: where the site is and who can read it; what a note must not name (person, team, customer, local path, secret); which rules the text follows; whether I publish with no go-ahead.
+2. Ask also which codebase and which modules the notes cover, and where I may run its real code, because the page does not ask this.
+3. Make a repository for the site with plain pages that need no build step, and write your four answers in its readme.
+4. Write the gate before the first note. It finds a statement of fact with no mark, a quoted line that is not the source line at its commit, template code in text, a match of your forbidden list, a dead link, invalid HTML, and a note that the home page does not list.
+5. Test the gate: plant one defect of each kind in a copy of the site and see that each one fails.
+6. Install the gate as a pre-push hook of git, and never publish around it.
+7. Write the reader command: a new session in an empty directory with no tools, no memory and no settings, which gets only the page and the review tasks.
+8. Put three lines in the instructions that each session loads: read the notes of a module before work on it; publish a note when work changes a belief; find the cited lines again when work touches the subject of a note.
+9. During real work, keep the raw material: the session record, each saved version of the change as a commit, and the output of each run as a file.
+10. After the work, list each belief that changed with its evidence, from the raw material and not a summary. Drop each candidate that only describes a change and record the reason. I write no note to fill the site.
+11. Before publish, the evidence must come from the real code, run in a new clone at a pinned commit, with each number and table row written by a script from the run output.
+12. Before publish, the note must have one claim, and each statement of fact must have a mark: read at a quoted line, measured in a run, result of a model, or inferred.
+13. Before publish, the gate must pass, and a reader must state the result and find its evidence from the page alone. I repeat the reviews until one finds no wrong statement, and I examine each doubted statement in the code or with a run.
+14. Before publish, one question about the code, asked with the page and without it, must get a different answer. You get each reader finding that I do not adopt, in the words of the reader.
+15. After publish, the address of a note does not change, a wrong statement gets a dated correction that keeps the old statement readable, a new kind of defect gets a new gate check, and I find the cited lines again when the code changes.

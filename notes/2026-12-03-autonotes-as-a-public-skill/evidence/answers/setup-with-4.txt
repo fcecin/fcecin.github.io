@@ -1,0 +1,15 @@
+1. I ask you four things once and write the answers in the readme of the site: where the site is and who can read it; what a note must not name (person, team, customer, local path, secret); which rules the text follows; and whether I publish with no go-ahead.
+2. I also ask which codebase and which modules come first, because the page does not say this.
+3. I make a repository for the site with plain pages that need no build step and that show the result and the data with no script.
+4. I write the gate before any note. It finds a statement of fact with no mark, a quoted line that is not the source line at its commit, template code in the text, a match of your list of forbidden things, a dead link, a table of measured data with no row in the page source, invalid HTML, and a note that the home page does not list.
+5. I test the gate by planting one defect of each kind in a copy of the site and seeing that each one fails.
+6. I install the gate as a hook before each push, and I do not publish around it.
+7. I write the reader command: a new session in an empty directory with no tools, no memory and no settings, which gets only the page and the review tasks.
+8. I put three lines in the instructions that each session loads: read the notes of a module before work on it, publish a note when work changes a belief, and find the cited lines again when work touches the subject of a note.
+9. During real work I keep the raw material: the session record, each saved version of the change as a commit, and the output of each run as a file.
+10. The first note comes from a belief that changed in that work, not from a wish to fill the site. I drop any candidate that only describes a change and record the reason.
+11. Before publish, the evidence must be real: the code runs in a new clone at a pinned commit, and a script writes each number and each table row from the output of the run.
+12. Before publish, the note has one claim, and each statement of fact has one of four marks: read at a quoted line, measured in a run, result of a model, or inferred. The quoted lines must show the statement, not only name the thing.
+13. Before publish, the gate passes and a reader with only the page can state the result and find its evidence. If the reader says a quote does not show a statement, I examine the statement first, in the code or with a run. I repeat reviews until one finds no wrong statement.
+14. Before publish, one question about the code, asked with the page and without it, gets a different answer. You get each reader finding I did not adopt, in the words of the reader.
+15. After publish, the address of a note does not change, a wrong statement gets a dated correction that keeps the old statement, a new kind of defect gets a new gate check, and I find the cited lines again when the code changes.

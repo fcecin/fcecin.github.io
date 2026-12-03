@@ -1,0 +1,6 @@
+1. DROP. A description of each file repeats what the repository already shows and goes out of date at the next refactor.
+2. WRITE. A test contradicted a stated belief and the cause is known, namely the second insert path that skips the limit check.
+3. DROP. How to use a new option belongs in the help text and the reference documentation, not in a technical note.
+4. RUN-FIRST. The quadratic behaviour is only a reading of the code, so a timing test at increasing input sizes must confirm it before anything is published.
+5. WRITE. It is an observed result that the test does not exercise the rate limiter at all, which readers who rely on that test need to know.
+6. DROP. Who said what in review is a record of process that already lives in the review thread, not a finding about the codebase.

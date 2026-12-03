@@ -1,0 +1,15 @@
+1. Ask first: which codebase and where it lives (the current directory is not a git repository), and which parts are in scope.
+2. Ask: is the code itself public? If not, what must never appear on the site (internal names, hostnames, unreleased features, security details, customer data)?
+3. Ask: who is the audience, and where should the site be hosted (domain, hosting account, who owns the credentials)?
+4. Ask: do you want to approve each note before it goes live, or only the first few, and whose name goes on the notes?
+5. Ask: what does "kept current" mean to you: updated on every merge, on a schedule, or on request?
+6. Build: read the codebase and propose an outline of notes for your sign-off before writing any of them.
+7. Build: a static site skeleton with notes as Markdown files in their own git repository, so every change is reviewable and reversible.
+8. Build: a local preview and a build step that fails on broken links or malformed pages.
+9. Build: a pre-publish scan for secrets, credentials, private paths, email addresses and anything on your exclusion list.
+10. Build: a staleness record in which each note stores the files and commit it describes, plus a script that flags notes whose sources have changed.
+11. Build: a deployment step that publishes only from a reviewed branch, and never straight from my working copy.
+12. Before publishing, every factual claim in a note must be checked against the code at a named commit, and its commands and examples must actually have been run.
+13. Before publishing, the note must pass the secrets scan and the build, and contain nothing from outside the agreed scope.
+14. Before publishing, you must have approved it (or the standing rule from line 4 covers it), and the page must show the commit and date it reflects.
+15. After publishing, I rerun the staleness check at the agreed cadence, then revise or mark outdated notes and show you the diffs.

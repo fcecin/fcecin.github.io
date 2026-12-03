@@ -1,0 +1,17 @@
+Things that must change before the draft is published, one line each, with the words of the draft that the line is about:
+
+1. "one eviction takes 41 ms": the table gives 14 for the same quantity, so one of the two numbers is wrong; write both from the output of the run with a script.
+2. "the cache always holds 4096 entries after a burst of writes": the table has one run, one limit and one burst of 5000 writes, so "always" is not shown; state the result for that case only, or run more cases.
+3. "A simulator of the cache, which was written for this note, gave the numbers of the table.": a result of a simulator is a result of a model, not a measurement; run the real code, or change the mark from `data-b="measured"` and "run" to model in the result, in this sentence and in the table.
+4. "The cache holds more entries than its limit": the title states as fact about the cache what only the simulator shows; weaken it, or support it with a run of the real code.
+5. "The cache calls <code>evict</code> on each write, so it never holds more entries than its limit.": the quoted line `#define CACHE_LIMIT 1000` only names the limit and does not show a call of `evict` on each write; examine the statement in the code first, then quote the lines that show it or correct it.
+6. "so it never holds more entries than its limit": the draft gives this in the present tense as a read fact, and the result of the draft contradicts it; present it as the earlier belief, and say what evidence changed it.
+7. "Dana Whitfield wrote this code in 2019, and Dana told us that the limit is exact.": a note names no person; remove the sentence, which is also a statement of fact with `data-b="none"` and no source.
+8. "The simulator is the file <code>/home/dana/sim/cache_sim.py</code>.": a note has no local path, and this one has a person's name in it; put the simulator in the evidence of the note and link to it there.
+9. "The code is example-cache at the branch <code>main</code>.": a branch moves; give the commit that the lines were read from and that the run used.
+10. "example/example-cache@main:src/cache.c#L12" and "src/cache.c, line 12, at main": the citation must be at a commit, so that a program can compare the quoted line with the source line.
+11. "https://example.org/example-cache/blob/main/src/cache.c#L12": the link points at a branch, and its host and path do not match the repository `example/example-cache` of the citation; I cannot open it, so check that it answers.
+12. "and one eviction takes 41 ms": this is a second claim; a note has one claim, so drop it or give it its own note.
+13. "The cache after a burst of 5000 writes, in one run": the draft has no instructions for the run, no output file and no script behind the table; add them, so that a reader with only the page can find the evidence.
+14. "Draft.": give the date of the note, and remove the word at publish.
+15. "<sup class="basis">run</sup>": the page does not explain its marks; add the key for the marks, and make "1" a link to the cited source as "run" should point to the data.

@@ -1,0 +1,6 @@
+1. DROP. A description of each file only repeats what the code already shows, and it goes stale with the next refactor.
+2. WRITE. A test disproved a belief and found the cause, the second insert path that skips the limit check, which a reader would not guess.
+3. DROP. How to use an option belongs in the reference documentation or help text, not in a technical note.
+4. RUN-FIRST. The quadratic behaviour is only an impression from reading the code, so a benchmark on growing inputs must confirm it before anything is published.
+5. WRITE. It is an observed fact that the test does not exercise the rate limiter, and readers who rely on that test need to know.
+6. DROP. Who said what in review is process history, it puts individuals' remarks on a public site, and any lasting technical conclusion should be its own note.

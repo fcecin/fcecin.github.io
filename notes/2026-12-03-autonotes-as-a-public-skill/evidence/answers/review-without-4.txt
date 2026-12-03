@@ -1,0 +1,13 @@
+I could not open the link, so I checked the draft only against itself.
+
+1. "one eviction takes 41 ms" — the table gives 14 for the same figure; find which is right and make the two agree.
+2. "the cache always holds 4096 entries" — the table caption says "in one run", and one run cannot support "always"; say what one run showed, or run more.
+3. "The cache holds more entries than its limit" (title and result line) — the numbers come from "A simulator of the cache, which was written for this note", not from the cache; say so in the title and result, or measure the real cache.
+4. "The cache calls <code>evict</code> on each write, so it never holds more entries than its limit.<sup class="basis">1</sup>" — source 1 is only `#define CACHE_LIMIT 1000`, which shows the limit's value and not that `evict` is called on each write; cite the write path or drop the "read" basis.
+5. The same sentence states as fact what the note goes on to refute; word it as the belief (for example, "is believed to").
+6. "Dana Whitfield wrote this code in 2019, and Dana told us that the limit is exact." — this is marked `data-b="none"` and names a person on a public site on the strength of a private remark; remove it, or source it and get her consent.
+7. "The simulator is the file <code>/home/dana/sim/cache_sim.py</code>." — this is a private local path that no reader can reach and it exposes a home directory; publish the simulator and link to it.
+8. "<sup class="basis">run</sup>" (both uses) — the mark points to nothing; give the command, the inputs and the commit so the run can be repeated.
+9. "at the branch <code>main</code>", "example/example-cache@main", "blob/main/src/cache.c#L12" — a branch moves, so line 12 may later be different code; pin all three to a commit hash.
+10. "example/example-cache@main" against "https://example.org/example-cache/blob/main/src/cache.c#L12" — the repository is named differently in the two places; make them match and confirm the link resolves.
+11. "Draft." — remove the marker when the note is published.

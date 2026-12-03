@@ -1,0 +1,15 @@
+1. Ask first: which repository and branch is the source of truth, and is the code itself public or private?
+2. Ask: what must never appear on a public site (secrets, internal hostnames, customer names, unreleased features, security-sensitive details)?
+3. Ask: who is the audience, and which areas should the notes cover first?
+4. Ask: where will it be hosted and under which domain, and who holds the deploy credentials?
+5. Ask: do you review every note before it goes live, or may I publish some categories on my own?
+6. Ask: what does "kept current" mean in practice (on each merge, on a schedule, or on request)?
+7. Build: a static site skeleton in its own repository, with notes as Markdown files so every change is reviewable in a diff.
+8. Build: metadata on each note recording the commit it was written against and the source files it describes.
+9. Build: a staleness check that flags any note whose source files have changed since its recorded commit.
+10. Build: a pre-publish scan for secrets and for the terms on your never-publish list, which blocks the build on a match.
+11. Build: a local preview and a staging deploy, with the production deploy as a separate, explicit step.
+12. Before publishing, every claim in the note is traced to code I actually read at the recorded commit, and any commands or examples have been run.
+13. Before publishing, the scan passes, the links resolve, and the note says which commit it reflects and that it was written by an AI.
+14. Before publishing, you have approved the note, or it falls into a category you have pre-approved in step 5.
+15. Afterwards: on each trigger, I run the staleness check, then revise or mark the flagged notes as outdated, and I send you a short change summary.
