@@ -1,0 +1,112 @@
+RUN|cbed6963|master
+SEND-HEAD|send|requests to W|connections that the silent peers accepted|attempts|last event at|last event
+SEND|1|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|2|0|2|2| 20.50|Error (Unable to send within the delivery window)
+SEND|3|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|4|0|2|2| 20.50|Error (Unable to send within the delivery window)
+SEND|5|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|6|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|7|1|0|1|  0.00|Propagated
+SEND|8|0|2|2| 20.50|Error (Unable to send within the delivery window)
+SEND|9|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|10|1|1|2| 10.51|Propagated
+SEND|11|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|12|1|1|2| 10.51|Propagated
+SEND|13|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|14|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|15|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|16|1|0|1|  0.00|Propagated
+SEND|17|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|18|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|19|1|1|2| 10.51|Propagated
+SEND|20|1|1|2| 10.51|Propagated
+SEND|21|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|22|1|0|1|  0.00|Propagated
+SEND|23|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|24|1|0|1|  0.00|Propagated
+SEND-DONE|sends=24
+RUN-TESTS|tests run 1, OK 1, FAILED 0
+RUN|7730fcac|the third of the four proposed commits, first run
+SEND-HEAD|send|requests to W|connections that the silent peers accepted|attempts|last event at|last event
+SEND|1|1|1|2| 10.51|Propagated
+SEND|2|1|0|1|  0.00|Propagated
+SEND|3|1|1|2| 10.51|Propagated
+SEND|4|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|5|1|1|2| 10.51|Propagated
+SEND|6|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|7|1|0|1|  0.00|Propagated
+SEND|8|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|9|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|10|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|11|1|1|2| 10.51|Propagated
+SEND|12|1|0|1|  0.00|Propagated
+SEND|13|1|0|1|  0.00|Propagated
+SEND|14|1|1|2| 10.51|Propagated
+SEND|15|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|16|1|1|2| 10.51|Propagated
+SEND|17|1|1|2| 10.51|Propagated
+SEND|18|1|0|1|  0.00|Propagated
+SEND|19|1|1|2| 10.51|Propagated
+SEND|20|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|21|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|22|1|1|2| 10.51|Propagated
+SEND|23|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|24|1|1|2| 10.51|Propagated
+SEND-DONE|sends=24
+RUN-TESTS|tests run 1, OK 1, FAILED 0
+RUN|7730fcac|the third of the four proposed commits, second run
+SEND-HEAD|send|requests to W|connections that the silent peers accepted|attempts|last event at|last event
+SEND|1|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|2|1|0|1|  0.00|Propagated
+SEND|3|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|4|1|1|2| 10.51|Propagated
+SEND|5|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|6|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|7|1|0|1|  0.00|Propagated
+SEND|8|1|0|1|  0.00|Propagated
+SEND|9|1|1|2| 10.51|Propagated
+SEND|10|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|11|1|1|2| 10.51|Propagated
+SEND|12|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|13|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|14|1|0|1|  0.00|Propagated
+SEND|15|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|16|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|17|1|0|1|  0.00|Propagated
+SEND|18|1|1|2| 10.51|Propagated
+SEND|19|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|20|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|21|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|22|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|23|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND|24|0|2|2| 20.51|Error (Unable to send within the delivery window)
+SEND-DONE|sends=24
+RUN-TESTS|tests run 1, OK 1, FAILED 0
+RUN|a938b589|the head of the four proposed commits
+SEND-HEAD|send|requests to W|connections that the silent peers accepted|attempts|last event at|last event
+SEND|1|1|0|1|  0.00|Propagated
+SEND|2|1|0|1|  0.00|Propagated
+SEND|3|1|0|1|  0.00|Propagated
+SEND|4|1|0|1|  0.00|Propagated
+SEND|5|1|0|1|  0.00|Propagated
+SEND|6|1|0|1|  0.00|Propagated
+SEND|7|1|0|1|  0.00|Propagated
+SEND|8|1|0|1|  0.00|Propagated
+SEND|9|1|0|1|  0.00|Propagated
+SEND|10|1|0|1|  0.00|Propagated
+SEND|11|1|0|1|  0.00|Propagated
+SEND|12|1|0|1|  0.00|Propagated
+SEND|13|1|0|1|  0.00|Propagated
+SEND|14|1|0|1|  0.00|Propagated
+SEND|15|1|0|1|  0.00|Propagated
+SEND|16|1|0|1|  0.00|Propagated
+SEND|17|1|0|1|  0.00|Propagated
+SEND|18|1|0|1|  0.00|Propagated
+SEND|19|1|0|1|  0.00|Propagated
+SEND|20|1|0|1|  0.00|Propagated
+SEND|21|1|0|1|  0.00|Propagated
+SEND|22|1|0|1|  0.00|Propagated
+SEND|23|1|0|1|  0.00|Propagated
+SEND|24|1|0|1|  0.00|Propagated
+SEND-DONE|sends=24
+RUN-TESTS|tests run 1, OK 1, FAILED 0
