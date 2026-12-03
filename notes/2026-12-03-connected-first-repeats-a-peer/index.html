@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connected peers first makes each retry select the same peer</title>
+<meta name="description" content="With connected peers first, selectPeer returned the one connected peer in 1000 of 1000 selections, and a connected peer that failed each request got each attempt of a send. A record of the failed request repaired it.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>Connected peers first makes each retry select the same peer</h1>
+  <p class="meta">December 3, 2026. The code is logos-delivery. The test ran at three commits. <code>cbed6963</code> is <code>master</code>. <code>a73b1746</code> is the first saved version of a proposed change, which returns connected peers first. <code>a938b589</code> is the head of the current form of the change, which is four smaller changes. <span data-verified-commit="415fd36b295918d8de12403d09ed6c370f97c5b5" data-verified-date="2026-12-03">On December 3, 2026, each cited line of <code>master</code> had the same text at the newer head of <code>master</code>, <code>415fd36b</code>.</span></p>
+</header>
+<main>
+
+<p class="result"><span data-b="measured" data-d="d-order">With one connected lightpush peer and four others, <code>selectPeer</code> returned the connected peer in 210 of 1000 selections on <code>master</code>, and in 1000 of 1000 with connected peers first.<sup class="basis"><a href="#d-order">run</a></sup></span> <span data-b="measured" data-d="d-sends">With connected peers first and no record of a failed request, a connected peer that failed each request got each of the 16 attempts of a send, and 8 of 8 sends failed. With the record, 8 of 8 sends went to another peer at the second attempt.<sup class="basis"><a href="#d-sends">run</a></sup></span></p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<p data-b="none">Lightpush is the protocol with which a node asks a service node to publish its message. A send makes one attempt, and then one attempt at each tick of a retry loop, until a lightpush peer accepts the message or the message is 15 s old.</p>
+
+<section>
+<h2>The random order</h2>
+<p><span data-b="read" data-c="c-shuffle c-first">On <code>master</code>, <code>selectPeers</code> returns the peers of a protocol in a random order, and <code>selectPeer</code> returns the first one.<sup class="basis"><a href="#c-shuffle">1</a>, <a href="#c-first">2</a></sup></span> <span data-b="read" data-c="c-issue">An issue of the project says that the selection can then return a peer that the node never reached, and that a dial with no answer uses up to 10 s of the 15 s of a send.<sup class="basis"><a href="#c-issue">3</a></sup></span> <span data-b="read" data-c="c-issue">The issue proposes to return connected peers first.<sup class="basis"><a href="#c-issue">3</a></sup></span></p>
+</section>
+
+<section>
+<h2>The belief</h2>
+<p><span data-b="read" data-c="c-v1-rank">The first version of the change orders the peers in three groups. Connected peers are first, then the peers that the node can dial, then the peers in a dial backoff.<sup class="basis"><a href="#c-v1-rank">4</a></sup></span> <span data-b="none">The belief was that this order only removes dials.</span> <span data-b="read" data-c="c-review-note">The text of that version had a note that a connected peer that fails each request is still first.<sup class="basis"><a href="#c-review-note">6</a></sup></span> <span data-b="none">The note was there as a limit of the change, and not as a fault.</span></p>
+<p><span data-b="read" data-c="c-review c-review-regression">A review of the first version called it a regression. With the new order the selection is the same each time while one peer is connected, so a retry no longer goes to another peer.<sup class="basis"><a href="#c-review">5</a>, <a href="#c-review-regression">7</a></sup></span></p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p><span data-b="read" data-c="c-test-order">The test counts which peer <code>selectPeer</code> returns in 1000 selections. The client knows one connected lightpush peer and four lightpush peers with no connection.<sup class="basis"><a href="#c-test-order">8</a></sup></span></p>
+<div class="scroll">
+<table id="d-order" data-b="measured">
+  <caption>Selections that return the connected peer, of 1000</caption>
+  <thead><tr><th>Commit</th><th>Order</th><th class="n">Before a failed request</th><th class="n">After a failed request to the connected peer</th></tr></thead>
+  <tbody>
+    <tr><td><code>cbed6963</code></td><td>Random</td><td class="n">210</td><td class="n">The code has no record of a failed request</td></tr>
+    <tr><td><code>a73b1746</code></td><td>Connected peers first</td><td class="n">1000</td><td class="n">The code has no record of a failed request</td></tr>
+    <tr><td><code>a938b589</code></td><td>Connected peers first, and a failed peer after the others</td><td class="n">1000</td><td class="n">0</td></tr>
+  </tbody>
+</table>
+</div>
+<p><span data-b="read" data-c="c-test-send">The test then runs eight sends through the real send service at each commit. Peer A is connected, and its lightpush handler answers each request with the error of a service that has no relay peer. Peer B has no connection, and it accepts each request.<sup class="basis"><a href="#c-test-send">9</a></sup></span></p>
+<div class="scroll">
+<table id="d-sends" data-b="measured">
+  <caption>Eight sends at each commit. “At” is in seconds after the send.</caption>
+  <thead><tr><th>Commit</th><th class="n">Send</th><th class="n">Requests to A</th><th class="n">Requests to B</th><th class="n">Attempts</th><th>Last event</th><th class="n">At</th></tr></thead>
+  <tbody>
+    <tr><td><code>cbed6963</code></td><td class="n">1</td><td class="n">0</td><td class="n">1</td><td class="n">1</td><td>Propagated</td><td class="n">0.00</td></tr>
+    <tr><td><code>cbed6963</code></td><td class="n">2</td><td class="n">2</td><td class="n">1</td><td class="n">3</td><td>Propagated</td><td class="n">1.50</td></tr>
+    <tr><td><code>cbed6963</code></td><td class="n">3</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+    <tr><td><code>cbed6963</code></td><td class="n">4</td><td class="n">2</td><td class="n">1</td><td class="n">3</td><td>Propagated</td><td class="n">1.50</td></tr>
+    <tr><td><code>cbed6963</code></td><td class="n">5</td><td class="n">3</td><td class="n">1</td><td class="n">4</td><td>Propagated</td><td class="n">2.51</td></tr>
+    <tr><td><code>cbed6963</code></td><td class="n">6</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+    <tr><td><code>cbed6963</code></td><td class="n">7</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.51</td></tr>
+    <tr><td><code>cbed6963</code></td><td class="n">8</td><td class="n">4</td><td class="n">1</td><td class="n">5</td><td>Propagated</td><td class="n">3.51</td></tr>
+    <tr><td><code>a73b1746</code></td><td class="n">1</td><td class="n">16</td><td class="n">0</td><td class="n">16</td><td>Error</td><td class="n">15.51</td></tr>
+    <tr><td><code>a73b1746</code></td><td class="n">2</td><td class="n">16</td><td class="n">0</td><td class="n">16</td><td>Error</td><td class="n">15.51</td></tr>
+    <tr><td><code>a73b1746</code></td><td class="n">3</td><td class="n">16</td><td class="n">0</td><td class="n">16</td><td>Error</td><td class="n">15.51</td></tr>
+    <tr><td><code>a73b1746</code></td><td class="n">4</td><td class="n">16</td><td class="n">0</td><td class="n">16</td><td>Error</td><td class="n">15.51</td></tr>
+    <tr><td><code>a73b1746</code></td><td class="n">5</td><td class="n">16</td><td class="n">0</td><td class="n">16</td><td>Error</td><td class="n">15.51</td></tr>
+    <tr><td><code>a73b1746</code></td><td class="n">6</td><td class="n">16</td><td class="n">0</td><td class="n">16</td><td>Error</td><td class="n">15.51</td></tr>
+    <tr><td><code>a73b1746</code></td><td class="n">7</td><td class="n">16</td><td class="n">0</td><td class="n">16</td><td>Error</td><td class="n">15.51</td></tr>
+    <tr><td><code>a73b1746</code></td><td class="n">8</td><td class="n">16</td><td class="n">0</td><td class="n">16</td><td>Error</td><td class="n">15.51</td></tr>
+    <tr><td><code>a938b589</code></td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+    <tr><td><code>a938b589</code></td><td class="n">2</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+    <tr><td><code>a938b589</code></td><td class="n">3</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+    <tr><td><code>a938b589</code></td><td class="n">4</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+    <tr><td><code>a938b589</code></td><td class="n">5</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+    <tr><td><code>a938b589</code></td><td class="n">6</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+    <tr><td><code>a938b589</code></td><td class="n">7</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+    <tr><td><code>a938b589</code></td><td class="n">8</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+  </tbody>
+</table>
+</div>
+<p><span data-b="measured" data-d="d-sends">On <code>master</code>, each attempt went to A or to B at random, and each of the 8 sends propagated, after 1 to 5 attempts.<sup class="basis"><a href="#d-sends">run</a></sup></span> <span data-b="measured" data-d="d-sends">With the first version of the change, each of the 8 sends made 16 requests to A and none to B. Each send ended at 15.51 s with the error “Unable to send within the delivery window”.<sup class="basis"><a href="#d-sends">run</a></sup></span> <span data-b="measured" data-d="d-sends">With the current form, each send made one request to A and one to B, and it propagated at 0.50 s, which is the first tick of the retry loop.<sup class="basis"><a href="#d-sends">run</a></sup></span></p>
+<p><span data-b="read" data-c="c-test-edge">The client of these sends is an Edge node, which has no relay.<sup class="basis"><a href="#c-test-edge">10</a></sup></span> <span data-b="measured" data-d="d-core">With a client in the Core mode, the same test at the first version gave another result. Each of the 8 sends propagated, after 2 to 4 attempts.<sup class="basis"><a href="#d-core">run</a></sup></span> <span data-b="inferred">A Core node connects to the peers that it knows for relay. So B also got a connection in the first second, and the selection had two connected peers.<sup class="basis">inferred</sup></span> <span data-b="none">The fault of the first version is thus for a node that connects to a peer only when it sends, which is an Edge node.</span></p>
+<div class="scroll">
+<table id="d-core" data-b="measured">
+  <caption>Eight sends at <code>a73b1746</code> with a client in the Core mode</caption>
+  <thead><tr><th class="n">Send</th><th class="n">Requests to A</th><th class="n">Requests to B</th><th class="n">Attempts</th><th>Last event</th><th class="n">At</th></tr></thead>
+  <tbody>
+    <tr><td class="n">1</td><td class="n">2</td><td class="n">1</td><td class="n">3</td><td>Propagated</td><td class="n">1.50</td></tr>
+    <tr><td class="n">2</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.51</td></tr>
+    <tr><td class="n">3</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+    <tr><td class="n">4</td><td class="n">2</td><td class="n">1</td><td class="n">3</td><td>Propagated</td><td class="n">1.50</td></tr>
+    <tr><td class="n">5</td><td class="n">3</td><td class="n">1</td><td class="n">4</td><td>Propagated</td><td class="n">2.50</td></tr>
+    <tr><td class="n">6</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+    <tr><td class="n">7</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+    <tr><td class="n">8</td><td class="n">1</td><td class="n">1</td><td class="n">2</td><td>Propagated</td><td class="n">0.50</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>The repair is a record of the peer that failed</h2>
+<p><span data-b="none">An order that is the same each time needs a memory.</span> <span data-b="read" data-c="c-record c-hasfailed c-backoff">In the current form of the change, a client records a failed request to a peer, and the record holds for 5 min.<sup class="basis"><a href="#c-record">11</a>, <a href="#c-hasfailed">12</a>, <a href="#c-backoff">13</a></sup></span> <span data-b="read" data-c="c-order"><code>selectPeers</code> moves the peers with a failed request after the others, between the two steps for the connection.<sup class="basis"><a href="#c-order">14</a></sup></span> <span data-b="read" data-c="c-lp-record">The lightpush client records a failed request when the error is not an error of the request.<sup class="basis"><a href="#c-lp-record">15</a></sup></span></p>
+<p><span data-b="read" data-c="c-store-rank">The Store client of <code>master</code> already has the two parts together. It returns the connected Store peers first, and the peers that failed a query a short time ago last.<sup class="basis"><a href="#c-store-rank">16</a></sup></span> <span data-b="none">The first version of the change took the first part of that rule.</span></p>
+<p><span data-b="read" data-c="c-pr-record c-pr-order">The current form has the record as the first of its four changes, and connected peers first as the last.<sup class="basis"><a href="#c-pr-record">17</a>, <a href="#c-pr-order">18</a></sup></span> <span data-b="inferred">So no state of <code>master</code> can have connected peers first with no record of a failed request.<sup class="basis">inferred</sup></span></p>
+</section>
+
+<section>
+<h2>Callers that keep the random order</h2>
+<p><span data-b="read" data-c="c-px c-rdv c-resume c-sync">Four callers set the parameter <code>preferConnected</code> to false. They are the peer exchange request, the rendezvous registration, Store resume and Store sync.<sup class="basis"><a href="#c-px">19</a>, <a href="#c-rdv">20</a>, <a href="#c-resume">21</a>, <a href="#c-sync">22</a></sup></span> <span data-b="read" data-c="c-pr-order">The text of the change gives the reason. A random peer lets the node learn peers from a peer exchange peer that it has no connection to, and the other three record no failed request.<sup class="basis"><a href="#c-pr-order">18</a></sup></span></p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The peers of the test are on one machine, and a request to a connected peer ends in some milliseconds.</li>
+  <li>Each count of 1000 selections ran one time.</li>
+  <li>No test ran the filter loop of an Edge node, which also selects in a loop.</li>
+  <li>No test ran a configured lightpush peer, which is the first choice also after a failed request to it.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Clone <code>https://github.com/fcecin/logos-delivery</code>, and check out one of the three commits. They are <code>cbed6963e9f6e9eba73c0b43ff3bbe90291f7786</code>, <code>a73b1746890c64952dcd5fc4377d4a9e451d3df7</code> and <code>a938b589f419f7571de69d461aac4debfb4a0fef</code>.</li>
+  <li>Copy <a href="evidence/test_note_selection_order.nim">test_note_selection_order.nim</a> to <code>tests/messaging/</code>.</li>
+  <li>Run <code>POSTGRES=1 make test tests/messaging/test_note_selection_order.nim</code>. The test prints one line for each result, and it asserts nothing.</li>
+</ol>
+<p><span data-b="measured" data-d="d-sends">On December 3, 2026, these steps ran in a new clone of the repository, with one checkout for each commit.<sup class="basis"><a href="#d-sends">run</a></sup></span> <span data-b="measured" data-d="d-core">The run in the Core mode used the same test with the default mode of the test configuration.<sup class="basis"><a href="#d-core">run</a></sup></span> <span data-b="none"><a href="evidence/selection-order.table.txt">selection-order.table.txt</a> has the lines that the test printed.</span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-shuffle" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/peer_manager/peer_manager.nim#L281"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/peer_manager/peer_manager.nim#L281">peer_manager.nim, line 281</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  shuffle(peers)</code></pre></li>
+<li id="c-first" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/node/peer_manager/peer_manager.nim#L311-315"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/node/peer_manager/peer_manager.nim#L311-L315">peer_manager.nim, lines 311 to 315</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  let peers = pm.selectPeers(proto, shard)
+  if peers.len &gt; 0:
+    trace "Got peer from peerstore",
+      peerId = peers[0].peerId, multi = peers[0].addrs, protocol = proto
+    return Opt.some(peers[0])</code></pre></li>
+<li id="c-issue" data-ref="https://github.com/logos-messaging/logos-delivery/issues/4851"><a href="https://github.com/logos-messaging/logos-delivery/issues/4851">The issue</a>: <q>dialing a peer that does not answer takes up to</q></li>
+<li id="c-v1-rank" data-cite="fcecin/logos-delivery@a73b1746890c64952dcd5fc4377d4a9e451d3df7:logos_delivery/waku/node/peer_manager/peer_manager.nim#L280-285" data-history="1"><a href="https://github.com/fcecin/logos-delivery/blob/a73b1746890c64952dcd5fc4377d4a9e451d3df7/logos_delivery/waku/node/peer_manager/peer_manager.nim#L280-L285">peer_manager.nim, lines 280 to 285</a>, at <code>a73b1746</code> of <code>fcecin/logos-delivery</code><pre><code>proc selectionRank(pm: PeerManager, peerId: PeerId): PeerSelectionRank =
+  if pm.switch.isConnected(peerId):
+    return PeerSelectionRank.Connected
+  if pm.canBeConnected(peerId):
+    return PeerSelectionRank.Dialable
+  return PeerSelectionRank.InBackoff</code></pre></li>
+<li id="c-review" data-ref="https://github.com/logos-messaging/logos-delivery/pull/4856"><a href="https://github.com/logos-messaging/logos-delivery/pull/4856">The review of the first version</a>: <q>is deterministic while one peer is connected, so the send path never rotates peers any more</q></li>
+<li id="c-review-note" data-ref="https://github.com/logos-messaging/logos-delivery/pull/4856"><a href="https://github.com/logos-messaging/logos-delivery/pull/4856">The same review, on the note of the first version</a>: <q>A connected peer that fails each request is still first</q></li>
+<li id="c-review-regression" data-ref="https://github.com/logos-messaging/logos-delivery/pull/4856"><a href="https://github.com/logos-messaging/logos-delivery/pull/4856">The same review</a>: <q>I think this is a regression for the delivery service</q></li>
+<li id="c-test-order" data-cite="fcecin/fcecin.github.io@fd6a404b47b93449d39b385ec553d4d498d640a1:notes/2026-12-03-connected-first-repeats-a-peer/evidence/test_note_selection_order.nim#L5-6"><a href="https://github.com/fcecin/fcecin.github.io/blob/fd6a404b47b93449d39b385ec553d4d498d640a1/notes/2026-12-03-connected-first-repeats-a-peer/evidence/test_note_selection_order.nim#L5-L6">test_note_selection_order.nim, lines 5 to 6</a>, at <code>fd6a404b</code> of <code>fcecin/fcecin.github.io</code><pre><code>## The first test counts which peer `selectPeer` returns in 1000 selections, with one
+## connected lightpush peer and four lightpush peers with no connection.</code></pre></li>
+<li id="c-test-send" data-cite="fcecin/fcecin.github.io@fd6a404b47b93449d39b385ec553d4d498d640a1:notes/2026-12-03-connected-first-repeats-a-peer/evidence/test_note_selection_order.nim#L8-12"><a href="https://github.com/fcecin/fcecin.github.io/blob/fd6a404b47b93449d39b385ec553d4d498d640a1/notes/2026-12-03-connected-first-repeats-a-peer/evidence/test_note_selection_order.nim#L8-L12">test_note_selection_order.nim, lines 8 to 12</a>, at <code>fd6a404b</code> of <code>fcecin/fcecin.github.io</code><pre><code>## The second test runs eight sends through the real `SendService` and the real
+## `LightpushSendProcessor`, with the constants of the tree. The client is an Edge
+## node. Peer A is connected, and
+## its lightpush handler answers each request with the error "no peers to relay".
+## Peer B has no connection, and its lightpush handler accepts each request.</code></pre></li>
+<li id="c-test-edge" data-cite="fcecin/fcecin.github.io@fd6a404b47b93449d39b385ec553d4d498d640a1:notes/2026-12-03-connected-first-repeats-a-peer/evidence/test_note_selection_order.nim#L65-66"><a href="https://github.com/fcecin/fcecin.github.io/blob/fd6a404b47b93449d39b385ec553d4d498d640a1/notes/2026-12-03-connected-first-repeats-a-peer/evidence/test_note_selection_order.nim#L65-L66">test_note_selection_order.nim, lines 65 to 66</a>, at <code>fd6a404b</code> of <code>fcecin/fcecin.github.io</code><pre><code>  # An Edge node has no relay, so only a send connects it to a lightpush peer.
+  let conf = defaultTestWakuNodeConf(mode = LogosDeliveryMode.Edge).toWakuConf().valueOr:</code></pre></li>
+<li id="c-record" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L287-289"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L287-L289">peer_manager.nim, lines 287 to 289</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>proc recordFailedRequest*(pm: PeerManager, peerId: PeerId) =
+  ## A client calls this for a failed request that another peer may serve.
+  pm.switch.peerStore[LastFailedRequestBook][peerId] = Moment.now()</code></pre></li>
+<li id="c-hasfailed" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L291-296"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L291-L296">peer_manager.nim, lines 291 to 296</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>proc hasFailedRequest*(pm: PeerManager, peerId: PeerId): bool =
+  ## True for `failedRequestBackoff` after `recordFailedRequest`.
+  let failedAt = pm.switch.peerStore[LastFailedRequestBook]
+  return
+    failedAt.contains(peerId) and
+    Moment.now() - failedAt[peerId] &lt; pm.failedRequestBackoff</code></pre></li>
+<li id="c-backoff" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L91-92"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L91-L92">peer_manager.nim, lines 91 to 92</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  # How long a failed request keeps a peer after the others in `selectPeers`
+  FailedRequestBackoff* = chronos.minutes(5)</code></pre></li>
+<li id="c-order" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L337-344"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L337-L344">peer_manager.nim, lines 337 to 344</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  shuffle(peers)
+  if preferConnected:
+    peers.moveLastIt(not pm.switch.isConnected(it.peerId))
+  peers.moveLastIt(pm.hasFailedRequest(it.peerId))
+  if preferConnected:
+    peers.moveLastIt(
+      not pm.switch.isConnected(it.peerId) and not pm.canBeConnected(it.peerId)
+    )</code></pre></li>
+<li id="c-lp-record" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/waku_lightpush/client.nim#L151-155"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/waku_lightpush/client.nim#L151-L155">client.nim, lines 151 to 155</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>      (await wl.sendPushRequest(request, dest)).valueOr:
+        if not error.isRequestFault():
+          wl.peerManager.recordFailedRequest(
+            when dest is PeerId: dest else: dest.peerId
+          )</code></pre></li>
+<li id="c-store-rank" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/waku/waku_store/client.nim#L336-358"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/waku/waku_store/client.nim#L336-L358">client.nim, lines 336 to 358</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>proc rankStorePeers(
+    self: WakuStoreClient, peers: seq[RemotePeerInfo], connectedFirst: bool
+): seq[RankedStorePeer] =
+  ## `peers` in the order in which a query asks them, by `StorePeerRank`. The
+  ## order is random in a rank, to distribute load across store peers.
+  ## Without `connectedFirst`, no peer is `Preferred`.
+  self.clearExpiredFailures()
+  var shuffled = peers
+  shuffle(shuffled)
+  let switch = self.peerManager.switch
+  var byRank: array[StorePeerRank, seq[RankedStorePeer]]
+  for peer in shuffled:
+    let rank =
+      if peer.peerId in self.failures:
+        StorePeerRank.RecentlyFailed
+      elif connectedFirst and switch.isConnected(peer.peerId):
+        StorePeerRank.Preferred
+      else:
+        StorePeerRank.Other
+    byRank[rank].add((peer, rank))
+  return
+    byRank[StorePeerRank.Preferred] &amp; byRank[StorePeerRank.Other] &amp;
+    byRank[StorePeerRank.RecentlyFailed]</code></pre></li>
+<li id="c-pr-record" data-ref="https://github.com/fcecin/logos-delivery/pull/483"><a href="https://github.com/fcecin/logos-delivery/pull/483">The first of the four changes</a>: <q>put a peer with a failed request after the other peers</q></li>
+<li id="c-pr-order" data-ref="https://github.com/fcecin/logos-delivery/pull/486"><a href="https://github.com/fcecin/logos-delivery/pull/486">The last of the four changes</a>: <q>A random peer lets the node learn peers from the peer exchange peers that it has no connection to</q></li>
+<li id="c-px" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/waku_peer_exchange/client.nim#L107"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/waku_peer_exchange/client.nim#L107">client.nim, line 107</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    wpx.peerManager.selectPeer(WakuPeerExchangeCodec, preferConnected = false)</code></pre></li>
+<li id="c-rdv" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/waku_rendezvous/protocol.nim#L119"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/waku_rendezvous/protocol.nim#L119">protocol.nim, line 119</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  let rpi = self.peerManager.selectPeer(self.codec, preferConnected = false).valueOr:</code></pre></li>
+<li id="c-resume" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/waku_store/resume.nim#L191"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/waku_store/resume.nim#L191">resume.nim, line 191</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  let peer = self.peerManager.selectPeer(WakuStoreCodec, preferConnected = false).valueOr:</code></pre></li>
+<li id="c-sync" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/waku_store_sync/reconciliation.nim#L200"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/waku_store_sync/reconciliation.nim#L200">reconciliation.nim, line 200</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    self.peerManager.selectPeers(WakuReconciliationCodec, preferConnected = false)</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

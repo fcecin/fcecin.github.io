@@ -95,8 +95,8 @@ def ref_text(url):
     if not m:
         return None
     repo, kind, key = m.groups()
-    api = f'repos/{repo}/commits/{key}' if kind == 'commit' else f'repos/{repo}/issues/{key}'
-    paths = [api] if kind == 'commit' else [api, api + '/comments?per_page=100', f'repos/{repo}/pulls/{key}/comments?per_page=100']
+    base = f'repos/{repo}/commits/{key}' if kind == 'commit' else f'repos/{repo}/issues/{key}'
+    paths = [base] if kind == 'commit' else [base, base + '/comments?per_page=100', f'repos/{repo}/pulls/{key}/comments?per_page=100']
     parts = []
     for path in paths:
         text = api(path)
