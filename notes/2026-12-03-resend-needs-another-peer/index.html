@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A resend needs a peer that did not get the message</title>
-<meta name="description" content="A resend after a Store miss helps only when it goes to a lightpush peer that does not have the message. In a test, a rule that skips only the peers that accepted the message sent the second resend to the peer that refused the first.">
+<meta name="description" content="In a test, a first resend after a Store miss went to a lightpush peer that refused it as already seen. A rule that skips only the peers that accepted the message sent the second resend to the same peer.">
 <link rel="stylesheet" href="../../assets/autonotes.css">
 </head>
 <body>
@@ -22,7 +22,7 @@
 <section>
 <h2>What a resend is for</h2>
 <p><span data-b="read" data-c="c-resend-doc">After a message is propagated, the node asks a Store node for it. When no Store node reports the message, the node sends it again through lightpush. The comment of the code gives the purpose. A service node that did not see the message relays it, and a node that saw it does not.<sup class="basis"><a href="#c-resend-doc">1</a></sup></span> <span data-b="read" data-c="c-max">A message has at most three resends.<sup class="basis"><a href="#c-max">2</a></sup></span></p>
-<p><span data-b="read" data-c="c-relay-seen c-seen-ttl c-dup-reply">A lightpush peer that saw the message in the last 2 min refuses a second publish of it, with the status code <code>INVALID_MESSAGE</code>.<sup class="basis"><a href="#c-relay-seen">3</a>, <a href="#c-seen-ttl">4</a>, <a href="#c-dup-reply">5</a></sup></span> <span data-b="inferred">So a resend has an effect only when it goes to a peer that does not have the message. The peer that accepted the message is a peer that the node knows to have it. A peer that refuses a resend as already seen is another.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-relay-seen c-seen-ttl c-dup-reply">A lightpush peer that saw the message in the last 2 min refuses a second publish of it, with the status code <code>INVALID_MESSAGE</code>.<sup class="basis"><a href="#c-relay-seen">3</a>, <a href="#c-seen-ttl">4</a>, <a href="#c-dup-reply">5</a></sup></span> <span data-b="inferred">So a resend has an effect only when it goes to a peer that does not have the message. The node knows two kinds of peers that have it. One is a peer that accepted the message, and the other is a peer that refused a resend as already seen.<sup class="basis">inferred</sup></span></p>
 </section>
 
 <section>
@@ -58,7 +58,7 @@ RESENDS-CHECK|n5-print-first-form|tests/messaging/test_send_service_store_valida
 
 <section>
 <h2>What follows</h2>
-<p><span data-b="inferred">The peer that a send prefers is a peer that a resend must not use. A send goes to the configured peer or to a connected peer, and a resend to that peer has no effect. So a resend cannot select as a send does.<sup class="basis">inferred</sup></span> <span data-b="none"><a href="../2026-12-03-connected-first-repeats-a-peer/">Another note</a> has the order of a send.</span> <span data-b="read" data-c="c-v2-add">The current form does not read why a resend failed. Each peer of a resend goes into the set.<sup class="basis"><a href="#c-v2-add">15</a></sup></span></p>
+<p><span data-b="inferred">The peer that accepted a send is a peer that its resend must not use, because a resend to that peer has no effect. On <code>master</code> a send and its resend select in the same way, so with a configured peer they go to the same peer. So a resend cannot select as a send does.<sup class="basis">inferred</sup></span> <span data-b="none"><a href="../2026-12-03-connected-first-repeats-a-peer/">Another note</a> has the order of a send.</span> <span data-b="read" data-c="c-v2-add">The current form does not read why a resend failed. Each peer of a resend goes into the set.<sup class="basis"><a href="#c-v2-add">15</a></sup></span></p>
 <p><span data-b="read" data-c="c-pr-note c-pr-note2">The text of the change has two limits of the rule. A node whose only lightpush peer is the configured one sends no resend of a message that the configured peer accepted. A resend that fails before its peer gets the message also adds that peer to the set.<sup class="basis"><a href="#c-pr-note">22</a>, <a href="#c-pr-note2">23</a></sup></span></p>
 </section>
 
