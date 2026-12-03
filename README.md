@@ -12,6 +12,7 @@ This repository is the site `https://fcecin.github.io/`, which has technical not
 | `notes/<date>-<name>/evidence/` | The data and the files of the note, for download. |
 | `src/<date>-<name>/note.html` | The source of one note, with short marks. `tools/mk.py` writes the page from it. |
 | `src/keys.json` | Short keys for the repositories and the files that the sources cite. |
+| `template/` | The files of a new site, for another owner: a home page, a readme, an example note with its source, and the configuration of the checks. `tools/copies.json` names the files of it that are copies. |
 | `tools/autonotes.py` | The checks. `tools/hooks/pre-push` runs them before each push. |
 | `tools/mk.py` | It writes the page of a note from its source. |
 | `tools/reader/` | The commands of the reader with no context. |
