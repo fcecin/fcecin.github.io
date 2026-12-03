@@ -63,8 +63,12 @@ suite "Note: connectPeer and failures that the node causes (measurement, no asse
       let waitUntil = Moment.now() + chronos.seconds(5)
       while held.len == 0 and Moment.now() < waitUntil:
         await sleepAsync(chronos.milliseconds(10))
+      let aborted = Moment.now()
       node.switch.abortDials()
       let ended = await connect.withTimeout(chronos.seconds(5))
+      # The limit of `connectPeer` is 10 s, so a connect that ends here ended at the abort.
+      echo "COUNT-NOTE|the connect ended after the abort|",
+        ended, "|milliseconds after the abort|", (Moment.now() - aborted).milliseconds
       report(
         "the node aborts the connect",
         peer.peerId,

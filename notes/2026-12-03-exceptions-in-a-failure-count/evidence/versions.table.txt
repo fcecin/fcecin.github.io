@@ -1,8 +1,8 @@
-VERSIONS-HEAD|version|commit|lines of delivery_dialer.nim|source lines with a name of the exceptions|tests of the exceptions
-VERSIONS|master|2b5c23b1|156|0|0
-VERSIONS|v1|a73b1746|156|0|0
-VERSIONS|v2|87a333bf|156|0|0
-VERSIONS|v3|0a5a1fbc|200|39|9
-VERSIONS|v4|c7f0c011|200|39|9
-VERSIONS|v5|b3b90549|195|13|11
-VERSIONS|v6|c3038f70|156|0|0
+VERSIONS-HEAD|version|commit|lines of delivery_dialer.nim|git blob of delivery_dialer.nim|source lines with a name of the exceptions|tests of the exceptions
+VERSIONS|master|2b5c23b1|156|7e7d3a39|0|0
+VERSIONS|v1|a73b1746|156|7e7d3a39|0|0
+VERSIONS|v2|87a333bf|156|7e7d3a39|0|0
+VERSIONS|v3|0a5a1fbc|200|04746e61|39|9
+VERSIONS|v4|c7f0c011|200|04746e61|39|9
+VERSIONS|v5|b3b90549|195|a040c72d|13|11
+VERSIONS|v6|c3038f70|156|7e7d3a39|0|0

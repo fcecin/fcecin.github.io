@@ -1,4 +1,5 @@
 COUNT-HEAD|cause|result of connectPeer|failed connects of the peer|the node can dial the peer again now
 COUNT|no free outgoing connection slot|false|1|false
+COUNT-NOTE|the connect ended after the abort|true|milliseconds after the abort|0
 COUNT|the node aborts the connect|false|1|false
 COUNT|the node has no address of the peer|false|1|false
