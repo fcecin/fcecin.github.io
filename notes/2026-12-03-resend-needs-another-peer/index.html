@@ -82,6 +82,11 @@ RESENDS-CHECK|n5-print-first-form|tests/messaging/test_send_service_store_valida
 </section>
 
 <section>
+<h2>Corrections</h2>
+<p data-b="none">December 3, 2026. An earlier form of this note said that the peer that a send prefers is a peer that a resend must not use. That was too general. In the test of this note, the first resend goes to the configured peer, because that peer did not accept the send. The peer that a resend must not use is the peer that accepted the message. A reader with no knowledge of the work found the difference.</p>
+</section>
+
+<section>
 <h2>Cited sources</h2>
 <ol class="cited">
 <li id="c-resend-doc" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L33-36"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L33-L36">lightpush_processor.nim, lines 33 to 36</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>  ## Sends a message that no Store node reported once more. A service node that

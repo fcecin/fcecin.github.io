@@ -15,19 +15,19 @@
 </header>
 <main>
 
-<p class="result"><span data-b="measured" data-d="d-variants">A test of a resend rule passed with the rule removed from the code, when the test had the setup of an earlier saved version. With the setup of the current version, the same removal fails the test.<sup class="basis"><a href="#d-variants">run</a></sup></span> <span data-b="measured" data-d="d-selection">With the older setup, the selection returned no lightpush peer after the first resend.<sup class="basis"><a href="#d-selection">run</a></sup></span> <span data-b="inferred">That decided the last check of the test.<sup class="basis">inferred</sup></span></p>
+<p class="result"><span data-b="measured" data-d="d-variants">A test of a resend rule passed with the rule removed from the code, when the test had the setup of an earlier saved version. With the setup of the current version, the same removal fails the test.<sup class="basis"><a href="#d-variants">run</a></sup></span> <span data-b="measured" data-d="d-peers">With the older setup, the selection returned no lightpush peer after the first resend.<sup class="basis"><a href="#d-peers">run</a></sup></span> <span data-b="inferred">That decided the last check of the test.<sup class="basis">inferred</sup></span></p>
 
 <p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
 
 <section>
 <h2>The rule and its test</h2>
-<p><span data-b="read" data-c="c-resend-doc">When no Store node reports a message, the node sends the message again through lightpush.<sup class="basis"><a href="#c-resend-doc">1</a></sup></span> <span data-b="read" data-c="c-rule c-select-lp c-exclude">A proposed change gives each resend a lightpush peer that did not get the message before. Each resend adds its peer to a set, and a resend does not select a peer of the set.<sup class="basis"><a href="#c-rule">2</a>, <a href="#c-select-lp">3</a>, <a href="#c-exclude">4</a></sup></span> <span data-b="read" data-c="c-send-add">A send adds the peer that accepts the message to the same set.<sup class="basis"><a href="#c-send-add">5</a></sup></span></p>
-<p><span data-b="read" data-c="c-test-head c-test-peers c-test-end">The test of the rule has two lightpush peers, and each accepts each request. The first peer is the configured peer, and it gets the send. The first resend must go to the second peer, and the last check is that a second resend makes no request.<sup class="basis"><a href="#c-test-head">6</a>, <a href="#c-test-peers">7</a>, <a href="#c-test-end">9</a></sup></span> <span data-b="none">The belief was that this last check tests the rule.</span> <span data-b="inferred">With no rule, the first peer is in the set and the second peer is not, so a second resend goes to the second peer again.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-resend-doc">When no Store node reports a message, the node sends the message again through lightpush.<sup class="basis"><a href="#c-resend-doc">1</a></sup></span> <span data-b="read" data-c="c-rule c-select-lp c-exclude">A proposed change keeps a set of lightpush peers for each message. Each resend adds its peer to the set, and a resend does not select a peer of the set.<sup class="basis"><a href="#c-rule">2</a>, <a href="#c-select-lp">3</a>, <a href="#c-exclude">4</a></sup></span> <span data-b="read" data-c="c-send-add">A send adds the peer that accepts the message to the same set.<sup class="basis"><a href="#c-send-add">5</a></sup></span></p>
+<p><span data-b="read" data-c="c-test-head c-test-peers c-test-end">The test of the rule has two lightpush peers, and each accepts each request. The first peer is the configured peer, and it gets the send. The first resend must go to the second peer, and the last check is that a second resend makes no request.<sup class="basis"><a href="#c-test-head">6</a>, <a href="#c-test-peers">7</a>, <a href="#c-test-end">10</a></sup></span> <span data-b="none">The belief was that this last check tests the rule.</span> <span data-b="inferred">With no rule, the first peer is in the set and the second peer is not, so a second resend goes to the second peer again.<sup class="basis">inferred</sup></span></p>
 </section>
 
 <section>
 <h2>The measurement</h2>
-<p><span data-b="read" data-c="c-patch-rule c-patch-setup">Two small patches change the code at <code>a938b589</code>. One removes the three lines of the rule. The other gives the test the setup that it had one saved version before.<sup class="basis"><a href="#c-patch-rule">10</a>, <a href="#c-patch-setup">11</a></sup></span> <span data-b="read" data-c="c-setup-before c-setup-after">For this test, the setup differs in one statement. The older test discards the lightpush object that it makes for the second test node. The newer test stores it in the field <code>wakuLightPush</code> of the node.<sup class="basis"><a href="#c-setup-before">13</a>, <a href="#c-setup-after">14</a></sup></span></p>
+<p><span data-b="read" data-c="c-patch-rule c-patch-setup">Two small patches change the code at <code>a938b589</code>. One removes the three lines of the rule. The other gives the test the setup that it had one saved version before.<sup class="basis"><a href="#c-patch-rule">13</a>, <a href="#c-patch-setup">14</a></sup></span> <span data-b="read" data-c="c-file-diff">The test file differs in two places between the two versions. One place is in this test, and it is one statement. The other place is the same change in another test of the file.<sup class="basis"><a href="#c-file-diff">15</a></sup></span> <span data-b="read" data-c="c-setup-before c-setup-after">The older test discards the lightpush object that it makes for the second test node. The newer test stores it in the field <code>wakuLightPush</code> of the node.<sup class="basis"><a href="#c-setup-before">17</a>, <a href="#c-setup-after">18</a></sup></span></p>
 <div class="scroll">
 <table id="d-variants" data-b="measured">
   <caption>The test “a Store miss resend skips a lightpush peer that accepted the message”, in four runs of its file</caption>
@@ -40,31 +40,37 @@
   </tbody>
 </table>
 </div>
-<p><span data-b="measured" data-d="d-variants">With the rule in the code, the test passed with each setup.<sup class="basis"><a href="#d-variants">run</a></sup></span> <span data-b="measured" data-d="d-checks">With the rule removed and the setup of <code>a938b589</code>, the test failed at its last two checks. These are the lines that the run printed for the two tests that failed.<sup class="basis"><a href="#d-checks">run</a></sup></span></p>
+<p><span data-b="measured" data-d="d-variants">With the rule in the code, the test passed with each setup.<sup class="basis"><a href="#d-variants">run</a></sup></span> <span data-b="measured" data-d="d-checks">With the rule removed and the setup of <code>a938b589</code>, the test failed at its last two checks. The run printed these lines. The first three are of this test, and the last is of the other test of the rule, which also failed.<sup class="basis"><a href="#d-checks">run</a></sup></span></p>
 <pre id="d-checks" data-b="measured"><code>tests/messaging/test_send_service_store_validation.nim(1030, 47): Check failed: (configuredRequests, discoveredRequests) == (1, 1)
 tests/messaging/test_send_service_store_validation.nim(1031, 23): Check failed: task.resendCount == 1
 task.resendCount was 2
 tests/messaging/test_send_service_store_validation.nim(1080, 51): Check failed: (configuredRequests, discoveredRequests) == (1, 1)</code></pre>
-<p><span data-b="measured" data-d="d-variants">With the rule removed and the older setup, the test passed. One other test of the file failed, “a Store miss resend goes to another lightpush peer after a failed resend”, which is a second test of the same rule.<sup class="basis"><a href="#d-variants">run</a></sup></span></p>
+<p><span data-b="measured" data-d="d-variants">With the rule removed and the older setup, the test passed. One other test of the file failed, “a Store miss resend goes to another lightpush peer after a failed resend”.<sup class="basis"><a href="#d-variants">run</a></sup></span> <span data-b="read" data-c="c-test2 c-test2-check">That test is a second test of the rule. It makes two resends, and it checks the requests to each of two peers.<sup class="basis"><a href="#c-test2">11</a>, <a href="#c-test2-check">12</a></sup></span></p>
 <p><span data-b="inferred">So with the older setup, this test did not test the rule. Something else made its last check true.<sup class="basis">inferred</sup></span></p>
 </section>
 
 <section>
 <h2>Why the older setup decides the result</h2>
-<p><span data-b="read" data-c="c-print">A third patch makes the test print the number of peers that the selection returns for the shard, before and after the first resend.<sup class="basis"><a href="#c-print">12</a></sup></span></p>
+<p><span data-b="read" data-c="c-print-peers">A third patch makes the test print which of the two test nodes the selection returns, for the shard and for no shard. It also prints the shards that the peer store of the client has for each node, and the state of the connection to the second node.<sup class="basis"><a href="#c-print-peers">16</a></sup></span></p>
 <div class="scroll">
-<table id="d-selection" data-b="measured">
-  <caption>Lightpush peers that the selection returns for the shard</caption>
-  <thead><tr><th>Setup of the test</th><th class="n">Before the first resend</th><th class="n">After the first resend</th></tr></thead>
+<table id="d-peers" data-b="measured">
+  <caption>The lightpush peers that the selection of the client returns, and what its peer store has</caption>
+  <thead><tr><th>Setup of the test</th><th>Time</th><th>Selection for the shard</th><th>Selection for no shard</th><th>Shards of the configured node</th><th>Shards of the second node</th><th>Connection to the second node</th></tr></thead>
   <tbody>
-    <tr><td>Of <code>a938b589</code></td><td class="n">1</td><td class="n">1</td></tr>
-    <tr><td>Of the version before</td><td class="n">1</td><td class="n">0</td></tr>
+    <tr><td>Of <code>a938b589</code></td><td>Before the send</td><td>1 (the second node)</td><td>2 (the configured node and the second node)</td><td>none</td><td>0</td><td>No</td></tr>
+    <tr><td>Of <code>a938b589</code></td><td>Before the first resend</td><td>1 (the second node)</td><td>2 (the configured node and the second node)</td><td>none</td><td>0</td><td>No</td></tr>
+    <tr><td>Of <code>a938b589</code></td><td>After the first resend</td><td>1 (the second node)</td><td>2 (the configured node and the second node)</td><td>none</td><td>0</td><td>Yes</td></tr>
+    <tr><td>Of the version before</td><td>Before the send</td><td>1 (the second node)</td><td>2 (the configured node and the second node)</td><td>none</td><td>0</td><td>No</td></tr>
+    <tr><td>Of the version before</td><td>Before the first resend</td><td>1 (the second node)</td><td>2 (the configured node and the second node)</td><td>none</td><td>0</td><td>No</td></tr>
+    <tr><td>Of the version before</td><td>After the first resend</td><td>0 (no node)</td><td>2 (the configured node and the second node)</td><td>none</td><td>none</td><td>Yes</td></tr>
+
   </tbody>
 </table>
 </div>
-<p><span data-b="measured" data-d="d-selection">With the older setup, the selection returned one peer before the first resend and no peer after it. With the setup of <code>a938b589</code>, it returned one peer each time. The two runs had the rule in the code.<sup class="basis"><a href="#d-selection">run</a></sup></span> <span data-b="read" data-c="c-test-peers c-slot">The count has only the second peer. The first peer is in the service slot, which is not a part of this list.<sup class="basis"><a href="#c-test-peers">7</a>, <a href="#c-slot">8</a></sup></span> <span data-b="inferred">So with the older setup the second resend had no peer to select, with the rule and without it.<sup class="basis">inferred</sup></span></p>
-<p><span data-b="read" data-c="c-advertise">A node advertises its shards only when it has relay, Store, filter or lightpush in a field of the node. The comment gives the reason. An Edge node does not advertise shards, because that shows its interests.<sup class="basis"><a href="#c-advertise">15</a></sup></span> <span data-b="read" data-c="c-setup-before">The older test put lightpush on the switch only, so the test node had no such field.<sup class="basis"><a href="#c-setup-before">13</a></sup></span> <span data-b="read" data-c="c-refresh">When the peer manager gets the metadata of a peer, it writes the shards that the peer advertises to the peer store.<sup class="basis"><a href="#c-refresh">16</a></sup></span> <span data-b="read" data-c="c-select-head c-shard-filter">A selection for a shard keeps only the peers that have that shard.<sup class="basis"><a href="#c-select-head">17</a>, <a href="#c-shard-filter">18</a></sup></span> <span data-b="inferred">So the first resend connected the client to the test node, the peer store then had no shard for it, and the selection for the shard did not return it.<sup class="basis">inferred</sup></span></p>
-<p><span data-b="inferred">The second test node was not built as a real service node. That made the second resend find no peer, and the test took this for the effect of the rule.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="measured" data-d="d-peers">With the older setup, the selection for the shard returned the second node before the first resend, and no node after it. The first resend connected the client to the second node, and the peer store then had no shard for that node. With the setup of <code>a938b589</code>, the peer store still had the shard after the connection, and the selection still returned the node. The two runs had the rule in the code.<sup class="basis"><a href="#d-peers">run</a></sup></span> <span data-b="inferred">So with the older setup the second resend had no peer to select, with the rule and without it.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="measured" data-d="d-peers">The configured node was in each selection for no shard and in no selection for the shard, and the peer store had no shard for it.<sup class="basis"><a href="#d-peers">run</a></sup></span> <span data-b="read" data-c="c-addservice c-slot">The test puts the configured node in the service slot, which also adds it to the peer store. A selection of one peer returns the peer of the service slot before it reads the list.<sup class="basis"><a href="#c-addservice">8</a>, <a href="#c-slot">9</a></sup></span></p>
+<p><span data-b="read" data-c="c-test-peers">The test writes the shard of the second node to the peer store of the client, so the selection returns that node before a connection.<sup class="basis"><a href="#c-test-peers">7</a></sup></span> <span data-b="read" data-c="c-refresh">The peer manager writes the shards of the metadata of a peer to the peer store.<sup class="basis"><a href="#c-refresh">20</a></sup></span> <span data-b="read" data-c="c-advertise">A node advertises its shards in its metadata only when it has relay, Store, filter or lightpush in a field of the node. The comment gives the reason. An Edge node does not advertise shards, because that shows its interests.<sup class="basis"><a href="#c-advertise">19</a></sup></span> <span data-b="read" data-c="c-setup-before">The older test discards the lightpush object, so that field of the test node stays empty.<sup class="basis"><a href="#c-setup-before">17</a></sup></span> <span data-b="read" data-c="c-select-head c-shard-filter">A selection for a shard keeps only the peers that have that shard, when the protocol has no list of exclusive peers.<sup class="basis"><a href="#c-select-head">21</a>, <a href="#c-shard-filter">22</a></sup></span></p>
+<p><span data-b="inferred">The second test node was not built as a real service node. So it advertised no shard, the connection of the first resend removed its shard from the peer store of the client, and the second resend found no peer. The test took this for the effect of the rule.<sup class="basis">inferred</sup></span></p>
 </section>
 
 <section>
@@ -72,7 +78,7 @@ tests/messaging/test_send_service_store_validation.nim(1080, 51): Check failed: 
 <ul data-b="none">
   <li>No test of this note ran the earlier saved version. The older setup comes from a patch on <code>a938b589</code>.</li>
   <li>Each run was made one time.</li>
-  <li>The runs show that the test node left the selection. They do not show the shards in the peer store. That part of the reason is from the code.</li>
+  <li>No run printed the metadata that the second test node sent.</li>
 </ul>
 </section>
 
@@ -80,10 +86,15 @@ tests/messaging/test_send_service_store_validation.nim(1080, 51): Check failed: 
 <h2>Run it again</h2>
 <ol data-b="none">
   <li>Clone <code>https://github.com/fcecin/logos-delivery</code>, and check out the commit <code>a938b589f419f7571de69d461aac4debfb4a0fef</code>.</li>
-  <li>For a run with no rule, apply <a href="evidence/resend-adds-no-peer.patch">resend-adds-no-peer.patch</a> with <code>git apply</code>. For a run with the older setup, apply <a href="evidence/test-setup-before.patch">test-setup-before.patch</a>. For the selection counts, apply <a href="evidence/print-selection.patch">print-selection.patch</a>, and find the lines that start with <code>SELECTION</code>.</li>
+  <li>For a run with no rule, apply <a href="evidence/resend-adds-no-peer.patch">resend-adds-no-peer.patch</a> with <code>git apply</code>. For a run with the older setup, apply <a href="evidence/test-setup-before.patch">test-setup-before.patch</a>. For the peers of the selection, apply <a href="evidence/print-selection-peers.patch">print-selection-peers.patch</a>, and find the lines that start with <code>PEERS</code>.</li>
   <li>Run <code>POSTGRES=1 make test tests/messaging/test_send_service_store_validation.nim</code>.</li>
 </ol>
-<p><span data-b="measured" data-d="d-variants">On December 3, 2026, the four runs and the two runs with the selection counts were made in a new clone of the public commit.<sup class="basis"><a href="#d-variants">run</a></sup></span> <span data-b="none"><a href="evidence/variants.table.txt">variants.table.txt</a> has the result lines of the six runs, with the directory of the clone removed from each path.</span></p>
+<p><span data-b="measured" data-d="d-variants">On December 3, 2026, the four runs and the two runs with the peers of the selection were made in a new clone of the public commit.<sup class="basis"><a href="#d-variants">run</a></sup></span> <span data-b="none"><a href="evidence/variants.table.txt">variants.table.txt</a> has the result lines of the four runs, with the directory of the clone removed from each path. It also has the lines of two earlier runs, which printed only the number of peers of the selection with <a href="evidence/print-selection.patch">print-selection.patch</a>. <a href="evidence/selection-peers.table.txt">selection-peers.table.txt</a> has the lines of the two runs of the table of peers, and <a href="evidence/test-file-between-versions.diff">test-file-between-versions.diff</a> is the difference of the test file between the two versions.</span></p>
+</section>
+
+<section>
+<h2>Corrections</h2>
+<p data-b="none">December 3, 2026. An earlier form of this note said that the configured peer is not a part of the list of the selection. That was not correct. The configured peer is in the list for the protocol, and the shard filter removes it, because the peer store has no shard for it. A reader with no knowledge of the work found that the quoted lines did not show the statement. A new run printed the peers of the selection and their shards, and the note now has that table. The earlier form gave the shards in the peer store as a conclusion from the code, and the new run measured them.</p>
 </section>
 
 <section>
@@ -93,7 +104,16 @@ tests/messaging/test_send_service_store_validation.nim(1080, 51): Check failed: 
   ## has not seen the message, such as a Store node that joined the mesh after the
   ## first propagation, relays it. Relay is not used, as GossipSub drops a message
   ## that it already saw.</code></pre></li>
-<li id="c-rule" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L40-43"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L40-L43">lightpush_processor.nim, lines 40 to 43</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    let peer = self.waku.selectLightpushPeer(task.pubsubTopic, task.resendExclude)
+<li id="c-rule" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L31-43"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/messaging/delivery_service/send_service/lightpush_processor.nim#L31-L43">lightpush_processor.nim, lines 31 to 43</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>method resendImpl*(
+    self: LightpushSendProcessor, task: DeliveryTask
+) {.async: (raises: [CancelledError]).} =
+  ## Sends a message that no Store node reported once more. A service node that
+  ## has not seen the message, such as a Store node that joined the mesh after the
+  ## first propagation, relays it. Relay is not used, as GossipSub drops a message
+  ## that it already saw.
+  task.resendCount.inc()
+  try:
+    let peer = self.waku.selectLightpushPeer(task.pubsubTopic, task.resendExclude)
     if peer.isSome():
       # Each resend goes to another peer, also after a resend that failed.
       task.resendExclude.incl(peer.get().peerId)</code></pre></li>
@@ -132,14 +152,19 @@ tests/messaging/test_send_service_store_validation.nim(1080, 51): Check failed: 
       discoveredRequests.inc()
       return lightpushSuccessResult(1)
 </code></pre></li>
-<li id="c-test-peers" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:tests/messaging/test_send_service_store_validation.nim#L1009-1016"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/tests/messaging/test_send_service_store_validation.nim#L1009-L1016">test_send_service_store_validation.nim, lines 1009 to 1016</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    waku.node.mountLightPushClient()
+<li id="c-test-peers" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:tests/messaging/test_send_service_store_validation.nim#L1009-1017"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/tests/messaging/test_send_service_store_validation.nim#L1009-L1017">test_send_service_store_validation.nim, lines 1009 to 1017</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    waku.node.mountLightPushClient()
     # The configured peer is always the first selection, so the first send goes to it.
     waku.node.peerManager.addServicePeer(
       configured.peerInfo.toRemotePeerInfo(), WakuLightPushCodec
     )
     let info = discovered.peerInfo.toRemotePeerInfo()
     info.protocols = @[WakuLightPushCodec]
-    waku.node.switch.peerStore.addPeer(info)</code></pre></li>
+    waku.node.switch.peerStore.addPeer(info)
+    waku.node.switch.peerStore.setShardInfo(info.peerId, @[0'u16])</code></pre></li>
+<li id="c-addservice" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L420-423"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L420-L423">peer_manager.nim, lines 420 to 423</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  # Set peer for service slot
+  pm.serviceSlots[proto] = remotePeerInfo
+
+  pm.addPeer(remotePeerInfo)</code></pre></li>
 <li id="c-slot" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L372-376"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L372-L376">peer_manager.nim, lines 372 to 376</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  let slotted = pm.slotPeer(proto)
   if slotted.isSome() and slotted.get().peerId notin exclude:
     trace "Got peer from service slots",
@@ -158,23 +183,71 @@ tests/messaging/test_send_service_store_validation.nim(1080, 51): Check failed: 
     check:
       (configuredRequests, discoveredRequests) == (1, 1)
       task.resendCount == 1</code></pre></li>
+<li id="c-test2" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:tests/messaging/test_send_service_store_validation.nim#L1033-1034"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/tests/messaging/test_send_service_store_validation.nim#L1033-L1034">test_send_service_store_validation.nim, lines 1033 to 1034</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>  asyncTest "a Store miss resend goes to another lightpush peer after a failed resend":
+    ## A peer that got the message from the network refuses the resend as already seen.</code></pre></li>
+<li id="c-test2-check" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:tests/messaging/test_send_service_store_validation.nim#L1076-1080"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/tests/messaging/test_send_service_store_validation.nim#L1076-L1080">test_send_service_store_validation.nim, lines 1076 to 1080</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    await processor.resend(task)
+    check (configuredRequests, discoveredRequests) == (1, 0)
+
+    await processor.resend(task)
+    check (configuredRequests, discoveredRequests) == (1, 1)</code></pre></li>
 <li id="c-patch-rule" data-cite="fcecin/fcecin.github.io@0a096ec123ec29e8c839d92503dd691e169a6e47:notes/2026-12-03-test-passed-without-its-code/evidence/resend-adds-no-peer.patch#L8-12"><a href="https://github.com/fcecin/fcecin.github.io/blob/0a096ec123ec29e8c839d92503dd691e169a6e47/notes/2026-12-03-test-passed-without-its-code/evidence/resend-adds-no-peer.patch#L8-L12">resend-adds-no-peer.patch, lines 8 to 12</a>, at <code>0a096ec1</code> of <code>fcecin/fcecin.github.io</code><pre><code>     let peer = self.waku.selectLightpushPeer(task.pubsubTopic, task.resendExclude)
 -    if peer.isSome():
 -      # Each resend goes to another peer, also after a resend that failed.
 -      task.resendExclude.incl(peer.get().peerId)
      let publish = self.waku.lightpushPublishToPeer(task.pubsubTopic, task.msg, peer)</code></pre></li>
-<li id="c-patch-setup" data-cite="fcecin/fcecin.github.io@0a096ec123ec29e8c839d92503dd691e169a6e47:notes/2026-12-03-test-passed-without-its-code/evidence/test-setup-before.patch#L9-13"><a href="https://github.com/fcecin/fcecin.github.io/blob/0a096ec123ec29e8c839d92503dd691e169a6e47/notes/2026-12-03-test-passed-without-its-code/evidence/test-setup-before.patch#L9-L13">test-setup-before.patch, lines 9 to 13</a>, at <code>0a096ec1</code> of <code>fcecin/fcecin.github.io</code><pre><code>-    # A node that serves lightpush advertises its shard.
+<li id="c-patch-setup" data-cite="fcecin/fcecin.github.io@0a096ec123ec29e8c839d92503dd691e169a6e47:notes/2026-12-03-test-passed-without-its-code/evidence/test-setup-before.patch#L5-16"><a href="https://github.com/fcecin/fcecin.github.io/blob/0a096ec123ec29e8c839d92503dd691e169a6e47/notes/2026-12-03-test-passed-without-its-code/evidence/test-setup-before.patch#L5-L16">test-setup-before.patch, lines 5 to 16</a>, at <code>0a096ec1</code> of <code>fcecin/fcecin.github.io</code><pre><code>@@ -998,10 +998,7 @@ suite "SendService - Store validation loop":
+       server.mountMetadata(TestClusterId, @[0'u16]).isOkOr:
+         raiseAssert "mountMetadata: " &amp; error
+     discard await newTestWakuLightpushNode(configured.switch, configuredHandler)
+-    # A node that serves lightpush advertises its shard.
 -    # So the client still selects this node after a connection to it.
 -    discovered.wakuLightPush =
 -      await newTestWakuLightpushNode(discovered.switch, discoveredHandler)
-+    discard await newTestWakuLightpushNode(discovered.switch, discoveredHandler)</code></pre></li>
-<li id="c-print" data-cite="fcecin/fcecin.github.io@0a096ec123ec29e8c839d92503dd691e169a6e47:notes/2026-12-03-test-passed-without-its-code/evidence/print-selection.patch#L9-15"><a href="https://github.com/fcecin/fcecin.github.io/blob/0a096ec123ec29e8c839d92503dd691e169a6e47/notes/2026-12-03-test-passed-without-its-code/evidence/print-selection.patch#L9-L15">print-selection.patch, lines 9 to 15</a>, at <code>0a096ec1</code> of <code>fcecin/fcecin.github.io</code><pre><code>+    echo "SELECTION|before the first resend|",
-+      waku.node.peerManager.selectPeers(WakuLightPushCodec, Opt.some(task.pubsubTopic)).len
-
-     await processor.resend(task)
-     check (configuredRequests, discoveredRequests) == (1, 1)
-+    echo "SELECTION|after the first resend|",
-+      waku.node.peerManager.selectPeers(WakuLightPushCodec, Opt.some(task.pubsubTopic)).len</code></pre></li>
++    discard await newTestWakuLightpushNode(discovered.switch, discoveredHandler)
+     await allFutures(configured.start(), discovered.start())
+     defer:
+       await allFutures(configured.stop(), discovered.stop())</code></pre></li>
+<li id="c-file-diff" data-cite="fcecin/fcecin.github.io@86adce76d5246437a0db152056eebaab4cef137c:notes/2026-12-03-test-passed-without-its-code/evidence/test-file-between-versions.diff#L5-27"><a href="https://github.com/fcecin/fcecin.github.io/blob/86adce76d5246437a0db152056eebaab4cef137c/notes/2026-12-03-test-passed-without-its-code/evidence/test-file-between-versions.diff#L5-L27">test-file-between-versions.diff, lines 5 to 27</a>, at <code>86adce76</code> of <code>fcecin/fcecin.github.io</code><pre><code>@@ -912,7 +912,9 @@ suite "SendService - Store validation loop":
+       let lightpushNode = newTestWakuNode(generateSecp256k1Key())
+       lightpushNode.mountMetadata(TestClusterId, @[0'u16]).isOkOr:
+         raiseAssert "mountMetadata: " &amp; error
+-      discard await newTestWakuLightpushNode(
++      # A node that serves lightpush advertises its shard.
++      # So the client still selects this node after a connection to it.
++      lightpushNode.wakuLightPush = await newTestWakuLightpushNode(
+         lightpushNode.switch, handlerOf(lightpushNode.peerInfo.peerId)
+       )
+       await lightpushNode.start()
+@@ -996,7 +998,10 @@ suite "SendService - Store validation loop":
+       server.mountMetadata(TestClusterId, @[0'u16]).isOkOr:
+         raiseAssert "mountMetadata: " &amp; error
+     discard await newTestWakuLightpushNode(configured.switch, configuredHandler)
+-    discard await newTestWakuLightpushNode(discovered.switch, discoveredHandler)
++    # A node that serves lightpush advertises its shard.
++    # So the client still selects this node after a connection to it.
++    discovered.wakuLightPush =
++      await newTestWakuLightpushNode(discovered.switch, discoveredHandler)
+     await allFutures(configured.start(), discovered.start())
+     defer:
+       await allFutures(configured.stop(), discovered.stop())</code></pre></li>
+<li id="c-print-peers" data-cite="fcecin/fcecin.github.io@86adce76d5246437a0db152056eebaab4cef137c:notes/2026-12-03-test-passed-without-its-code/evidence/print-selection-peers.patch#L10-27"><a href="https://github.com/fcecin/fcecin.github.io/blob/86adce76d5246437a0db152056eebaab4cef137c/notes/2026-12-03-test-passed-without-its-code/evidence/print-selection-peers.patch#L10-L27">print-selection-peers.patch, lines 10 to 27</a>, at <code>86adce76</code> of <code>fcecin/fcecin.github.io</code><pre><code>+    proc selectionNow(): string =
++      ## Which of the two test nodes a selection has, and what the peer store has for them.
++      let pm = waku.node.peerManager
++      let store = waku.node.switch.peerStore
++      proc has(peers: seq[RemotePeerInfo], node: WakuNode): bool =
++        return peers.anyIt(it.peerId == node.peerInfo.peerId)
++      let forShard = pm.selectPeers(WakuLightPushCodec, Opt.some(task.pubsubTopic))
++      let forNoShard = pm.selectPeers(WakuLightPushCodec)
++      return
++        "selection for the shard: " &amp; $forShard.len &amp; " (configured " &amp;
++        $forShard.has(configured) &amp; ", discovered " &amp; $forShard.has(discovered) &amp;
++        ")|selection for no shard: " &amp; $forNoShard.len &amp; " (configured " &amp;
++        $forNoShard.has(configured) &amp; ", discovered " &amp; $forNoShard.has(discovered) &amp;
++        ")|shards of configured in the peer store: " &amp;
++        $store.getPeer(configured.peerInfo.peerId).shards &amp;
++        "|shards of discovered in the peer store: " &amp;
++        $store.getPeer(discovered.peerInfo.peerId).shards &amp; "|discovered is: " &amp;
++        $store.getPeer(discovered.peerInfo.peerId).connectedness</code></pre></li>
 <li id="c-setup-before" data-cite="fcecin/logos-delivery@11598d87f85d01b94d83f0c6fee0d610871eef1c:tests/messaging/test_send_service_store_validation.nim#L999" data-history="1"><a href="https://github.com/fcecin/logos-delivery/blob/11598d87f85d01b94d83f0c6fee0d610871eef1c/tests/messaging/test_send_service_store_validation.nim#L999">test_send_service_store_validation.nim, line 999</a>, at <code>11598d87</code> of <code>fcecin/logos-delivery</code><pre><code>    discard await newTestWakuLightpushNode(discovered.switch, discoveredHandler)</code></pre></li>
 <li id="c-setup-after" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:tests/messaging/test_send_service_store_validation.nim#L1001-1004"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/tests/messaging/test_send_service_store_validation.nim#L1001-L1004">test_send_service_store_validation.nim, lines 1001 to 1004</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    # A node that serves lightpush advertises its shard.
     # So the client still selects this node after a connection to it.
@@ -191,7 +264,9 @@ tests/messaging/test_send_service_store_validation.nim(1080, 51): Check failed: 
     if not servesShards:
       return @[]
     return relayShards()</code></pre></li>
-<li id="c-refresh" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L927-928"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L927-L928">peer_manager.nim, lines 927 to 928</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>      let shards = metadata.shards.mapIt(it.uint16)
+<li id="c-refresh" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L925-928"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L925-L928">peer_manager.nim, lines 925 to 928</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    # Store the shard information from metadata in the peer store
+    if pm.switch.peerStore.peerExists(peerId):
+      let shards = metadata.shards.mapIt(it.uint16)
       pm.switch.peerStore.setShardInfo(peerId, shards)</code></pre></li>
 <li id="c-select-head" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/peer_manager/peer_manager.nim#L315-320"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/node/peer_manager/peer_manager.nim#L315-L320">peer_manager.nim, lines 315 to 320</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>proc selectPeers*(
     pm: PeerManager,
