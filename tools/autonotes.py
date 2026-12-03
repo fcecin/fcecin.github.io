@@ -315,7 +315,7 @@ def check_note(path, tree, problems):
         text = cited_text(*parts)
         if text is None:
             bad(f'{li.attrs.get("id")}: the source is not available: {parts[0]}@{parts[1][:8]}:{parts[2]}#L{parts[3]}')
-        elif text != quoted.rstrip('\n'):
+        elif text.rstrip('\n') != quoted.rstrip('\n'):
             bad(f'{li.attrs.get("id")}: the quoted text is not the text of the source line')
         links = li.find(lambda k: k.tag == 'a')
         if not links or links[0].attrs.get('href') != blob_url(*parts):
