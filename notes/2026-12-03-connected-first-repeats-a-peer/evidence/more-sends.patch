@@ -1,0 +1,17 @@
+--- a/tests/messaging/test_note_selection_order.nim
++++ b/tests/messaging/test_note_selection_order.nim
+@@ -151,7 +151,7 @@
+       DeliveryWindow.secs, "|RetryInterval=", RetryInterval.secs
+     echo "SEND-HEAD|send|requests to A|requests to B|attempts|last event at|last event"
+     var lines = 0
+-    for n in 1 .. 8:
++    for n in 1 .. 48:
+       let waku = await newClient()
+       let peers = await newPeers(waku)
+       var done: Opt[Moment]
+@@ -212,4 +212,4 @@
+         await node.stop()
+       discard await waku.stop()
+     echo "SEND-DONE|sends=", lines
+-    check lines == 8
++    check lines == 48

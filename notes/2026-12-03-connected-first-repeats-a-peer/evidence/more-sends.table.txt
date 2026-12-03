@@ -1,0 +1,102 @@
+MORE-HEAD|run on master (cbed6963)|sends|first attempt to A|first attempt to B|attempts to A|attempts to B|sends that propagated|tests of the file
+MORE|the run of the first table|8|7|1|14|8|8|see selection-order.table.txt
+MORE|a run with 48 sends|48|23|25|51|48|48|tests run 2, OK 1, FAILED 1 (the last check of the test counted 8 printed lines, and this run did not change that check)
+MORE|a second run with 48 sends|48|27|21|71|48|48|tests run 2, OK 2, FAILED 0
+MORE-ORDER|a run with 48 sends|one connected peer and four peers with no connection|193|1000
+MORE-SEND|a run with 48 sends|1|2|1|3|1.50|Propagated
+MORE-SEND|a run with 48 sends|2|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|3|1|1|2|0.50|Propagated
+MORE-SEND|a run with 48 sends|4|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|5|1|1|2|0.50|Propagated
+MORE-SEND|a run with 48 sends|6|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|7|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|8|1|1|2|0.50|Propagated
+MORE-SEND|a run with 48 sends|9|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|10|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|11|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|12|1|1|2|0.50|Propagated
+MORE-SEND|a run with 48 sends|13|1|1|2|0.50|Propagated
+MORE-SEND|a run with 48 sends|14|2|1|3|1.50|Propagated
+MORE-SEND|a run with 48 sends|15|1|1|2|0.50|Propagated
+MORE-SEND|a run with 48 sends|16|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|17|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|18|2|1|3|1.50|Propagated
+MORE-SEND|a run with 48 sends|19|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|20|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|21|2|1|3|1.50|Propagated
+MORE-SEND|a run with 48 sends|22|1|1|2|0.50|Propagated
+MORE-SEND|a run with 48 sends|23|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|24|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|25|4|1|5|3.50|Propagated
+MORE-SEND|a run with 48 sends|26|3|1|4|2.50|Propagated
+MORE-SEND|a run with 48 sends|27|2|1|3|1.50|Propagated
+MORE-SEND|a run with 48 sends|28|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|29|1|1|2|0.50|Propagated
+MORE-SEND|a run with 48 sends|30|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|31|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|32|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|33|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|34|1|1|2|0.50|Propagated
+MORE-SEND|a run with 48 sends|35|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|36|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|37|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|38|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|39|2|1|3|1.50|Propagated
+MORE-SEND|a run with 48 sends|40|1|1|2|0.50|Propagated
+MORE-SEND|a run with 48 sends|41|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|42|2|1|3|1.50|Propagated
+MORE-SEND|a run with 48 sends|43|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|44|10|1|11|9.51|Propagated
+MORE-SEND|a run with 48 sends|45|2|1|3|1.50|Propagated
+MORE-SEND|a run with 48 sends|46|0|1|1|0.00|Propagated
+MORE-SEND|a run with 48 sends|47|6|1|7|5.50|Propagated
+MORE-SEND|a run with 48 sends|48|2|1|3|1.50|Propagated
+MORE-ORDER|a second run with 48 sends|one connected peer and four peers with no connection|186|1000
+MORE-SEND|a second run with 48 sends|1|1|1|2|0.51|Propagated
+MORE-SEND|a second run with 48 sends|2|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|3|5|1|6|4.51|Propagated
+MORE-SEND|a second run with 48 sends|4|5|1|6|4.51|Propagated
+MORE-SEND|a second run with 48 sends|5|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|6|1|1|2|0.50|Propagated
+MORE-SEND|a second run with 48 sends|7|4|1|5|3.51|Propagated
+MORE-SEND|a second run with 48 sends|8|5|1|6|4.51|Propagated
+MORE-SEND|a second run with 48 sends|9|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|10|2|1|3|1.50|Propagated
+MORE-SEND|a second run with 48 sends|11|5|1|6|4.50|Propagated
+MORE-SEND|a second run with 48 sends|12|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|13|4|1|5|3.51|Propagated
+MORE-SEND|a second run with 48 sends|14|0|1|1|0.01|Propagated
+MORE-SEND|a second run with 48 sends|15|1|1|2|0.50|Propagated
+MORE-SEND|a second run with 48 sends|16|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|17|2|1|3|1.50|Propagated
+MORE-SEND|a second run with 48 sends|18|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|19|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|20|4|1|5|3.51|Propagated
+MORE-SEND|a second run with 48 sends|21|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|22|1|1|2|0.50|Propagated
+MORE-SEND|a second run with 48 sends|23|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|24|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|25|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|26|5|1|6|4.50|Propagated
+MORE-SEND|a second run with 48 sends|27|1|1|2|0.50|Propagated
+MORE-SEND|a second run with 48 sends|28|1|1|2|0.50|Propagated
+MORE-SEND|a second run with 48 sends|29|1|1|2|0.50|Propagated
+MORE-SEND|a second run with 48 sends|30|7|1|8|6.51|Propagated
+MORE-SEND|a second run with 48 sends|31|1|1|2|0.50|Propagated
+MORE-SEND|a second run with 48 sends|32|1|1|2|0.50|Propagated
+MORE-SEND|a second run with 48 sends|33|4|1|5|3.50|Propagated
+MORE-SEND|a second run with 48 sends|34|2|1|3|1.50|Propagated
+MORE-SEND|a second run with 48 sends|35|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|36|0|1|1|0.01|Propagated
+MORE-SEND|a second run with 48 sends|37|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|38|1|1|2|0.50|Propagated
+MORE-SEND|a second run with 48 sends|39|3|1|4|2.50|Propagated
+MORE-SEND|a second run with 48 sends|40|1|1|2|0.50|Propagated
+MORE-SEND|a second run with 48 sends|41|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|42|1|1|2|0.50|Propagated
+MORE-SEND|a second run with 48 sends|43|0|1|1|0.01|Propagated
+MORE-SEND|a second run with 48 sends|44|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|45|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|46|0|1|1|0.00|Propagated
+MORE-SEND|a second run with 48 sends|47|2|1|3|1.50|Propagated
+MORE-SEND|a second run with 48 sends|48|0|1|1|0.00|Propagated
