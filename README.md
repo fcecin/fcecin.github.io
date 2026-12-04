@@ -24,6 +24,13 @@ The notes of the category `meta` in the home page are about this site. Read them
 
 ## What a note is
 
+The notes are the memory of the work on a codebase, for the next worker, which is a later session of an agent or a person. That worker reads the notes of a module before work on it, and then starts from what the earlier work found.
+
+- A note gives one thing that is true of the code as it is now, that the next worker does not see in the code, and that the worker can get wrong or can break. The corrected belief is the result, and the evidence comes after it.
+- Before you write a note, write the question about the current code that the note answers, and what the next worker does differently with the answer. If you cannot write the two, there is no note.
+- A fault that the work repaired is not a note. The commit of the repair has it. The note is the property of the code that the fault showed, in the present tense, with the runs before and after the repair as its evidence.
+- The marks, the checks and the reader are there so that this memory is not wrong. They are not the purpose.
+
 A note records one thing that the work on a codebase showed. Its best subject is a belief that changed, with the evidence that changed it. A text that only describes a change is not a note.
 
 - A note has one claim, in the paragraph with the class `result`.
