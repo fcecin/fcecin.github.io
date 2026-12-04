@@ -31,6 +31,14 @@ The notes are the memory of the work on a codebase, for the next worker, which i
 - A fault that the work repaired is not a note. The commit of the repair has it. The note is the property of the code that the fault showed, in the present tense, with the runs before and after the repair as its evidence.
 - The marks, the checks and the reader are there so that this memory is not wrong. They are not the purpose.
 
+## How a note gets to the next worker
+
+- Each note has a property in an element with the class `property`, before the result. It is one or two sentences in the present tense, with a mark, of at most 240 characters. It says what is true of the code now.
+- `files.txt` has one line for each file that a note cites, with the property of that note. `tools/autonotes.py index` writes it.
+- Before work on a file, run `tools/autonotes.py for <words of the path>`. With no clone, get `files.txt` from the address of the site and find the file in it. Read each note whose property the work can break.
+- After the work, run `tools/autonotes.py used <note> <commit of the code> still-true <the work>` for each note that you read. With `wrong` in the place of `still-true`, also add a dated correction to the note. The uses of a note are in its file `uses.txt`.
+- `tools/property-pending.txt` names the notes that have no property yet. The checks do not stop a push for them.
+
 A note records one thing that the work on a codebase showed. Its best subject is a belief that changed, with the evidence that changed it. A text that only describes a change is not a note.
 
 - A note has one claim, in the paragraph with the class `result`.
@@ -80,6 +88,9 @@ tools/mk.py src/<note>/note.html
 tools/autonotes.py fill notes/<note>/index.html
 tools/autonotes.py check
 tools/autonotes.py stale
+tools/autonotes.py for <words of a path>
+tools/autonotes.py used <note> <commit> still-true <the work>
+tools/autonotes.py index
 tools/reader/review.sh notes/<note> review.txt
 tools/reader/question.sh notes/<note> question.txt answer
 ```

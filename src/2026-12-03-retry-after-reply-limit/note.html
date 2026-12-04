@@ -15,6 +15,8 @@
 </header>
 <main>
 
+<p class="property">{{m d-dup|A limit on the wait for a reply makes a late reply a retry, and a peer that has the message refuses that retry. So a send can end with an error for a message that is on the network.}}</p>
+
 <p class="result">{{m d-dup|A lightpush peer published a message and replied after 10.5 s. On <code>master</code> the send propagated at {{include n6-master-at.txt}} s. With a reply limit of 10 s, the client made a second attempt. A second peer already had the message from relay, and the send ended at 10.51 s with the error “Dropping already-seen message”.}} {{r c-test-handler c-dup-reply|The handler of the first peer replies only with success, and that error text is the reply of a lightpush service whose relay saw the message before.}} {{i|So the second attempt went to the second peer.}}</p>
 
 <p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>

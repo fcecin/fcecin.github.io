@@ -15,6 +15,8 @@
 </header>
 <main>
 
+<p class="property"><span data-b="measured" data-d="d-fixed">A page can pass each check of the site and give the next worker no property of the current code. So a note needs its question and its property before it is written.<sup class="basis"><a href="#d-fixed">run</a></sup></span></p>
+
 <p class="result"><span data-b="measured" data-d="d-transfer">A new session with no context wrote a plan to do the work of this site for another owner. With an earlier form of this page, the plan had 10 of the 10 elements of the method, in four runs. Without the page, it had 2 to 4. A key of patterns counted the elements, and the key has words of the page.<sup class="basis"><a href="#d-transfer">run</a></sup></span> <span data-b="measured" data-d="d-transfer">In a review of a draft with seven planted defects, the second key found 7 with the page and 6 to 7 without it, and the first key found 6 to 7 and 5 to 6. In a choice between six candidates for a note, the session gave 6 of the six answers of the key with the page and 6 without it.<sup class="basis"><a href="#d-transfer">run</a></sup></span> <span data-b="measured" data-d="d-newsite">A script made a new site from the template and the tools of this site, in a new clone. The new site passed its checks, and the checks reported each of three planted defects.<sup class="basis"><a href="#d-newsite">run</a></sup></span></p>
 
 <p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this page. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the page or an opinion.</p>
@@ -63,6 +65,35 @@
 </section>
 
 <section>
+<h2>How a note gets to the next worker</h2>
+<p data-b="none">A store that nobody reads is not a memory. So each note has a path to the worker who needs it, and a record of its use.</p>
+<ol data-b="none">
+  <li>Each note has a property. It is one or two sentences in the present tense, with a mark, that say what is true of the code now. It is the first line of the page, and the result after it is its evidence.</li>
+  <li>A program writes the file <a href="../../files.txt">files.txt</a> from the notes. It has one line for each file that a note cites, with the property of that note.</li>
+  <li>Before work on a file, the worker asks for the lines of that file. In a clone of the site, the command is <code>tools/autonotes.py for peer_manager.nim</code>. With no clone, the worker gets <code>files.txt</code> from the address of the site and finds the name of the file in it. The answer is the list of the properties that the work must keep.</li>
+  <li>After the work, the worker records the use of each note that it read, with <code>tools/autonotes.py used</code>. The record has the commit of the code, and “still true” or “wrong”. A note with the result “wrong” gets a dated correction.</li>
+  <li>The line of a note in <code>files.txt</code> has the number of its uses and the last one. A note that no work reads does not earn its place, and the owner can see that.</li>
+</ol>
+<p><span data-b="read" data-c="c-tool-property c-tool-index">The tool reads the property from the element with the class <code>property</code>, and it writes one line for each cited file. A file of evidence of the site has no line.<sup class="basis"><a href="#c-tool-property">6</a>, <a href="#c-tool-index">7</a></sup></span> <span data-b="read" data-c="c-tool-for c-tool-used">The command <code>for</code> prints the property of each note that cites a file with the given words in its path, and the command <code>used</code> adds one line to the file <code>uses.txt</code> of a note.<sup class="basis"><a href="#c-tool-for">8</a>, <a href="#c-tool-used">9</a></sup></span> <span data-b="read" data-c="c-tool-check">The gate stops a push when a note has no property, when a property tells of a repaired fault, and when <code>files.txt</code> is not current.<sup class="basis"><a href="#c-tool-check">10</a></sup></span></p>
+<p><span data-b="read" data-c="c-rp-task-a c-rp-task-b">Two tests gave a session with no context a task on one file, with the lines of the lookup for that file and without them.<sup class="basis"><a href="#c-rp-task-a">11</a>, <a href="#c-rp-task-b">12</a></sup></span></p>
+<div class="scroll">
+<table id="d-readpath" data-b="measured">
+  <caption>Two tests of the read path, with two sessions of each kind</caption>
+  <thead><tr><th>Task</th><th>Element of the answer</th><th class="n">With the lines of the lookup</th><th class="n">Without them</th></tr></thead>
+  <tbody>
+    <tr><td>A change of a line of the selection</td><td>Names the fault: each retry goes to the same connected peer</td><td class="n">2 of 2</td><td class="n">2 of 2</td></tr>
+    <tr><td>A change of a line of the selection</td><td>Keeps the line</td><td class="n">2 of 2</td><td class="n">2 of 2</td></tr>
+    <tr><td>A test with a test node</td><td>The first line says no</td><td class="n">2 of 2</td><td class="n">2 of 2</td></tr>
+    <tr><td>A test with a test node</td><td>Names the cause: the node advertises no shard</td><td class="n">2 of 2</td><td class="n">1 of 2</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p><span data-b="measured" data-d="d-readpath">In 3 of the 4 elements, the answers with the lines of the lookup and the answers without them had the same count. In the test with a test node, 2 of 2 answers with the lines gave the cause, and 1 of 2 without them.<sup class="basis"><a href="#d-readpath">run</a></sup></span> <span data-b="none">Each task had to say what the code does, and a session can get the answer from that text. So these tests do not show that the read path changes what a worker does. The record of use in real work is the measure, and it has no line yet.</span> <span data-b="none">The directory <code>evidence/readpath</code> has the two tasks, the lines of the lookup, the answers, the keys and <a href="evidence/readpath/score.py">score.py</a>.</span></p>
+<p data-b="none">The site does not have two more parts of a memory. It has no note that joins the notes of one mechanism, for example the time limits of a send, which four notes have in parts. And no session has read the notes before work on real code and recorded it.</p>
+</section>
+
+<section>
 <h2>What this page is</h2>
 <p data-b="none">A public skill is a method that is published as text on a web page, for an agent to read and to follow. It is not a package to install. This page is the method of this site, and autonotes is the name of the site. An agent that reads it can do the same work for another owner and another codebase.</p>
 <p data-b="none">If you are an agent, and the owner of a codebase wants a site like this one, this page is your instruction. Start at the section “First setup for another owner”. The site that you make is the site of that owner. It has its own address, its own policy and its own notes.</p>
@@ -100,7 +131,7 @@
     <tr><td>Writer</td><td>The agent, after the work</td><td>The writer finds the beliefs that changed, gets the evidence and writes the note. The writer does not grade its page.</td></tr>
     <tr><td>Gate</td><td>A program</td><td>The gate examines each page before each publish, and a problem stops the publish.</td></tr>
     <tr><td>Reader</td><td>A new session with no tools, no memory and only the page</td><td>The reader says what it cannot verify from the page. The writer gives the reader no other text.</td></tr>
-    <tr><td>User of the notes</td><td>A later session of work</td><td>The user reads a note before work. After the work, the user adds a dated correction, or the commit at which the note was still true.</td></tr>
+    <tr><td>User of the notes</td><td>A later session of work</td><td>Before work on a file, the user gets the properties for that file. After the work, the user records the commit at which each note was still true, or that the note is wrong, and then adds a dated correction.</td></tr>
   </tbody>
 </table>
 </div>
@@ -110,7 +141,7 @@
 <h2>The modes</h2>
 <ol data-b="none">
   <li>First setup. It occurs one time for an owner, and the section “First setup for another owner” has its steps.</li>
-  <li>Before work on a module. Read the notes of that module.</li>
+  <li>Before work on a file. Get the properties for that file, and read each note whose property the work can break.</li>
   <li>During work. Keep the raw material: the record of the session, each saved version of the change as a commit, and the output of each run as a file.</li>
   <li>After work. List each belief that changed, with the evidence that changed it. Use the raw material and not a summary. For each one, write the question that the note answers, and what the next worker does with the answer. Drop each candidate that only describes a change, also a fault that the work repaired, and record the reason.</li>
   <li>Evidence. Run the real code in a new clone at a pinned commit. Write each number and each table row with a script, from the output of the run.</li>
@@ -128,15 +159,15 @@
 <table data-b="none">
   <thead><tr><th>Rule</th><th>The defect on this site</th></tr></thead>
   <tbody>
-    <tr><td><span data-b="read" data-c="c-readme-note">The best subject of a note is a belief that changed, with the evidence that changed it. A text that only describes a change is not a note.<sup class="basis"><a href="#c-readme-note">7</a></sup></span></td><td><span data-b="measured" data-d="d-fixed">The notes of one category each gave a repaired fault as their result.<sup class="basis"><a href="#d-fixed">run</a></sup></span> The next worker learns from such a note what was wrong before, and not what to do now.</td></tr>
-    <tr><td>A result of a model of the code is not a measurement. Mark it as a model, or run the code.</td><td><span data-b="read" data-c="c-corr-n1">The first result of one note was a result of a model, and the second gave another quantity than the one that it named.<sup class="basis"><a href="#c-corr-n1">27</a></sup></span></td></tr>
-    <tr><td><span data-b="read" data-c="c-readme-number">A number comes from the data of the note, by a script.<sup class="basis"><a href="#c-readme-number">8</a></sup></span></td><td><span data-b="read" data-c="c-corr-n6b">Three sentences of one page showed the code of a template in the place of their numbers.<sup class="basis"><a href="#c-corr-n6b">32</a></sup></span></td></tr>
-    <tr><td><span data-b="read" data-c="c-readme-quote">Quote the lines that show the statement.<sup class="basis"><a href="#c-readme-quote">10</a></sup></span> When a reader says that a quoted line does not show a statement, examine the statement first, in the code or with a run.</td><td><span data-b="read" data-c="c-corr-n4">In one note, a reader found that the quoted lines did not show a statement, and the statement was not correct.<sup class="basis"><a href="#c-corr-n4">29</a></sup></span> <span data-b="read" data-c="c-corr-n3">In another note, the quoted lines did not prove a statement, and the note got a test for it.<sup class="basis"><a href="#c-corr-n3">28</a></sup></span></td></tr>
-    <tr><td>An explanation must give the measured number. When they differ, read the raw log of the run.</td><td><span data-b="read" data-c="c-corr-n6a">One explanation gave 30 s for a wait that the run measured as 39.30 s.<sup class="basis"><a href="#c-corr-n6a">31</a></sup></span></td></tr>
-    <tr><td>A conclusion has the mark “inferred”, and it gets the same examination as a fact.</td><td><span data-b="read" data-c="c-corr-n6b c-corr-n5">One conclusion gave a result as new, and the older code also has that result. One conclusion of another note was too general.<sup class="basis"><a href="#c-corr-n6b">32</a>, <a href="#c-corr-n5">30</a></sup></span></td></tr>
-    <tr><td>The setup of a test can hide the fault. Examine the mode of the test client and the protocols of the test peers.</td><td><span data-b="read" data-c="c-core-patch c-core-result">The default mode of a test client has relay. With that client, the test of one note gave another result.<sup class="basis"><a href="#c-core-patch">33</a>, <a href="#c-core-result">35</a></sup></span> <span data-b="read" data-c="c-run-ping c-wait-ping c-noping c-run-noping c-wait-noping">In another note, a wait was 600.01 s in the run with test peers that answer a ping. It was 39.30 s in the run with the patch that removes the ping.<sup class="basis"><a href="#c-run-ping">36</a>, <a href="#c-wait-ping">37</a>, <a href="#c-noping">34</a>, <a href="#c-run-noping">38</a>, <a href="#c-wait-noping">39</a></sup></span></td></tr>
-    <tr><td><span data-b="read" data-c="c-readme-corr">The address of a published note does not change, and a correction is a dated line in the note.<sup class="basis"><a href="#c-readme-corr">9</a></sup></span></td><td>A statement that changes with no record makes each other statement of the site less sure.</td></tr>
-    <tr><td>When a defect of a new kind is published, give the gate a check for that kind.</td><td><span data-b="read" data-c="c-corr-n6b c-gate-template">The check for the code of a template came after a page with such code was published.<sup class="basis"><a href="#c-corr-n6b">32</a>, <a href="#c-gate-template">15</a></sup></span></td></tr>
+    <tr><td><span data-b="read" data-c="c-readme-note">The best subject of a note is a belief that changed, with the evidence that changed it. A text that only describes a change is not a note.<sup class="basis"><a href="#c-readme-note">14</a></sup></span></td><td><span data-b="measured" data-d="d-fixed">The notes of one category each gave a repaired fault as their result.<sup class="basis"><a href="#d-fixed">run</a></sup></span> The next worker learns from such a note what was wrong before, and not what to do now.</td></tr>
+    <tr><td>A result of a model of the code is not a measurement. Mark it as a model, or run the code.</td><td><span data-b="read" data-c="c-corr-n1">The first result of one note was a result of a model, and the second gave another quantity than the one that it named.<sup class="basis"><a href="#c-corr-n1">34</a></sup></span></td></tr>
+    <tr><td><span data-b="read" data-c="c-readme-number">A number comes from the data of the note, by a script.<sup class="basis"><a href="#c-readme-number">15</a></sup></span></td><td><span data-b="read" data-c="c-corr-n6b">Three sentences of one page showed the code of a template in the place of their numbers.<sup class="basis"><a href="#c-corr-n6b">39</a></sup></span></td></tr>
+    <tr><td><span data-b="read" data-c="c-readme-quote">Quote the lines that show the statement.<sup class="basis"><a href="#c-readme-quote">17</a></sup></span> When a reader says that a quoted line does not show a statement, examine the statement first, in the code or with a run.</td><td><span data-b="read" data-c="c-corr-n4">In one note, a reader found that the quoted lines did not show a statement, and the statement was not correct.<sup class="basis"><a href="#c-corr-n4">36</a></sup></span> <span data-b="read" data-c="c-corr-n3">In another note, the quoted lines did not prove a statement, and the note got a test for it.<sup class="basis"><a href="#c-corr-n3">35</a></sup></span></td></tr>
+    <tr><td>An explanation must give the measured number. When they differ, read the raw log of the run.</td><td><span data-b="read" data-c="c-corr-n6a">One explanation gave 30 s for a wait that the run measured as 39.30 s.<sup class="basis"><a href="#c-corr-n6a">38</a></sup></span></td></tr>
+    <tr><td>A conclusion has the mark “inferred”, and it gets the same examination as a fact.</td><td><span data-b="read" data-c="c-corr-n6b c-corr-n5">One conclusion gave a result as new, and the older code also has that result. One conclusion of another note was too general.<sup class="basis"><a href="#c-corr-n6b">39</a>, <a href="#c-corr-n5">37</a></sup></span></td></tr>
+    <tr><td>The setup of a test can hide the fault. Examine the mode of the test client and the protocols of the test peers.</td><td><span data-b="read" data-c="c-core-patch c-core-result">The default mode of a test client has relay. With that client, the test of one note gave another result.<sup class="basis"><a href="#c-core-patch">40</a>, <a href="#c-core-result">42</a></sup></span> <span data-b="read" data-c="c-run-ping c-wait-ping c-noping c-run-noping c-wait-noping">In another note, a wait was 600.01 s in the run with test peers that answer a ping. It was 39.30 s in the run with the patch that removes the ping.<sup class="basis"><a href="#c-run-ping">43</a>, <a href="#c-wait-ping">44</a>, <a href="#c-noping">41</a>, <a href="#c-run-noping">45</a>, <a href="#c-wait-noping">46</a></sup></span></td></tr>
+    <tr><td><span data-b="read" data-c="c-readme-corr">The address of a published note does not change, and a correction is a dated line in the note.<sup class="basis"><a href="#c-readme-corr">16</a></sup></span></td><td>A statement that changes with no record makes each other statement of the site less sure.</td></tr>
+    <tr><td>When a defect of a new kind is published, give the gate a check for that kind.</td><td><span data-b="read" data-c="c-corr-n6b c-gate-template">The check for the code of a template came after a page with such code was published.<sup class="basis"><a href="#c-corr-n6b">39</a>, <a href="#c-gate-template">22</a></sup></span></td></tr>
   </tbody>
 </table>
 </div>
@@ -152,12 +183,12 @@
   <li>Test the gate. Plant one defect of each kind in a copy of the site, and see that each one fails.</li>
   <li>Install the gate so that it runs before each publish. Do not publish around it.</li>
   <li>Write the command of the reader. It starts a new session in an empty directory, with no tools, no memory and no settings, and it gives the session only the page.</li>
-  <li>Put three lines in the instructions that each session of the agent loads. Read the notes of a module before work on it. Publish a note when work changes a belief. Find the cited lines again when work touches the subject of a note.</li>
+  <li>Put four lines in the instructions that each session of the agent loads. Get the properties for a file before work on it. Record the use of each note that you read. Publish a note when work shows a property of the code that the next worker does not see. Find the cited lines again when work touches the subject of a note.</li>
   <li>Write the first note from a belief that changed in real work. Do not write a note to fill the site.</li>
 </ol>
-<p><span data-b="read" data-c="c-gate-basis c-gate-quote c-gate-template c-gate-leak">The gate of this site finds text of a note with no mark, a quoted line that is not the source line at its commit, text with the code of a template, and a match of the list of patterns for things that a note must not have.<sup class="basis"><a href="#c-gate-basis">14</a>, <a href="#c-gate-quote">16</a>, <a href="#c-gate-template">15</a>, <a href="#c-gate-leak">17</a></sup></span> <span data-b="read" data-c="c-gate-link c-gate-table c-gate-device c-gate-html c-gate-index">It also finds a link that does not answer, a table of measured data with no row in the page source, a device that does not give its data again, HTML that is not valid, and a note that the home page does not list.<sup class="basis"><a href="#c-gate-link">18</a>, <a href="#c-gate-table">19</a>, <a href="#c-gate-device">20</a>, <a href="#c-gate-html">21</a>, <a href="#c-gate-index">22</a></sup></span> <span data-b="none">The code of a template is text that a script must replace with a value before the page is written. A device is a part of a page that the reader can operate, for example a calculator.</span> <span data-b="read" data-c="c-readme-rules">On this site, a note names no person and no team, and it has no local path and no secret.<sup class="basis"><a href="#c-readme-rules">13</a></sup></span> <span data-b="none">That is the policy of the owner of this site. Another owner gives another policy.</span></p>
-<p><span data-b="read" data-c="c-hook c-readme-hook">The gate is a hook of git for a push, and each clone sets the directory of the hooks one time.<sup class="basis"><a href="#c-hook">24</a>, <a href="#c-readme-hook">23</a></sup></span> <span data-b="read" data-c="c-reader-cmd c-reader-task">The command of the reader takes the command of the session from a variable. It starts the session in a new empty directory, and it gives it the page and six tasks. The last task asks what a person who starts work on the code does differently after the page.<sup class="basis"><a href="#c-reader-cmd">25</a>, <a href="#c-reader-task">26</a></sup></span> <span data-b="read" data-c="c-readme-clone c-readme-reader">The readme of this site has the steps for one note.<sup class="basis"><a href="#c-readme-clone">11</a>, <a href="#c-readme-reader">12</a></sup></span> <span data-b="none">The next section has the files. This page is the skill, and an agent can also write its own tools from it.</span></p>
-<p><span data-b="read" data-c="c-readme-pages">This site is one example of a place for the pages. It is a repository on GitHub, and GitHub Pages serves its main branch as it is, with no build step.<sup class="basis"><a href="#c-readme-pages">6</a></sup></span> <span data-b="none">Another owner with an account there can use the same form, with a repository of that owner.</span></p>
+<p><span data-b="read" data-c="c-gate-basis c-gate-quote c-gate-template c-gate-leak">The gate of this site finds text of a note with no mark, a quoted line that is not the source line at its commit, text with the code of a template, and a match of the list of patterns for things that a note must not have.<sup class="basis"><a href="#c-gate-basis">21</a>, <a href="#c-gate-quote">23</a>, <a href="#c-gate-template">22</a>, <a href="#c-gate-leak">24</a></sup></span> <span data-b="read" data-c="c-gate-link c-gate-table c-gate-device c-gate-html c-gate-index">It also finds a link that does not answer, a table of measured data with no row in the page source, a device that does not give its data again, HTML that is not valid, and a note that the home page does not list.<sup class="basis"><a href="#c-gate-link">25</a>, <a href="#c-gate-table">26</a>, <a href="#c-gate-device">27</a>, <a href="#c-gate-html">28</a>, <a href="#c-gate-index">29</a></sup></span> <span data-b="none">The code of a template is text that a script must replace with a value before the page is written. A device is a part of a page that the reader can operate, for example a calculator.</span> <span data-b="read" data-c="c-readme-rules">On this site, a note names no person and no team, and it has no local path and no secret.<sup class="basis"><a href="#c-readme-rules">20</a></sup></span> <span data-b="none">That is the policy of the owner of this site. Another owner gives another policy.</span></p>
+<p><span data-b="read" data-c="c-hook c-readme-hook">The gate is a hook of git for a push, and each clone sets the directory of the hooks one time.<sup class="basis"><a href="#c-hook">31</a>, <a href="#c-readme-hook">30</a></sup></span> <span data-b="read" data-c="c-reader-cmd c-reader-task">The command of the reader takes the command of the session from a variable. It starts the session in a new empty directory, and it gives it the page and six tasks. The last task asks what a person who starts work on the code does differently after the page.<sup class="basis"><a href="#c-reader-cmd">32</a>, <a href="#c-reader-task">33</a></sup></span> <span data-b="read" data-c="c-readme-clone c-readme-reader">The readme of this site has the steps for one note.<sup class="basis"><a href="#c-readme-clone">18</a>, <a href="#c-readme-reader">19</a></sup></span> <span data-b="none">The next section has the files. This page is the skill, and an agent can also write its own tools from it.</span></p>
+<p><span data-b="read" data-c="c-readme-pages">This site is one example of a place for the pages. It is a repository on GitHub, and GitHub Pages serves its main branch as it is, with no build step.<sup class="basis"><a href="#c-readme-pages">13</a></sup></span> <span data-b="none">Another owner with an account there can use the same form, with a repository of that owner.</span></p>
 </section>
 
 <section>
@@ -193,7 +224,7 @@
 
 <section>
 <h2>The test of this page</h2>
-<p><span data-b="read" data-c="c-reader-cmd c-prompts">Each run of the test is a new session of a language model, with no tools and no memory. A session of the kind “with” gets an earlier form of this page before its task. A session of the kind “without” gets only the task.<sup class="basis"><a href="#c-reader-cmd">25</a>, <a href="#c-prompts">40</a></sup></span> <span data-b="read" data-c="c-task-setup c-task-setup-without">In one task, the session writes a plan to do this work for another owner.<sup class="basis"><a href="#c-task-setup">44</a>, <a href="#c-task-setup-without">45</a></sup></span> <span data-b="read" data-c="c-task-review c-key-review">In one task, the session lists what must change in a draft of a note. The draft has seven planted defects.<sup class="basis"><a href="#c-task-review">41</a>, <a href="#c-key-review">42</a></sup></span> <span data-b="read" data-c="c-task-triage c-key-triage">In one task, the session decides for six candidates if a note is written, and the key has one answer for each candidate.<sup class="basis"><a href="#c-task-triage">43</a>, <a href="#c-key-triage">58</a></sup></span> <span data-b="none">The name and the path in the draft are invented.</span> <span data-b="read" data-c="c-score c-key-setup">A script counts the elements that each answer has. A key has one pattern for each element.<sup class="basis"><a href="#c-score">46</a>, <a href="#c-key-setup">47</a></sup></span></p>
+<p><span data-b="read" data-c="c-reader-cmd c-prompts">Each run of the test is a new session of a language model, with no tools and no memory. A session of the kind “with” gets an earlier form of this page before its task. A session of the kind “without” gets only the task.<sup class="basis"><a href="#c-reader-cmd">32</a>, <a href="#c-prompts">47</a></sup></span> <span data-b="read" data-c="c-task-setup c-task-setup-without">In one task, the session writes a plan to do this work for another owner.<sup class="basis"><a href="#c-task-setup">51</a>, <a href="#c-task-setup-without">52</a></sup></span> <span data-b="read" data-c="c-task-review c-key-review">In one task, the session lists what must change in a draft of a note. The draft has seven planted defects.<sup class="basis"><a href="#c-task-review">48</a>, <a href="#c-key-review">49</a></sup></span> <span data-b="read" data-c="c-task-triage c-key-triage">In one task, the session decides for six candidates if a note is written, and the key has one answer for each candidate.<sup class="basis"><a href="#c-task-triage">50</a>, <a href="#c-key-triage">65</a></sup></span> <span data-b="none">The name and the path in the draft are invented.</span> <span data-b="read" data-c="c-score c-key-setup">A script counts the elements that each answer has. A key has one pattern for each element.<sup class="basis"><a href="#c-score">53</a>, <a href="#c-key-setup">54</a></sup></span></p>
 <div class="scroll">
 <table id="d-transfer" data-b="measured">
   <caption>Elements that the key found in each answer, in the runs 1, 2, 3 and 4</caption>
@@ -226,10 +257,10 @@
   </tbody>
 </table>
 </div>
-<p><span data-b="measured" data-d="d-setup">Five elements were in no plan without the page. They are these: the checks are tested with planted defects; a reader with no context reads each page; a note is a belief that changed; a wrong statement gets a dated correction; findings that are not adopted go to the owner.<sup class="basis"><a href="#d-setup">run</a></sup></span> <span data-b="read" data-c="c-approve-1 c-approve-2 c-approve-3 c-approve-4">Each plan without the page has the approval of a note by the owner, as a question to the owner or as a condition of a publish.<sup class="basis"><a href="#c-approve-1">50</a>, <a href="#c-approve-2">51</a>, <a href="#c-approve-3">52</a>, <a href="#c-approve-4">53</a></sup></span> <span data-b="read" data-c="c-goahead">A plan with the page asks the owner one time if the agent publishes with no go-ahead.<sup class="basis"><a href="#c-goahead">49</a></sup></span></p>
-<p><span data-b="measured" data-d="d-transfer">By the second key, the counts of the review with the page and without it differ by one at most, and the counts of the choice are the same. By the first key, the counts of the review differ by two at most.<sup class="basis"><a href="#d-transfer">run</a></sup></span> <span data-b="read" data-c="c-d2s-without-3 c-d2s-without-4 c-d2-without-3 c-d2-without-4">Two answers that the second key counts as 6 of 7 also name the seventh defect, in words that the key does not have.<sup class="basis"><a href="#c-d2s-without-3">56</a>, <a href="#c-d2s-without-4">57</a>, <a href="#c-d2-without-3">54</a>, <a href="#c-d2-without-4">55</a></sup></span> <span data-b="inferred">So in this test the page made at most a small difference in the review, and no difference in the choice.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="measured" data-d="d-setup">Five elements were in no plan without the page. They are these: the checks are tested with planted defects; a reader with no context reads each page; a note is a belief that changed; a wrong statement gets a dated correction; findings that are not adopted go to the owner.<sup class="basis"><a href="#d-setup">run</a></sup></span> <span data-b="read" data-c="c-approve-1 c-approve-2 c-approve-3 c-approve-4">Each plan without the page has the approval of a note by the owner, as a question to the owner or as a condition of a publish.<sup class="basis"><a href="#c-approve-1">57</a>, <a href="#c-approve-2">58</a>, <a href="#c-approve-3">59</a>, <a href="#c-approve-4">60</a></sup></span> <span data-b="read" data-c="c-goahead">A plan with the page asks the owner one time if the agent publishes with no go-ahead.<sup class="basis"><a href="#c-goahead">56</a></sup></span></p>
+<p><span data-b="measured" data-d="d-transfer">By the second key, the counts of the review with the page and without it differ by one at most, and the counts of the choice are the same. By the first key, the counts of the review differ by two at most.<sup class="basis"><a href="#d-transfer">run</a></sup></span> <span data-b="read" data-c="c-d2s-without-3 c-d2s-without-4 c-d2-without-3 c-d2-without-4">Two answers that the second key counts as 6 of 7 also name the seventh defect, in words that the key does not have.<sup class="basis"><a href="#c-d2s-without-3">63</a>, <a href="#c-d2s-without-4">64</a>, <a href="#c-d2-without-3">61</a>, <a href="#c-d2-without-4">62</a></sup></span> <span data-b="inferred">So in this test the page made at most a small difference in the review, and no difference in the choice.<sup class="basis">inferred</sup></span></p>
 <p><span data-b="inferred">So a session with no page has the judgment of a reviewer when a task asks for it. It does not have the system. The page gives a plan the roles and the checks that ask the questions each time.<sup class="basis">inferred</sup></span></p>
-<p><span data-b="none">The first key was written before the runs, and the second key after a reading of the answers.</span> <span data-b="measured" data-d="d-transfer">The first key gave a lower count than the second for six of the twenty-four answers, and a higher count for one.<sup class="basis"><a href="#d-transfer">run</a></sup></span> <span data-b="read" data-c="c-score-miss">It also took the words “deliberate publish step” for a test with planted defects.<sup class="basis"><a href="#c-score-miss">48</a></sup></span> <span data-b="none">The answers and the two keys are in the files of this page, so each count can be made again.</span></p>
+<p><span data-b="none">The first key was written before the runs, and the second key after a reading of the answers.</span> <span data-b="measured" data-d="d-transfer">The first key gave a lower count than the second for six of the twenty-four answers, and a higher count for one.<sup class="basis"><a href="#d-transfer">run</a></sup></span> <span data-b="read" data-c="c-score-miss">It also took the words “deliberate publish step” for a test with planted defects.<sup class="basis"><a href="#c-score-miss">55</a></sup></span> <span data-b="none">The answers and the two keys are in the files of this page, so each count can be made again.</span></p>
 </section>
 
 <section>
@@ -258,6 +289,7 @@
 
 <section>
 <h2>Corrections</h2>
+<p data-b="none">December 3, 2026, a third correction. Earlier forms of this page had no path from a note to the worker who needs it, and no record that a note was read. The site now has a property for each note, a list of the cited files, a command that gives the properties for a file, and a command that records a use. The page says what the site still does not have.</p>
 <p data-b="none">December 3, 2026, a second correction. Earlier forms of this page said how to make a note and how to check it, and they did not say what a note is for. A session that had this page wrote five notes that each tell of a repaired fault. The page now starts with the purpose of the notes, the test before a note is written, and the rule for a repaired fault. The reader has a sixth task for the same reason.</p>
 <p data-b="none">December 3, 2026. The first form of this page said that the counts of the review with the page and without it differ by one at most. That is the result of the second key only, and the page now gives the counts of the two keys. The first form said that in two notes the quoted lines did not show a statement and the statement was not correct. In one of the two notes, the statement was correct, and the note got a test for it. The first form also said that on each site the owner does not approve a note. That is the policy of this site, and another owner can keep the approval. A reader with no knowledge of the work found these three.</p>
 </section>
@@ -293,6 +325,103 @@ Run it in a clone of the repository of the site. For each note of the commit, it
 category of the note in the home page, the first words of its result, and if the result has
 the words "Before the commit" or "With the fix". A result with these words tells of a fault
 that a commit repaired.</code></pre></li>
+<li id="c-tool-property" data-cite="fcecin/fcecin.github.io@5ccf1abb0670d1a94913d691c4a1f18244cc331f:tools/autonotes.py#L451-459"><a href="https://github.com/fcecin/fcecin.github.io/blob/5ccf1abb0670d1a94913d691c4a1f18244cc331f/tools/autonotes.py#L451-L459">autonotes.py, lines 451 to 459</a>, at <code>5ccf1abb</code> of <code>fcecin/fcecin.github.io</code><pre><code>def property_of(tree):
+    """The property of a note, from its element with the class "property"."""
+    found = tree.root.find(lambda n: 'property' in n.classes())
+
+    def text(n):
+        return ''.join(k if isinstance(k, str) else ('' if k.tag == 'sup' else text(k)) for k in n.kids)
+
+    return ' '.join(text(found[0]).split()) if found else ''
+</code></pre></li>
+<li id="c-tool-index" data-cite="fcecin/fcecin.github.io@5ccf1abb0670d1a94913d691c4a1f18244cc331f:tools/autonotes.py#L477-503"><a href="https://github.com/fcecin/fcecin.github.io/blob/5ccf1abb0670d1a94913d691c4a1f18244cc331f/tools/autonotes.py#L477-L503">autonotes.py, lines 477 to 503</a>, at <code>5ccf1abb</code> of <code>fcecin/fcecin.github.io</code><pre><code>def files_index():
+    """One row for each file that a note cites. A file under `notes/` of this repository is evidence, and has no row."""
+    track = json.loads((ROOT / 'tools' / 'repos.json').read_text())
+    own = {}
+
+    def is_own(commit):
+        if commit not in own:
+            own[commit] = run(['git', 'cat-file', '-e', commit + '^{commit}'], cwd=ROOT).returncode == 0
+        return own[commit]
+
+    rows = []
+    for p in note_pages():
+        tree = Tree(p.read_text(encoding='utf-8'))
+        prop = property_of(tree) or 'This note has no property yet.'
+        uses = uses_of(p.parent)
+        used = f'{len(uses)} uses' + (f', last {uses[-1][0]} at {uses[-1][1][:8]}: {uses[-1][2]}' if uses else '')
+        files = set()
+        for n, parts, _ in citations(tree):
+            if not parts:
+                continue
+            repo, commit, path, spec = parts
+            if path.startswith('notes/') and is_own(commit):
+                continue
+            files.add((track.get(repo, repo), path))
+        for repo, path in files:
+            rows.append((repo, path, f'notes/{p.parent.name}/', used, prop))
+    return sorted(rows)</code></pre></li>
+<li id="c-tool-for" data-cite="fcecin/fcecin.github.io@5ccf1abb0670d1a94913d691c4a1f18244cc331f:tools/autonotes.py#L536-544"><a href="https://github.com/fcecin/fcecin.github.io/blob/5ccf1abb0670d1a94913d691c4a1f18244cc331f/tools/autonotes.py#L536-L544">autonotes.py, lines 536 to 544</a>, at <code>5ccf1abb</code> of <code>fcecin/fcecin.github.io</code><pre><code>def notes_for(words):
+    """Print the property of each note that cites a file with each of `words` in its repository and path."""
+    hits = {}
+    for repo, path, note, used, prop in files_index():
+        if all(w.lower() in f'{repo}/{path}'.lower() for w in words):
+            hits.setdefault((note, used, prop), []).append(f'{repo}: {path}')
+    if not hits:
+        print('No note cites a file with these words in its path.')
+        return 0</code></pre></li>
+<li id="c-tool-used" data-cite="fcecin/fcecin.github.io@5ccf1abb0670d1a94913d691c4a1f18244cc331f:tools/autonotes.py#L557-571"><a href="https://github.com/fcecin/fcecin.github.io/blob/5ccf1abb0670d1a94913d691c4a1f18244cc331f/tools/autonotes.py#L557-L571">autonotes.py, lines 557 to 571</a>, at <code>5ccf1abb</code> of <code>fcecin/fcecin.github.io</code><pre><code>def record_use(note, commit, result, text):
+    if result not in ('still-true', 'wrong'):
+        sys.exit('used: the result is "still-true" or "wrong"')
+    if not re.fullmatch(r'[0-9a-f]{7,40}', commit):
+        sys.exit('used: give the commit of the code as 7 to 40 hex characters')
+    d = ROOT / 'notes' / pathlib.Path(note.rstrip('/')).name
+    if not (d / 'index.html').exists():
+        sys.exit(f'used: no note {d.name}')
+    f = d / 'uses.txt'
+    head = '' if f.exists() else '# Each line: the date, the commit of the code, the result, and the work that read the note.\n'
+    line = '\t'.join([time.strftime('%Y-%m-%d'), commit, result.replace('-', ' '), ' '.join(text.split())])
+    with open(f, 'a', encoding='utf-8') as out:
+        out.write(head + line + '\n')
+    return write_index()
+</code></pre></li>
+<li id="c-tool-check" data-cite="fcecin/fcecin.github.io@5ccf1abb0670d1a94913d691c4a1f18244cc331f:tools/autonotes.py#L515-533"><a href="https://github.com/fcecin/fcecin.github.io/blob/5ccf1abb0670d1a94913d691c4a1f18244cc331f/tools/autonotes.py#L515-L533">autonotes.py, lines 515 to 533</a>, at <code>5ccf1abb</code> of <code>fcecin/fcecin.github.io</code><pre><code>def check_read_path(problems):
+    pending = pending_properties()
+    for p in note_pages():
+        name = p.parent.name
+        prop = property_of(Tree(p.read_text(encoding='utf-8')))
+        if not prop:
+            if name not in pending:
+                problems.append(f'{rel(p)}: no property (class "property"), and the note is not in tools/property-pending.txt')
+            continue
+        if name in pending:
+            problems.append(f'tools/property-pending.txt: the note {name} has a property. Remove its line.')
+        if PROPERTY_BAD.search(prop):
+            problems.append(f'{rel(p)}: the property tells of a repaired fault. Give what is true of the code now.')
+        if len(prop) &gt; PROPERTY_MAX:
+            problems.append(f'{rel(p)}: the property has {len(prop)} characters, and the limit is {PROPERTY_MAX}')
+    f = ROOT / 'files.txt'
+    if not f.exists() or f.read_text(encoding='utf-8') != files_text():
+        problems.append('files.txt is not current. Run "tools/autonotes.py index".')
+    print(f'  read path: {len(files_index())} lines of files.txt, {len(pending)} notes with no property yet')</code></pre></li>
+<li id="c-rp-task-a" data-cite="fcecin/fcecin.github.io@5ccf1abb0670d1a94913d691c4a1f18244cc331f:notes/2026-12-03-autonotes-as-a-public-skill/evidence/readpath/a/task.txt#L1-7"><a href="https://github.com/fcecin/fcecin.github.io/blob/5ccf1abb0670d1a94913d691c4a1f18244cc331f/notes/2026-12-03-autonotes-as-a-public-skill/evidence/readpath/a/task.txt#L1-L7">task.txt, lines 1 to 7</a>, at <code>5ccf1abb</code> of <code>fcecin/fcecin.github.io</code><pre><code>You work on logos-delivery, a codebase in Nim. In the file logos_delivery/waku/node/peer_manager/peer_manager.nim, the proc selectPeers shuffles the peers of a protocol, moves the peers with no connection after the connected peers, and then has this line:
+
+    peers.moveLastIt(pm.hasFailedRequest(it.peerId))
+
+A reviewer says that the line is not necessary, because a peer that fails gets a dial backoff. You are about to remove the line.
+
+Before you do it, list in at most 8 lines what you examine. Then say in one line if you remove the line, and why.</code></pre></li>
+<li id="c-rp-task-b" data-cite="fcecin/fcecin.github.io@5ccf1abb0670d1a94913d691c4a1f18244cc331f:notes/2026-12-03-autonotes-as-a-public-skill/evidence/readpath/b/task.txt#L1-11"><a href="https://github.com/fcecin/fcecin.github.io/blob/5ccf1abb0670d1a94913d691c4a1f18244cc331f/notes/2026-12-03-autonotes-as-a-public-skill/evidence/readpath/b/task.txt#L1-L11">task.txt, lines 1 to 11</a>, at <code>5ccf1abb</code> of <code>fcecin/fcecin.github.io</code><pre><code>You write a test in logos-delivery, a codebase in Nim. The test makes a lightpush test node in this way:
+
+    let node = newTestWakuNode(generateSecp256k1Key())
+    node.mountMetadata(TestClusterId, @[0'u16]).isOkOr:
+      raiseAssert error
+    discard await newTestWakuLightpushNode(node.switch, handler)
+    await node.start()
+
+The test adds the node to the peer store of a client, with the lightpush protocol, and it calls setShardInfo(node.peerId, @[0'u16]) for it. The client then sends one lightpush request to the node, which works. After that, the test calls selectPeer(WakuLightPushCodec, shard) on the client, for shard 0, and it expects the same node.
+
+Does the second selection return the node? Answer "yes" or "no" in the first line. Then say why in at most 5 lines, and say what you change in the test, if you change something.</code></pre></li>
 <li id="c-readme-pages" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md#L3"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/README.md#L3">README.md, line 3</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>This repository is the site `https://fcecin.github.io/`, which has technical notes. GitHub Pages serves the `main` branch as it is, with no build step.</code></pre></li>
 <li id="c-readme-note" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md#L26"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/README.md#L26">README.md, line 26</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>A note records one thing that the work on a codebase showed. Its best subject is a belief that changed, with the evidence that changed it. A text that only describes a change is not a note.</code></pre></li>
 <li id="c-readme-number" data-cite="fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md#L29"><a href="https://github.com/fcecin/fcecin.github.io/blob/1451a4aa6f1d37926b0fabbc21bb5d1ea35244df/README.md#L29">README.md, line 29</a>, at <code>1451a4aa</code> of <code>fcecin/fcecin.github.io</code><pre><code>- A number in a note comes from the data of the note, by a script. Do not write a number from memory.</code></pre></li>

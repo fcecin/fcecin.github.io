@@ -15,6 +15,8 @@
 </header>
 <main>
 
+<p class="property"><span data-b="measured" data-d="d-resends">A resend after a Store miss must skip the peer of each earlier resend. A rule that skips only the peers that accepted the message sends it again to a peer that refused it.<sup class="basis"><a href="#d-resends">run</a></sup></span></p>
+
 <p class="result"><span data-b="measured" data-d="d-resends">In a test with two test nodes, a first resend went to a lightpush peer that refused it as already seen. With a rule that skips only the peers that accepted the message, the second resend went to the same peer. With a rule that also skips the peer of each resend, it went to the other peer.<sup class="basis"><a href="#d-resends">run</a></sup></span></p>
 
 <p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>

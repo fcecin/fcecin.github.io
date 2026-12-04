@@ -15,6 +15,8 @@
 </header>
 <main>
 
+<p class="property">{{m d-fixed|A page can pass each check of the site and give the next worker no property of the current code. So a note needs its question and its property before it is written.}}</p>
+
 <p class="result">{{include result.html}}</p>
 
 <p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this page. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the page or an opinion.</p>
@@ -63,6 +65,31 @@
 </section>
 
 <section>
+<h2>How a note gets to the next worker</h2>
+<p data-b="none">A store that nobody reads is not a memory. So each note has a path to the worker who needs it, and a record of its use.</p>
+<ol data-b="none">
+  <li>Each note has a property. It is one or two sentences in the present tense, with a mark, that say what is true of the code now. It is the first line of the page, and the result after it is its evidence.</li>
+  <li>A program writes the file <a href="../../files.txt">files.txt</a> from the notes. It has one line for each file that a note cites, with the property of that note.</li>
+  <li>Before work on a file, the worker asks for the lines of that file. In a clone of the site, the command is <code>tools/autonotes.py for peer_manager.nim</code>. With no clone, the worker gets <code>files.txt</code> from the address of the site and finds the name of the file in it. The answer is the list of the properties that the work must keep.</li>
+  <li>After the work, the worker records the use of each note that it read, with <code>tools/autonotes.py used</code>. The record has the commit of the code, and “still true” or “wrong”. A note with the result “wrong” gets a dated correction.</li>
+  <li>The line of a note in <code>files.txt</code> has the number of its uses and the last one. A note that no work reads does not earn its place, and the owner can see that.</li>
+</ol>
+<p>{{r c-tool-property c-tool-index|The tool reads the property from the element with the class <code>property</code>, and it writes one line for each cited file. A file of evidence of the site has no line.}} {{r c-tool-for c-tool-used|The command <code>for</code> prints the property of each note that cites a file with the given words in its path, and the command <code>used</code> adds one line to the file <code>uses.txt</code> of a note.}} {{r c-tool-check|The gate stops a push when a note has no property, when a property tells of a repaired fault, and when <code>files.txt</code> is not current.}}</p>
+<p>{{r c-rp-task-a c-rp-task-b|Two tests gave a session with no context a task on one file, with the lines of the lookup for that file and without them.}}</p>
+<div class="scroll">
+<table id="d-readpath" data-b="measured">
+  <caption>Two tests of the read path, with two sessions of each kind</caption>
+  <thead><tr><th>Task</th><th>Element of the answer</th><th class="n">With the lines of the lookup</th><th class="n">Without them</th></tr></thead>
+  <tbody>
+{{include readpath-rows.html}}
+  </tbody>
+</table>
+</div>
+<p>{{include readpath-findings.html}} <span data-b="none">Each task had to say what the code does, and a session can get the answer from that text. So these tests do not show that the read path changes what a worker does. The record of use in real work is the measure, and it has no line yet.</span> <span data-b="none">The directory <code>evidence/readpath</code> has the two tasks, the lines of the lookup, the answers, the keys and <a href="evidence/readpath/score.py">score.py</a>.</span></p>
+<p data-b="none">The site does not have two more parts of a memory. It has no note that joins the notes of one mechanism, for example the time limits of a send, which four notes have in parts. And no session has read the notes before work on real code and recorded it.</p>
+</section>
+
+<section>
 <h2>What this page is</h2>
 <p data-b="none">A public skill is a method that is published as text on a web page, for an agent to read and to follow. It is not a package to install. This page is the method of this site, and autonotes is the name of the site. An agent that reads it can do the same work for another owner and another codebase.</p>
 <p data-b="none">If you are an agent, and the owner of a codebase wants a site like this one, this page is your instruction. Start at the section “First setup for another owner”. The site that you make is the site of that owner. It has its own address, its own policy and its own notes.</p>
@@ -100,7 +127,7 @@
     <tr><td>Writer</td><td>The agent, after the work</td><td>The writer finds the beliefs that changed, gets the evidence and writes the note. The writer does not grade its page.</td></tr>
     <tr><td>Gate</td><td>A program</td><td>The gate examines each page before each publish, and a problem stops the publish.</td></tr>
     <tr><td>Reader</td><td>A new session with no tools, no memory and only the page</td><td>The reader says what it cannot verify from the page. The writer gives the reader no other text.</td></tr>
-    <tr><td>User of the notes</td><td>A later session of work</td><td>The user reads a note before work. After the work, the user adds a dated correction, or the commit at which the note was still true.</td></tr>
+    <tr><td>User of the notes</td><td>A later session of work</td><td>Before work on a file, the user gets the properties for that file. After the work, the user records the commit at which each note was still true, or that the note is wrong, and then adds a dated correction.</td></tr>
   </tbody>
 </table>
 </div>
@@ -110,7 +137,7 @@
 <h2>The modes</h2>
 <ol data-b="none">
   <li>First setup. It occurs one time for an owner, and the section “First setup for another owner” has its steps.</li>
-  <li>Before work on a module. Read the notes of that module.</li>
+  <li>Before work on a file. Get the properties for that file, and read each note whose property the work can break.</li>
   <li>During work. Keep the raw material: the record of the session, each saved version of the change as a commit, and the output of each run as a file.</li>
   <li>After work. List each belief that changed, with the evidence that changed it. Use the raw material and not a summary. For each one, write the question that the note answers, and what the next worker does with the answer. Drop each candidate that only describes a change, also a fault that the work repaired, and record the reason.</li>
   <li>Evidence. Run the real code in a new clone at a pinned commit. Write each number and each table row with a script, from the output of the run.</li>
@@ -152,7 +179,7 @@
   <li>Test the gate. Plant one defect of each kind in a copy of the site, and see that each one fails.</li>
   <li>Install the gate so that it runs before each publish. Do not publish around it.</li>
   <li>Write the command of the reader. It starts a new session in an empty directory, with no tools, no memory and no settings, and it gives the session only the page.</li>
-  <li>Put three lines in the instructions that each session of the agent loads. Read the notes of a module before work on it. Publish a note when work changes a belief. Find the cited lines again when work touches the subject of a note.</li>
+  <li>Put four lines in the instructions that each session of the agent loads. Get the properties for a file before work on it. Record the use of each note that you read. Publish a note when work shows a property of the code that the next worker does not see. Find the cited lines again when work touches the subject of a note.</li>
   <li>Write the first note from a belief that changed in real work. Do not write a note to fill the site.</li>
 </ol>
 <p>{{r c-gate-basis c-gate-quote c-gate-template c-gate-leak|The gate of this site finds text of a note with no mark, a quoted line that is not the source line at its commit, text with the code of a template, and a match of the list of patterns for things that a note must not have.}} {{r c-gate-link c-gate-table c-gate-device c-gate-html c-gate-index|It also finds a link that does not answer, a table of measured data with no row in the page source, a device that does not give its data again, HTML that is not valid, and a note that the home page does not list.}} <span data-b="none">The code of a template is text that a script must replace with a value before the page is written. A device is a part of a page that the reader can operate, for example a calculator.</span> {{r c-readme-rules|On this site, a note names no person and no team, and it has no local path and no secret.}} <span data-b="none">That is the policy of the owner of this site. Another owner gives another policy.</span></p>
@@ -191,6 +218,7 @@
 
 <section>
 <h2>Corrections</h2>
+<p data-b="none">December 3, 2026, a third correction. Earlier forms of this page had no path from a note to the worker who needs it, and no record that a note was read. The site now has a property for each note, a list of the cited files, a command that gives the properties for a file, and a command that records a use. The page says what the site still does not have.</p>
 <p data-b="none">December 3, 2026, a second correction. Earlier forms of this page said how to make a note and how to check it, and they did not say what a note is for. A session that had this page wrote five notes that each tell of a repaired fault. The page now starts with the purpose of the notes, the test before a note is written, and the rule for a repaired fault. The reader has a sixth task for the same reason.</p>
 <p data-b="none">December 3, 2026. The first form of this page said that the counts of the review with the page and without it differ by one at most. That is the result of the second key only, and the page now gives the counts of the two keys. The first form said that in two notes the quoted lines did not show a statement and the statement was not correct. In one of the two notes, the statement was correct, and the note got a test for it. The first form also said that on each site the owner does not approve a note. That is the policy of this site, and another owner can keep the approval. A reader with no knowledge of the work found these three.</p>
 </section>
@@ -203,6 +231,13 @@
 {{cite c-ex-thread fcecin/fcecin.github.io@f7b95a6af38d8671cf9026d496f487edeb86c109:notes/2026-12-03-async-clear-thread-outlived-store/index.html:56 history}}
 {{cite c-ex-shard fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/node/waku_node.nim:560-570}}
 {{cite c-results-script fcecin/fcecin.github.io@4011b2bedf44ffa5aa8c0160c318cbcdfb923d10:notes/2026-12-03-autonotes-as-a-public-skill/evidence/results-of-notes.py:2-7}}
+{{cite c-tool-property fcecin/fcecin.github.io@5ccf1abb0670d1a94913d691c4a1f18244cc331f:tools/autonotes.py:451-459}}
+{{cite c-tool-index fcecin/fcecin.github.io@5ccf1abb0670d1a94913d691c4a1f18244cc331f:tools/autonotes.py:477-503}}
+{{cite c-tool-for fcecin/fcecin.github.io@5ccf1abb0670d1a94913d691c4a1f18244cc331f:tools/autonotes.py:536-544}}
+{{cite c-tool-used fcecin/fcecin.github.io@5ccf1abb0670d1a94913d691c4a1f18244cc331f:tools/autonotes.py:557-571}}
+{{cite c-tool-check fcecin/fcecin.github.io@5ccf1abb0670d1a94913d691c4a1f18244cc331f:tools/autonotes.py:515-533}}
+{{cite c-rp-task-a fcecin/fcecin.github.io@5ccf1abb0670d1a94913d691c4a1f18244cc331f:notes/2026-12-03-autonotes-as-a-public-skill/evidence/readpath/a/task.txt:1-7}}
+{{cite c-rp-task-b fcecin/fcecin.github.io@5ccf1abb0670d1a94913d691c4a1f18244cc331f:notes/2026-12-03-autonotes-as-a-public-skill/evidence/readpath/b/task.txt:1-11}}
 {{cite c-readme-pages fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:3}}
 {{cite c-readme-note fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:26}}
 {{cite c-readme-number fcecin/fcecin.github.io@1451a4aa6f1d37926b0fabbc21bb5d1ea35244df:README.md:29}}
