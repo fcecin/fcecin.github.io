@@ -1,0 +1,21 @@
+RESULT-HEAD|note|category|the result tells of a repaired fault|first words of the result
+RESULT|2026-12-03-async-clear-thread-outlived-store|logkv store|yes|Before the commit d3e8311, a program that deleted its
+RESULT|2026-12-03-autonotes-as-a-public-skill|meta|no|A new session with no context wrote a plan
+RESULT|2026-12-03-checks-pass-a-false-statement|meta|no|The notes of this site corrected seven of their
+RESULT|2026-12-03-connected-first-repeats-a-peer|logos-delivery peer_manager|no|With one connected lightpush peer and four others, selectPeer
+RESULT|2026-12-03-exceptions-in-a-failure-count|logos-delivery peer_manager|no|The third, fourth and fifth of six saved versions
+RESULT|2026-12-03-failed-fork-save-lost-buffered-updates|logkv store|yes|Before the commit c531d99, a forkSave whose child process
+RESULT|2026-12-03-fork-save-reaped-other-children|logkv store|yes|Before the commit f44c157, a forkSave took the exit
+RESULT|2026-12-03-garbage-header-allocated-512-mib|logkv store|yes|Before the commit aaf6934, a garbage frame header at
+RESULT|2026-12-03-large-value-lost-at-reload|logkv store|yes|Before the commit d3e8311, update() and flush() of the
+RESULT|2026-12-03-lightpush-send-time-budget|logos-delivery send_service|no|In 11 measured sends at the commit a938b589 of
+RESULT|2026-12-03-resend-needs-another-peer|logos-delivery send_service|no|In a test with two test nodes, a first
+RESULT|2026-12-03-retry-after-reply-limit|logos-delivery send_service|no|A lightpush peer published a message and replied after
+RESULT|2026-12-03-sends-fail-next-to-a-working-peer|logos-delivery peer_manager|no|An Edge client had a connection to one lightpush
+RESULT|2026-12-03-test-passed-without-its-code|logos-delivery tests|no|A test of a resend rule passed with the
+COUNT-HEAD|category|notes|notes whose result tells of a repaired fault
+COUNT|logkv store|5|5
+COUNT|logos-delivery peer_manager|3|0
+COUNT|logos-delivery send_service|3|0
+COUNT|logos-delivery tests|1|0
+COUNT|meta|2|0

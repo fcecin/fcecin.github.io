@@ -5,6 +5,7 @@ You get one web page as its HTML source, and nothing else. You cannot open its l
 3. List each statement of the page that you cannot verify from the page itself. Quote it. Do not list a statement whose source line is quoted in the page, if the quoted line supports it. If a quoted line does not support its statement, list it and say why.
 4. List each thing in the page that identifies a person, a team or a machine.
 5. List each term that the page uses and does not explain, and each sentence that is not clear.
+6. Say what a person who starts work on this code today does differently after reading the page. Name the property of the current code that the page gives. If the page only tells of a fault that a commit repaired, say so.
 
 THE PAGE:
 
