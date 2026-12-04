@@ -1,0 +1,7 @@
+BIGVALUE|d039666|write|returned|events file 536871932 bytes
+BIGVALUE|d039666|reload|load() false|key: 0
+END|d039666|exit 0|no error
+BIGVALUE|d3e8311|write|signal 6 (SIGABRT)|no file written
+END|d3e8311|exit 0|logkv: object larger than MaxBufferSize
+BIGVALUE|6318243|write|signal 6 (SIGABRT)|no file written
+END|6318243|exit 0|logkv: object larger than MaxBufferSize

@@ -1,0 +1,6 @@
+FORKREAP|c531d99|-1|ECHILD|none
+END|c531d99|exit 0|no error
+FORKREAP|f44c157|the pid of the child|0|7
+END|f44c157|exit 0|no error
+FORKREAP|6318243|the pid of the child|0|7
+END|6318243|exit 0|no error
