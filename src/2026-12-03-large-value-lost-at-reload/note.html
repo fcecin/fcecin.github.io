@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A value larger than 512 MiB was lost at the next load</title>
+<meta name="description" content="In logkv, the frame header holds a payload size of 29 bits. A larger value was written with no error, with a wrong size in its header, and the next load() lost it.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A value larger than 512 MiB was lost at the next load</h1>
+  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20 that keeps a map in memory and writes an events file and snapshots. <code>d039666</code> is the commit before the fix, and <code>d3e8311</code> is the fix. <span data-verified-commit="63182439206438b991519e7e3d8931bf14856da9" data-verified-date="2026-12-03">On December 3, 2026, each cited line of the fix had the same text at the head of <code>main</code>, <code>6318243</code>.</span></p>
+</header>
+<main>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The cause</h2>
+<p>{{n|The store writes its events in frames. A frame has a header and a payload.}} {{r c-header-old|The header gives the payload size with 5 bits in its first byte and at most 3 more bytes, so with 29 bits. For a size that needs 3 more bytes, the code copies 3 bytes of a 4-byte value.}} {{i|So a payload of 2<sup>29</sup> bytes or more got a wrong size in its header, with no error.}}</p>
+<p>{{r c-max-old|The constant <code>MaxBufferSize</code> was 2<sup>29</sup>, one byte more than the header can give.}} {{r c-grow-old|When one key or value did not fit, the buffer grew by doubling, and that code did not use the constant.}} {{r c-write-old|Then the store wrote the header and the whole payload.}}</p>
+<p>{{r c-remove c-resave|When <code>load()</code> cannot replay an events file, it deletes the file, and it records that the files are not clean. Then it writes a new snapshot of what it applied.}} {{i|A wrong size in a header makes that frame and the frames after it unreadable. So the events before the large value stayed, in the new snapshot, and the large value and each later event of that file were lost.}}</p>
+<p>{{r c-max-new c-abort-new|The fix makes the maximum 2<sup>29</sup> − 1 bytes, and it limits the buffer to that size. When the serialized form of a key or a value is larger, the store now prints a message and stops the process with <code>std::abort()</code>, before it writes the frame.}}</p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p>{{r c-probe|In a child process, the probe makes a store, calls <code>update()</code> with a value of 2<sup>29</sup> + 1000 bytes, and calls <code>flush()</code>. If the child ends normally, the probe loads the store again and prints if it has the key.}} {{r c-run|In the directory that it gets, the script <code>run.sh</code> clones logkv if no clone is there, builds the crc32c library from <code>main</code>, and compiles the probe against the headers of logkv at each commit. It writes the exit status of the probe and its first error line.}}</p>
+<div class="scroll">
+<table id="d-big" data-b="measured">
+  <caption>update() and flush() of a value of 2<sup>29</sup> + 1000 bytes, then a reload</caption>
+  <thead><tr><th>Headers of logkv</th><th>The write</th><th>The reload</th><th>First error line</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>What follows</h2>
+<p>{{i|Before the fix, the loss was silent at the write and showed only at the next load, as a missing key. After the fix, the failure is at the write, before the frame goes to disk.}} {{n|An application that can have values of this size must check the size of a value before it stores it.}}</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>No run used a value of exactly 2<sup>29</sup> bytes, or a buffer that grew to 2<sup>29</sup> bytes with smaller values.</li>
+  <li>The run needs about 2 GiB of free memory. Each run was made one time, on Linux.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get a C++20 compiler, CMake, git and the Boost headers.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/probe-bigvalue.cpp">probe-bigvalue.cpp</a> to one directory.</li>
+  <li>Run <code>./run.sh probe-bigvalue.cpp DIR d039666 d3e8311 6318243</code>, with the name of a new directory as DIR.</li>
+</ol>
+<p>{{m d-big|On December 3, 2026, these steps ran in a new clone of logkv.}} {{n|<a href="evidence/results.table.txt">results.table.txt</a> has the lines of that run.}}</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-header-old fcecin/logkv@d039666ab14e9b8112c3355525e6970148b48571:include/logkv/store.h:675-700 history}}
+{{cite c-max-old fcecin/logkv@d039666ab14e9b8112c3355525e6970148b48571:include/logkv/store.h:98-101 history}}
+{{cite c-grow-old fcecin/logkv@d039666ab14e9b8112c3355525e6970148b48571:include/logkv/store.h:816-830 history}}
+{{cite c-write-old fcecin/logkv@d039666ab14e9b8112c3355525e6970148b48571:include/logkv/store.h:712-714 history}}
+{{cite c-remove fcecin/logkv@d039666ab14e9b8112c3355525e6970148b48571:include/logkv/store.h:445-449}}
+{{cite c-resave fcecin/logkv@d039666ab14e9b8112c3355525e6970148b48571:include/logkv/store.h:457-459}}
+{{cite c-max-new fcecin/logkv@d3e831168b809bf4cd40216e49e33921811c73e9:include/logkv/store.h:100-102}}
+{{cite c-abort-new fcecin/logkv@d3e831168b809bf4cd40216e49e33921811c73e9:include/logkv/store.h:826-837}}
+{{cite c-probe fcecin/fcecin.github.io@ae9954b3ac51b911c9ad80ad60abae1e2f4c192d:notes/2026-12-03-large-value-lost-at-reload/evidence/probe-bigvalue.cpp:15-33}}
+{{cite c-run fcecin/fcecin.github.io@ae9954b3ac51b911c9ad80ad60abae1e2f4c192d:notes/2026-12-03-large-value-lost-at-reload/evidence/run.sh:9-26}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

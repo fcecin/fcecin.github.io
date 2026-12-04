@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A fork save took the exit status of other child processes</title>
+<meta name="description" content="In logkv, a forkSave collected the exit status of each finished child process of the application. An application that waited for its own child then got ECHILD.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A fork save took the exit status of other child processes</h1>
+  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20 that keeps a map in memory and writes an events file and snapshots. <code>c531d99</code> is the commit before the fix, and <code>f44c157</code> is the fix. <span data-verified-commit="63182439206438b991519e7e3d8931bf14856da9" data-verified-date="2026-12-03">On December 3, 2026, each cited line of the fix had the same text at the head of <code>main</code>, <code>6318243</code>.</span></p>
+</header>
+<main>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The cause</h2>
+<p>{{r c-mode|With <code>StoreSaveMode::forkSave</code>, <code>save()</code> forks the process, and the child writes the snapshot.}} {{n|In this note, to reap a child is to collect its exit status with <code>waitpid()</code>.}}</p>
+<p>{{r c-reap-old|Before the fix, each <code>forkSave</code> started with a loop of <code>waitpid(-1, &amp;status, WNOHANG)</code>.}} {{i|In POSIX, the pid -1 asks <code>waitpid()</code> for the status of any child process of the caller. So the loop collected each child that had ended, also the children that the application started, and it dropped their exit status.}}</p>
+<p>{{r c-reap-new c-push-new c-list-new|The fix keeps the pid of each child that <code>forkSave</code> starts, and it collects only those pids.}} {{r c-commit|The commit message gives the same cause.}}</p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p>{{r c-probe|The probe starts a child of its own, which ends with the exit status 7. It waits until the child ended, with a call that does not collect the exit status. Then it calls <code>save(StoreSaveMode::forkSave)</code>, and then <code>waitpid()</code> for its own child.}} {{r c-print|It prints the return value of that <code>waitpid()</code> (or "the pid of the child"), the name of <code>errno</code>, and the exit status that it got (or "none").}} {{r c-run|In the directory that it gets, the script <code>run.sh</code> clones logkv if no clone is there, builds the crc32c library from <code>main</code>, and compiles the probe against the headers of logkv at each commit.}}</p>
+<div class="scroll">
+<table id="d-reap" data-b="measured">
+  <caption>The waitpid() of the application for its own child, after a forkSave</caption>
+  <thead><tr><th>Headers of logkv</th><th>Return value</th><th><code>errno</code></th><th>Exit status that the application got</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>What follows</h2>
+<p>{{i|Before the fix, an application with child processes of its own lost exit statuses when it used <code>forkSave</code>. Its <code>waitpid()</code> for such a child failed, and it did not get the exit status of that child.}} {{n|The probe makes sure that its child ends before the save.}} {{i|In an application, the same result needs only a child that ended, and that the application did not collect yet, at the time of a <code>forkSave</code>.}}</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The probe has one child of its own. No run had more children, or a child that ends during the save.</li>
+  <li>Each run was made one time, on Linux.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get a C++20 compiler, CMake, git and the Boost headers.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/probe-forkreap.cpp">probe-forkreap.cpp</a> to one directory.</li>
+  <li>Run <code>./run.sh probe-forkreap.cpp DIR c531d99 f44c157 6318243</code>, with the name of a new directory as DIR.</li>
+</ol>
+<p>{{m d-reap|On December 3, 2026, these steps ran in a new clone of logkv.}} {{n|<a href="evidence/results.table.txt">results.table.txt</a> has the lines of that run.}}</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-mode fcecin/logkv@c531d99e41d67d01a894976db1d1817850e92f67:include/logkv/store.h:468-490 history}}
+{{cite c-reap-old fcecin/logkv@c531d99e41d67d01a894976db1d1817850e92f67:include/logkv/store.h:474-477 history}}
+{{cite c-reap-new fcecin/logkv@f44c157745a28bdb4f27ebbebef6f00e4e16e1cf:include/logkv/store.h:474-475}}
+{{cite c-push-new fcecin/logkv@f44c157745a28bdb4f27ebbebef6f00e4e16e1cf:include/logkv/store.h:488-489}}
+{{cite c-list-new fcecin/logkv@f44c157745a28bdb4f27ebbebef6f00e4e16e1cf:include/logkv/store.h:524-532}}
+{{ref c-commit https://github.com/fcecin/logkv/commit/f44c157745a28bdb4f27ebbebef6f00e4e16e1cf|The commit of the fix|This took the exit status of each child of the application, not only the snapshot children of the store}}
+{{cite c-probe fcecin/fcecin.github.io@ae9954b3ac51b911c9ad80ad60abae1e2f4c192d:notes/2026-12-03-fork-save-reaped-other-children/evidence/probe-forkreap.cpp:18-25}}
+{{cite c-print fcecin/fcecin.github.io@ae9954b3ac51b911c9ad80ad60abae1e2f4c192d:notes/2026-12-03-fork-save-reaped-other-children/evidence/probe-forkreap.cpp:26-29}}
+{{cite c-run fcecin/fcecin.github.io@ae9954b3ac51b911c9ad80ad60abae1e2f4c192d:notes/2026-12-03-fork-save-reaped-other-children/evidence/run.sh:9-18}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

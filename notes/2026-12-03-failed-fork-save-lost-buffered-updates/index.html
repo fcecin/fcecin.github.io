@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A failed fork save lost the updates in the buffer</title>
+<meta name="description" content="In logkv, a forkSave whose child process failed lost the updates that were in the buffer of the store at the save. A reload had a later update and not the buffered one.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A failed fork save lost the updates in the buffer</h1>
+  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20 that keeps a map in memory and writes an events file and snapshots. <code>f876f59</code> is the commit before the fix, and <code>c531d99</code> is the fix. <span data-verified-commit="63182439206438b991519e7e3d8931bf14856da9" data-verified-date="2026-12-03">On December 3, 2026, each cited line of the fix had the same text at the head of <code>main</code>, <code>6318243</code>.</span></p>
+</header>
+<main>
+
+<p class="result"><span data-b="measured" data-d="d-reload">Before the commit <code>c531d99</code>, a <code>forkSave</code> whose child process failed lost the update that was still in the buffer of the store. The child ended with the exit status 1. A reload had the update before the save, had the update after the save, and did not have the buffered update. With the fix, the reload had the update before the save, had the update after it, and had the buffered update.<sup class="basis"><a href="#d-reload">run</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The buffer and a save</h2>
+<p><span data-b="read" data-c="c-update c-object"><code>update()</code> writes an event into the buffer of the store, <code>buffer_</code>, at the position <code>writeOffset_</code>. Then it changes the map in memory.<sup class="basis"><a href="#c-update">1</a>, <a href="#c-object">2</a></sup></span> <span data-b="read" data-c="c-frame-head c-frame c-flush">Only <code>writeFrame()</code> writes that buffer to the events file, as one frame, and then it sets <code>writeOffset_</code> to 0. <code>flush()</code> calls it, and with <code>true</code> it also syncs the file.<sup class="basis"><a href="#c-frame-head">3</a>, <a href="#c-frame">4</a>, <a href="#c-flush">5</a></sup></span> <span data-b="inferred">So <code>fclose()</code> of the file does not write this buffer. It writes only the buffer of the C <code>FILE</code>.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-mode">With <code>StoreSaveMode::forkSave</code>, <code>save()</code> forks the process. The child writes the snapshot of the map, and then it deletes the old files. If one of the two throws, the child ends with the exit status 1.<sup class="basis"><a href="#c-mode">7</a></sup></span></p>
+<p><span data-b="read" data-c="c-save-old">Before the fix, <code>save()</code> began with <code>fclose()</code> of the events file, and it did not call <code>flush()</code> first.<sup class="basis"><a href="#c-save-old">8</a></sup></span> <span data-b="read" data-c="c-parent-old c-open-old">The parent then opened the next events file, and that set <code>writeOffset_</code> to 0.<sup class="basis"><a href="#c-parent-old">9</a>, <a href="#c-open-old">10</a></sup></span> <span data-b="inferred">So the parent dropped the event from its buffer, and no file had it. The update was still in the map of the parent, so the child had it in the snapshot that it began to write. When the child failed, that snapshot never got its name, and no file that a reload reads had the update.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-save-new c-close-new">The fix makes <code>save()</code> call <code>closeEventsFile()</code>, which writes the buffer as a frame and syncs the file, before it closes the file.<sup class="basis"><a href="#c-save-new">11</a>, <a href="#c-close-new">12</a></sup></span> <span data-b="read" data-c="c-commit">The commit message gives the same cause.<sup class="basis"><a href="#c-commit">13</a></sup></span></p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p><span data-b="read" data-c="c-probe">The probe makes an update and flushes it. It makes a second update, which stays in the buffer. Then it makes a directory, with another directory in it, at the path of the next snapshot, and it calls <code>save(StoreSaveMode::forkSave)</code>. After the child ends, it makes a third update and flushes it.<sup class="basis"><a href="#c-probe">14</a></sup></span> <span data-b="read" data-c="c-reload">Then it removes the directory, opens the store again, and prints which of the three updates the reload has, and the files of the store.<sup class="basis"><a href="#c-reload">15</a></sup></span> <span data-b="read" data-c="c-rename">The child writes the snapshot to a temporary file and renames it to that path.<sup class="basis"><a href="#c-rename">6</a></sup></span> <span data-b="inferred">A rename of a file cannot replace a directory, so the child fails there.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-run">In the directory that it gets, the script <code>run.sh</code> clones logkv if no clone is there, builds the crc32c library from <code>main</code>, and compiles the probe against the headers of logkv at each commit.<sup class="basis"><a href="#c-run">16</a></sup></span></p>
+<div class="scroll">
+<table id="d-reload" data-b="measured">
+  <caption>The reload after a forkSave whose child failed</caption>
+  <thead><tr><th>Headers of logkv</th><th class="n">Exit status of the child</th><th>Update before the save</th><th>Buffered update</th><th>Update after the save</th><th>Files before the reload, after the probe removed its directory</th></tr></thead>
+  <tbody>
+    <tr><td><code>f876f59</code>, before the fix</td><td class="n">1</td><td>yes</td><td>no</td><td>yes</td><td><code>00000000000000000000.events</code> 12 bytes, <code>00000000000000000001.events</code> 11 bytes</td></tr>
+    <tr><td><code>c531d99</code>, with the fix</td><td class="n">1</td><td>yes</td><td>yes</td><td>yes</td><td><code>00000000000000000000.events</code> 26 bytes, <code>00000000000000000001.events</code> 11 bytes</td></tr>
+    <tr><td><code>6318243</code>, main on December 3, 2026</td><td class="n">1</td><td>yes</td><td>yes</td><td>yes</td><td><code>00000000000000000000.events</code> 26 bytes, <code>00000000000000000001.events</code> 11 bytes</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p><span data-b="measured" data-d="d-reload">Before the fix, the events file of time 0 had 12 bytes, which is the first update only. With the fix, it had 26 bytes, which is the first update and the buffered update.<sup class="basis"><a href="#d-reload">run</a></sup></span>
+</p>
+</section>
+
+<section>
+<h2>What follows</h2>
+<p><span data-b="inferred">The reload had the third update, and not the second one. The process never had that state.<sup class="basis">inferred</sup></span> <span data-b="inferred">A child can fail for many reasons, for example a full disk or a serializer that throws. Before the fix, each such failure lost the updates that were in the buffer at that save, and the loss showed only at the next reload.<sup class="basis">inferred</sup></span> <span data-b="inferred">The modes <code>syncSave</code> and <code>asyncClear</code> did not lose them, because the snapshot of the same process has the map, and that map has the update.<sup class="basis">inferred</sup></span></p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The probe makes the child fail with a directory at the path of the snapshot. No run made the child fail in another way.</li>
+  <li>Each run was made one time, on Linux.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get a C++20 compiler, CMake, git and the Boost headers.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/probe-forkbuffer.cpp">probe-forkbuffer.cpp</a> to one directory.</li>
+  <li>Run <code>./run.sh probe-forkbuffer.cpp DIR f876f59 c531d99 6318243</code>, with the name of a new directory as DIR.</li>
+</ol>
+<p><span data-b="measured" data-d="d-reload">On December 3, 2026, these steps ran in a new clone of logkv.<sup class="basis"><a href="#d-reload">run</a></sup></span> <span data-b="none"><a href="evidence/results.table.txt">results.table.txt</a> has the lines of that run.</span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-update" data-cite="fcecin/logkv@f876f59c117de2d3829f52415f3f1fc90cca2504:include/logkv/store.h#L305-308" data-history="1"><a href="https://github.com/fcecin/logkv/blob/f876f59c117de2d3829f52415f3f1fc90cca2504/include/logkv/store.h#L305-L308">store.h, lines 305 to 308</a>, at <code>f876f59c</code> of <code>fcecin/logkv</code><pre><code>  void update(const key_type&amp; key, const mapped_type&amp; value) {
+    writeUpdate(events_, key, value);
+    objects_[key] = value;
+  }</code></pre></li>
+<li id="c-object" data-cite="fcecin/logkv@f876f59c117de2d3829f52415f3f1fc90cca2504:include/logkv/store.h#L787-790" data-history="1"><a href="https://github.com/fcecin/logkv/blob/f876f59c117de2d3829f52415f3f1fc90cca2504/include/logkv/store.h#L787-L790">store.h, lines 787 to 790</a>, at <code>f876f59c</code> of <code>fcecin/logkv</code><pre><code>  template &lt;typename T&gt; size_t writeObject(FILE* f, const T&amp; obj) {
+    size_t avail = buffer_.size() - writeOffset_;
+    size_t used =
+      logkv::serializer&lt;T&gt;::write(buffer_.data() + writeOffset_, avail, obj);</code></pre></li>
+<li id="c-frame-head" data-cite="fcecin/logkv@f876f59c117de2d3829f52415f3f1fc90cca2504:include/logkv/store.h#L660-662" data-history="1"><a href="https://github.com/fcecin/logkv/blob/f876f59c117de2d3829f52415f3f1fc90cca2504/include/logkv/store.h#L660-L662">store.h, lines 660 to 662</a>, at <code>f876f59c</code> of <code>fcecin/logkv</code><pre><code>  void writeFrame(FILE* f) {
+    if (writeOffset_ == 0)
+      return;</code></pre></li>
+<li id="c-frame" data-cite="fcecin/logkv@f876f59c117de2d3829f52415f3f1fc90cca2504:include/logkv/store.h#L703-711" data-history="1"><a href="https://github.com/fcecin/logkv/blob/f876f59c117de2d3829f52415f3f1fc90cca2504/include/logkv/store.h#L703-L711">store.h, lines 703 to 711</a>, at <code>f876f59c</code> of <code>fcecin/logkv</code><pre><code>    if (fwrite(headerBuf, 1, headerIdx, f) != headerIdx ||
+        fwrite(buffer_.data(), 1, payloadSize, f) != payloadSize ||
+        fflush(f) != 0) {
+      throw std::runtime_error("file write error");
+    }
+    if (f == events_) {
+      eventsFileSize_ += headerIdx + payloadSize;
+    }
+    writeOffset_ = 0;</code></pre></li>
+<li id="c-flush" data-cite="fcecin/logkv@f876f59c117de2d3829f52415f3f1fc90cca2504:include/logkv/store.h#L544-552" data-history="1"><a href="https://github.com/fcecin/logkv/blob/f876f59c117de2d3829f52415f3f1fc90cca2504/include/logkv/store.h#L544-L552">store.h, lines 544 to 552</a>, at <code>f876f59c</code> of <code>fcecin/logkv</code><pre><code>  void flush(FILE* f, bool sync = false) {
+    writeFrame(f);
+    if (sync) {
+#if LOGKV_WINDOWS
+      _commit(_fileno(f));
+#else
+      fsync(fileno(f));
+#endif
+    }</code></pre></li>
+<li id="c-rename" data-cite="fcecin/logkv@f876f59c117de2d3829f52415f3f1fc90cca2504:include/logkv/store.h#L619" data-history="1"><a href="https://github.com/fcecin/logkv/blob/f876f59c117de2d3829f52415f3f1fc90cca2504/include/logkv/store.h#L619">store.h, line 619</a>, at <code>f876f59c</code> of <code>fcecin/logkv</code><pre><code>      std::filesystem::rename(tempPath, snapshotPath);</code></pre></li>
+<li id="c-mode" data-cite="fcecin/logkv@f876f59c117de2d3829f52415f3f1fc90cca2504:include/logkv/store.h#L478-493" data-history="1"><a href="https://github.com/fcecin/logkv/blob/f876f59c117de2d3829f52415f3f1fc90cca2504/include/logkv/store.h#L478-L493">store.h, lines 478 to 493</a>, at <code>f876f59c</code> of <code>fcecin/logkv</code><pre><code>    if (mode == StoreSaveMode::forkSave) {
+      int status;
+      while (waitpid(-1, &amp;status, WNOHANG) &gt; 0) {
+      }
+      uint64_t snapshotTime = time_ + 1;
+      pid_t pid = fork();
+      if (pid == -1) {
+        throw std::runtime_error("fork() failed");
+      } else if (pid == 0) { // Child
+        try {
+          writeSnapshot(snapshotTime);
+          deleteOldSnapshotsAndEvents(snapshotTime);
+        } catch (...) {
+          _exit(1);
+        }
+        _exit(0);</code></pre></li>
+<li id="c-save-old" data-cite="fcecin/logkv@f876f59c117de2d3829f52415f3f1fc90cca2504:include/logkv/store.h#L468-476" data-history="1"><a href="https://github.com/fcecin/logkv/blob/f876f59c117de2d3829f52415f3f1fc90cca2504/include/logkv/store.h#L468-L476">store.h, lines 468 to 476</a>, at <code>f876f59c</code> of <code>fcecin/logkv</code><pre><code>  int save(int mode = StoreSaveMode::syncSave) {
+    if (!loaded_) {
+      throw std::runtime_error("cannot save() without calling load() first");
+    }
+    if (events_) {
+      fclose(events_);
+      events_ = nullptr;
+      eventsFileSize_ = 0;
+    }</code></pre></li>
+<li id="c-parent-old" data-cite="fcecin/logkv@f876f59c117de2d3829f52415f3f1fc90cca2504:include/logkv/store.h#L494-497" data-history="1"><a href="https://github.com/fcecin/logkv/blob/f876f59c117de2d3829f52415f3f1fc90cca2504/include/logkv/store.h#L494-L497">store.h, lines 494 to 497</a>, at <code>f876f59c</code> of <code>fcecin/logkv</code><pre><code>      } else { // Parent
+        time_ = snapshotTime;
+        openEventsFile();
+        return pid;</code></pre></li>
+<li id="c-open-old" data-cite="fcecin/logkv@f876f59c117de2d3829f52415f3f1fc90cca2504:include/logkv/store.h#L569-570" data-history="1"><a href="https://github.com/fcecin/logkv/blob/f876f59c117de2d3829f52415f3f1fc90cca2504/include/logkv/store.h#L569-L570">store.h, lines 569 to 570</a>, at <code>f876f59c</code> of <code>fcecin/logkv</code><pre><code>  void openEventsFile() {
+    writeOffset_ = 0;</code></pre></li>
+<li id="c-save-new" data-cite="fcecin/logkv@c531d99e41d67d01a894976db1d1817850e92f67:include/logkv/store.h#L470-472"><a href="https://github.com/fcecin/logkv/blob/c531d99e41d67d01a894976db1d1817850e92f67/include/logkv/store.h#L470-L472">store.h, lines 470 to 472</a>, at <code>c531d99e</code> of <code>fcecin/logkv</code><pre><code>      throw std::runtime_error("cannot save() without calling load() first");
+    }
+    closeEventsFile();</code></pre></li>
+<li id="c-close-new" data-cite="fcecin/logkv@c531d99e41d67d01a894976db1d1817850e92f67:include/logkv/store.h#L556-563"><a href="https://github.com/fcecin/logkv/blob/c531d99e41d67d01a894976db1d1817850e92f67/include/logkv/store.h#L556-L563">store.h, lines 556 to 563</a>, at <code>c531d99e</code> of <code>fcecin/logkv</code><pre><code>  void closeEventsFile() {
+    if (events_) {
+      flush(events_, true);
+      closeFile(events_);
+      events_ = nullptr;
+      eventsFileSize_ = 0;
+    }
+  }</code></pre></li>
+<li id="c-commit" data-ref="https://github.com/fcecin/logkv/commit/c531d99e41d67d01a894976db1d1817850e92f67"><a href="https://github.com/fcecin/logkv/commit/c531d99e41d67d01a894976db1d1817850e92f67">The commit of the fix</a>: <q>`save()` closed the events file with `fclose` and did not write the events in the buffer</q></li>
+<li id="c-probe" data-cite="fcecin/fcecin.github.io@ae9954b3ac51b911c9ad80ad60abae1e2f4c192d:notes/2026-12-03-failed-fork-save-lost-buffered-updates/evidence/probe-forkbuffer.cpp#L16-31"><a href="https://github.com/fcecin/fcecin.github.io/blob/ae9954b3ac51b911c9ad80ad60abae1e2f4c192d/notes/2026-12-03-failed-fork-save-lost-buffered-updates/evidence/probe-forkbuffer.cpp#L16-L31">probe-forkbuffer.cpp, lines 16 to 31</a>, at <code>ae9954b3</code> of <code>fcecin/fcecin.github.io</code><pre><code>  // A directory at the path of the next snapshot makes the rename of the child fail.
+  const fs::path blocker = fs::path(dir) / "00000000000000000001.snapshot";
+  int childExit = -1;
+  {
+    Store&lt;StdMap, std::string, std::string&gt; store(dir, StoreFlags::createDir | StoreFlags::deleteData);
+    store.update("before", "1");
+    store.flush();            // "before" is in the events file
+    store.update("buffered", "2");  // "buffered" is only in the buffer of the store
+    fs::create_directory(blocker);
+    fs::create_directory(blocker / "busy");
+    int pid = store.save(StoreSaveMode::forkSave);
+    int status = 0;
+    waitpid(pid, &amp;status, 0);
+    childExit = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+    store.update("after", "3");
+    store.flush();            // "after" is in the next events file</code></pre></li>
+<li id="c-reload" data-cite="fcecin/fcecin.github.io@ae9954b3ac51b911c9ad80ad60abae1e2f4c192d:notes/2026-12-03-failed-fork-save-lost-buffered-updates/evidence/probe-forkbuffer.cpp#L33-40"><a href="https://github.com/fcecin/fcecin.github.io/blob/ae9954b3ac51b911c9ad80ad60abae1e2f4c192d/notes/2026-12-03-failed-fork-save-lost-buffered-updates/evidence/probe-forkbuffer.cpp#L33-L40">probe-forkbuffer.cpp, lines 33 to 40</a>, at <code>ae9954b3</code> of <code>fcecin/fcecin.github.io</code><pre><code>  fs::remove_all(blocker);
+  std::string files;
+  for (auto&amp; e : fs::directory_iterator(dir))
+    files += (files.empty() ? "" : " ") + e.path().filename().string() + "=" + std::to_string(fs::file_size(e.path()));
+  Store&lt;StdMap, std::string, std::string&gt; store(dir);
+  auto has = [&amp;](const char* k) { return store().count(k) ? "yes" : "no"; };
+  std::cout &lt;&lt; "FORKBUFFER|" &lt;&lt; childExit &lt;&lt; "|" &lt;&lt; has("before") &lt;&lt; "|" &lt;&lt; has("buffered") &lt;&lt; "|" &lt;&lt; has("after")
+            &lt;&lt; "|" &lt;&lt; files &lt;&lt; std::endl;</code></pre></li>
+<li id="c-run" data-cite="fcecin/fcecin.github.io@ae9954b3ac51b911c9ad80ad60abae1e2f4c192d:notes/2026-12-03-failed-fork-save-lost-buffered-updates/evidence/run.sh#L9-18"><a href="https://github.com/fcecin/fcecin.github.io/blob/ae9954b3ac51b911c9ad80ad60abae1e2f4c192d/notes/2026-12-03-failed-fork-save-lost-buffered-updates/evidence/run.sh#L9-L18">run.sh, lines 9 to 18</a>, at <code>ae9954b3</code> of <code>fcecin/fcecin.github.io</code><pre><code>probe=$(realpath "$1"); dir=$2; shift 2
+mkdir -p "$dir"; cd "$dir"
+[ -d logkv ] || git clone -q https://github.com/fcecin/logkv logkv
+(cd logkv &amp;&amp; git checkout -q main &amp;&amp; ./build.sh &gt;/dev/null 2&gt;&amp;1)
+lib=$(find "$PWD/logkv/build/release" -name libcrc32c.a | head -n 1)
+crcinc="$PWD/logkv/build/release/_deps/crc32c-src/include"
+for c in "$@"; do
+  rm -rf "inc-$c"; mkdir "inc-$c"
+  (cd logkv &amp;&amp; git archive "$c" include) | tar -x -C "inc-$c"
+  g++ -std=c++20 -O1 -g $CXXFLAGS -I "inc-$c/include" -I "$crcinc" -o "probe-$c" "$probe" "$lib" -pthread</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

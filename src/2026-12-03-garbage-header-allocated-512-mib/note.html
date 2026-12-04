@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A garbage frame header made load() take 512 MiB</title>
+<meta name="description" content="In logkv, load() made its buffer as large as the payload size in a frame header, before it read the payload. A garbage header at the end of an events file took about 512 MiB.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A garbage frame header made load() take 512 MiB</h1>
+  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20 that keeps a map in memory and writes an events file and snapshots. <code>f44c157</code> is the commit before the fix, and <code>aaf6934</code> is the fix. <span data-verified-commit="63182439206438b991519e7e3d8931bf14856da9" data-verified-date="2026-12-03">On December 3, 2026, each cited line of the fix had the same text at the head of <code>main</code>, <code>6318243</code>.</span></p>
+</header>
+<main>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The cause</h2>
+<p>{{r c-control c-read-old|The store reads an events file frame by frame. A frame starts with a control byte, which gives the number of extra size bytes (0 to 3) and the kind of checksum. The size of the payload comes from that byte and the extra size bytes.}} {{i|A crash during a write can leave bytes at the end of the file that are not a full frame.}}</p>
+<p>{{r c-read-old|Before the fix, the function that reads a frame took the payload size from the header, made the buffer that large, and only then read the payload.}} {{i|So a garbage header made the buffer as large as the size that it gave, even when the file had only a few bytes after it.}}</p>
+<p>{{r c-end-new c-check-new|The fix finds the end of each file before it reads the first frame. When a payload goes past the end, the frame counts as a frame that a crash cut, and the buffer does not grow for it. If the store cannot find the end or the position, it does not apply the limit.}} {{r c-commit|The commit message gives the same cause.}}</p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p>{{r c-good c-probe|The probe writes one good record and flushes it. Then it adds 7 bytes to the end of the events file. The first byte is 0xDF, which gives 3 extra size bytes, and the 3 size bytes are 0xFF.}} {{r c-rss c-measure|It reads the peak resident memory of the process before and after <code>load()</code>, with <code>getrusage()</code>. The peak never goes down, so the growth is the memory that <code>load()</code> took at its highest.}} {{r c-run|In the directory that it gets, the script <code>run.sh</code> clones logkv if no clone is there, builds the crc32c library from <code>main</code>, and compiles the probe against the headers of logkv at each commit.}}</p>
+<div class="scroll">
+<table id="d-load" data-b="measured">
+  <caption>load() of an events file with a garbage frame header at its end</caption>
+  <thead><tr><th>Headers of logkv</th><th class="n">Payload size in the header, bytes</th><th class="n">File size, bytes</th><th class="n">Peak memory before load(), KiB</th><th class="n">Peak memory after load(), KiB</th><th class="n">Growth, KiB</th><th>load()</th><th>Good record kept</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>A unit that differs on macOS</h2>
+<p>{{r c-units|On macOS, <code>getrusage()</code> gives <code>ru_maxrss</code> in bytes, and on Linux in KiB.}} {{r c-units3|The first form of the test in logkv compared that value with a limit in KiB.}} {{r c-units2|So the macOS job of the CI failed with the message “19562496 KiB resident”, when the process used about 19 MiB.}} {{r c-rss|The probe of this note divides the value by 1024 on macOS.}}</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The garbage header gives the largest payload size of a header with 3 extra size bytes. No run used a header that gives a smaller size.</li>
+  <li>Each run was made one time, on Linux.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get a C++20 compiler, CMake, git and the Boost headers.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/probe-garbagetail.cpp">probe-garbagetail.cpp</a> to one directory.</li>
+  <li>Run <code>./run.sh probe-garbagetail.cpp DIR f44c157 aaf6934 6318243</code>, with the name of a new directory as DIR.</li>
+</ol>
+<p>{{m d-load|On December 3, 2026, these steps ran in a new clone of logkv.}} {{n|<a href="evidence/results.table.txt">results.table.txt</a> has the lines of that run.}}</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-control fcecin/logkv@f44c157745a28bdb4f27ebbebef6f00e4e16e1cf:include/logkv/store.h:724-737 history}}
+{{cite c-read-old fcecin/logkv@f44c157745a28bdb4f27ebbebef6f00e4e16e1cf:include/logkv/store.h:738-751 history}}
+{{cite c-end-new fcecin/logkv@aaf6934df8a620e6ecad61ca33acaf4588ef8571:include/logkv/store.h:839-845}}
+{{cite c-check-new fcecin/logkv@aaf6934df8a620e6ecad61ca33acaf4588ef8571:include/logkv/store.h:766-771}}
+{{ref c-commit https://github.com/fcecin/logkv/commit/aaf6934df8a620e6ecad61ca33acaf4588ef8571|The commit of the fix|`readFrame` resized `buffer_` to the payload size in the frame header before it read the payload}}
+{{ref c-units https://github.com/fcecin/logkv/commit/d039666ab14e9b8112c3355525e6970148b48571|The commit that corrected the test on macOS|On macOS, `getrusage()` gives `ru_maxrss` in bytes. On Linux, it gives the value in KiB}}
+{{ref c-units3 https://github.com/fcecin/logkv/commit/d039666ab14e9b8112c3355525e6970148b48571|The same commit|The test compared the bytes value with a KiB limit}}
+{{ref c-units2 https://github.com/fcecin/logkv/commit/d039666ab14e9b8112c3355525e6970148b48571|The same commit|Thus the macOS CI job failed with "19562496 KiB resident", but the process used only about 19 MiB}}
+{{cite c-probe fcecin/fcecin.github.io@ae9954b3ac51b911c9ad80ad60abae1e2f4c192d:notes/2026-12-03-garbage-header-allocated-512-mib/evidence/probe-garbagetail.cpp:37-42}}
+{{cite c-rss fcecin/fcecin.github.io@ae9954b3ac51b911c9ad80ad60abae1e2f4c192d:notes/2026-12-03-garbage-header-allocated-512-mib/evidence/probe-garbagetail.cpp:17-24}}
+{{cite c-good fcecin/fcecin.github.io@ae9954b3ac51b911c9ad80ad60abae1e2f4c192d:notes/2026-12-03-garbage-header-allocated-512-mib/evidence/probe-garbagetail.cpp:29-33}}
+{{cite c-measure fcecin/fcecin.github.io@ae9954b3ac51b911c9ad80ad60abae1e2f4c192d:notes/2026-12-03-garbage-header-allocated-512-mib/evidence/probe-garbagetail.cpp:45-48}}
+{{cite c-run fcecin/fcecin.github.io@ae9954b3ac51b911c9ad80ad60abae1e2f4c192d:notes/2026-12-03-garbage-header-allocated-512-mib/evidence/run.sh:9-18}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>
