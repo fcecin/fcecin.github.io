@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A fork save collects only the child processes that it started</title>
+<meta name="description" content="In the logkv store, forkSave keeps the pids of its own children and collects only those. A collection of any child takes the exit status of the child processes of the application.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A fork save collects only the child processes that it started</h1>
+  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the current code are at <code>6318243</code>, the head of <code>main</code>. <span data-verified-commit="63182439206438b991519e7e3d8931bf14856da9" data-verified-date="2026-12-03">On December 3, 2026, <code>6318243</code> was the head of <code>main</code>.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="measured" data-d="d-reap">forkSave collects the exit status only of the child processes that it started, by their pids. A collection of any child there takes the exit status of the children of the application.<sup class="basis"><a href="#d-reap">run</a></sup></span></p>
+
+<p class="result"><span data-b="read" data-c="c-reap c-push c-list">At each <code>forkSave</code>, the store calls <code>waitpid()</code> with <code>WNOHANG</code> for each pid in its list <code>children_</code>, and it adds the pid of each child that it forks to that list.<sup class="basis"><a href="#c-reap">2</a>, <a href="#c-push">3</a>, <a href="#c-list">4</a></sup></span> <span data-b="measured" data-d="d-reap">At a commit that collected any child, the <code>waitpid()</code> of the application for its own child returned -1 with <code>errno</code> ECHILD after a forkSave, and the application did not get the exit status. With the list of pids, it returned the pid of the child and the exit status 7.<sup class="basis"><a href="#d-reap">run</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">Does a <code>forkSave</code> touch the child processes that the application started?</p>
+<p data-b="none">What the next worker does with the answer: in the store, call <code>waitpid()</code> only with a pid from <code>children_</code>. Do not use <code>waitpid(-1, …)</code> or <code>wait()</code> to collect the children of a save. An application that uses <code>forkSave</code> can then wait for its own children by pid.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p><span data-b="read" data-c="c-save"><code>forkSave</code> forks, and the child writes the snapshot.<sup class="basis"><a href="#c-save">1</a></sup></span> <span data-b="inferred">In POSIX, the store must collect the exit status of each such child, or the child stays as a zombie process. A <code>waitpid()</code> with the pid -1 collects any child of the caller, and only one call gets the exit status of a child. So a collection of any child takes the exit status of a child of the application. Then the <code>waitpid()</code> of the application for that child fails, and the application does not learn how its child ended.<sup class="basis">inferred</sup></span></p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p><span data-b="read" data-c="c-probe">The probe starts a child of its own, which ends with the exit status 7. It waits until the child ended, with a call that does not collect the exit status. Then it calls <code>save(StoreSaveMode::forkSave)</code>, and then <code>waitpid()</code> for its own child.<sup class="basis"><a href="#c-probe">6</a></sup></span> <span data-b="read" data-c="c-print">It prints the return value of that <code>waitpid()</code> (or "the pid of the child"), the name of <code>errno</code>, and the exit status that it got (or "none").<sup class="basis"><a href="#c-print">7</a></sup></span> <span data-b="read" data-c="c-run">In the directory that it gets, the script <code>run.sh</code> clones logkv if no clone is there, builds the crc32c library from <code>main</code>, and compiles the probe against the headers of logkv at each commit.<sup class="basis"><a href="#c-run">8</a></sup></span> <span data-b="read" data-c="c-old">At the commit <code>c531d99</code>, each <code>forkSave</code> began with a loop of <code>waitpid(-1, &amp;status, WNOHANG)</code>.<sup class="basis"><a href="#c-old">5</a></sup></span></p>
+<div class="scroll">
+<table id="d-reap" data-b="measured">
+  <caption>The waitpid() of the application for its own child, after a forkSave</caption>
+  <thead><tr><th>Headers of logkv</th><th>Return value</th><th><code>errno</code></th><th>Exit status that the application got</th></tr></thead>
+  <tbody>
+    <tr><td><code>c531d99</code>, with a collection of any child</td><td>-1</td><td><code>ECHILD</code></td><td>none, because waitpid() failed</td></tr>
+    <tr><td><code>f44c157</code>, the commit that collects only the children of the store</td><td>the pid of the child</td><td><code>0</code></td><td>7</td></tr>
+    <tr><td><code>6318243</code>, <code>main</code> on December 3, 2026</td><td>the pid of the child</td><td><code>0</code></td><td>7</td></tr>
+
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The probe has one child of its own, which ends before the save. No run had more children, or a child that ends during the save.</li>
+  <li>Each run was made one time, on Linux.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get a C++20 compiler, CMake, git and the Boost headers.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/probe-forkreap.cpp">probe-forkreap.cpp</a> to one directory.</li>
+  <li>Run <code>./run.sh probe-forkreap.cpp DIR c531d99 f44c157 6318243</code>, with the name of a new directory as DIR.</li>
+</ol>
+<p><span data-b="measured" data-d="d-reap">On December 3, 2026, these steps ran in a new directory.<sup class="basis"><a href="#d-reap">run</a></sup></span> <span data-b="none"><a href="evidence/results.table.txt">results.table.txt</a> has the lines of that run.</span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-save" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L484-499"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L484-L499">store.h, lines 484 to 499</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>    if (mode == StoreSaveMode::forkSave) {
+      reapChildren();
+      uint64_t snapshotTime = time_ + 1;
+      pid_t pid = fork();
+      if (pid == -1) {
+        throw std::runtime_error("fork() failed");
+      } else if (pid == 0) { // Child
+        try {
+          writeSnapshot(snapshotTime);
+          deleteOldSnapshotsAndEvents(dir_, snapshotTime);
+        } catch (...) {
+          _exit(1);
+        }
+        _exit(0);
+      } else { // Parent
+        children_.push_back(pid);</code></pre></li>
+<li id="c-reap" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L484-485"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L484-L485">store.h, lines 484 to 485</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>    if (mode == StoreSaveMode::forkSave) {
+      reapChildren();</code></pre></li>
+<li id="c-push" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L498-499"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L498-L499">store.h, lines 498 to 499</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>      } else { // Parent
+        children_.push_back(pid);</code></pre></li>
+<li id="c-list" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L539-546"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L539-L546">store.h, lines 539 to 546</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>  std::vector&lt;pid_t&gt; children_;
+
+  void reapChildren() {
+    std::erase_if(children_, [](pid_t pid) {
+      int status;
+      return waitpid(pid, &amp;status, WNOHANG) != 0;
+    });
+  }</code></pre></li>
+<li id="c-old" data-cite="fcecin/logkv@c531d99e41d67d01a894976db1d1817850e92f67:include/logkv/store.h#L474-477" data-history="1"><a href="https://github.com/fcecin/logkv/blob/c531d99e41d67d01a894976db1d1817850e92f67/include/logkv/store.h#L474-L477">store.h, lines 474 to 477</a>, at <code>c531d99e</code> of <code>fcecin/logkv</code><pre><code>    if (mode == StoreSaveMode::forkSave) {
+      int status;
+      while (waitpid(-1, &amp;status, WNOHANG) &gt; 0) {
+      }</code></pre></li>
+<li id="c-probe" data-cite="fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-fork-save-reaps-only-its-own-children/evidence/probe-forkreap.cpp#L18-25"><a href="https://github.com/fcecin/fcecin.github.io/blob/05c9205b71a49935d612e0b43cd3a5eb4331af3e/notes/2026-12-03-fork-save-reaps-only-its-own-children/evidence/probe-forkreap.cpp#L18-L25">probe-forkreap.cpp, lines 18 to 25</a>, at <code>05c9205b</code> of <code>fcecin/fcecin.github.io</code><pre><code>  pid_t other = fork();
+  if (other == 0) _exit(7);
+  siginfo_t info{};
+  waitid(P_PID, other, &amp;info, WEXITED | WNOWAIT);  // the child has exited, and it is not reaped
+  int pid = store.save(StoreSaveMode::forkSave);
+  int status = 0;
+  errno = 0;
+  pid_t r = waitpid(other, &amp;status, 0);</code></pre></li>
+<li id="c-print" data-cite="fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-fork-save-reaps-only-its-own-children/evidence/probe-forkreap.cpp#L26-29"><a href="https://github.com/fcecin/fcecin.github.io/blob/05c9205b71a49935d612e0b43cd3a5eb4331af3e/notes/2026-12-03-fork-save-reaps-only-its-own-children/evidence/probe-forkreap.cpp#L26-L29">probe-forkreap.cpp, lines 26 to 29</a>, at <code>05c9205b</code> of <code>fcecin/fcecin.github.io</code><pre><code>  int err = errno;
+  std::string exitCode = (r == other &amp;&amp; WIFEXITED(status)) ? std::to_string(WEXITSTATUS(status)) : "none";
+  std::cout &lt;&lt; "FORKREAP|" &lt;&lt; (r == other ? "the pid of the child" : std::to_string(r)) &lt;&lt; "|"
+            &lt;&lt; (err ? strerrorname_np(err) : "0") &lt;&lt; "|" &lt;&lt; exitCode &lt;&lt; std::endl;</code></pre></li>
+<li id="c-run" data-cite="fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-fork-save-reaps-only-its-own-children/evidence/run.sh#L9-18"><a href="https://github.com/fcecin/fcecin.github.io/blob/05c9205b71a49935d612e0b43cd3a5eb4331af3e/notes/2026-12-03-fork-save-reaps-only-its-own-children/evidence/run.sh#L9-L18">run.sh, lines 9 to 18</a>, at <code>05c9205b</code> of <code>fcecin/fcecin.github.io</code><pre><code>probe=$(realpath "$1"); dir=$2; shift 2
+mkdir -p "$dir"; cd "$dir"
+[ -d logkv ] || git clone -q https://github.com/fcecin/logkv logkv
+(cd logkv &amp;&amp; git checkout -q main &amp;&amp; ./build.sh &gt;/dev/null 2&gt;&amp;1)
+lib=$(find "$PWD/logkv/build/release" -name libcrc32c.a | head -n 1)
+crcinc="$PWD/logkv/build/release/_deps/crc32c-src/include"
+for c in "$@"; do
+  rm -rf "inc-$c"; mkdir "inc-$c"
+  (cd logkv &amp;&amp; git archive "$c" include) | tar -x -C "inc-$c"
+  g++ -std=c++20 -O1 -g $CXXFLAGS -I "inc-$c/include" -I "$crcinc" -o "probe-$c" "$probe" "$lib" -pthread</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

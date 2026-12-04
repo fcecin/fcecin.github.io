@@ -1,0 +1,3 @@
+    <tr><td><code>d039666</code>, with no limit</td><td>returned, and <code>getEventsFileSize()</code> gave 536871932 bytes</td><td><code>load()</code> returned <code>false</code>, and the store did not have the key</td><td>no error</td></tr>
+    <tr><td><code>d3e8311</code>, the commit that adds the limit</td><td>the process ended with the signal 6 (SIGABRT)</td><td>no load, because the write ended the process</td><td>logkv: object larger than MaxBufferSize</td></tr>
+    <tr><td><code>6318243</code>, <code>main</code> on December 3, 2026</td><td>the process ended with the signal 6 (SIGABRT)</td><td>no load, because the write ended the process</td><td>logkv: object larger than MaxBufferSize</td></tr>

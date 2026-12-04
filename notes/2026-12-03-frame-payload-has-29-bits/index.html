@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The size of a frame payload has 29 bits</title>
+<meta name="description" content="In the logkv store, the frame header gives the payload size with 29 bits. A serialized key or value can have at most 2^29 - 1 bytes, and the store stops the process for a larger one before it writes the frame.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>The size of a frame payload has 29 bits</h1>
+  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the current code are at <code>6318243</code>, the head of <code>main</code>. <span data-verified-commit="63182439206438b991519e7e3d8931bf14856da9" data-verified-date="2026-12-03">On December 3, 2026, <code>6318243</code> was the head of <code>main</code>.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="read" data-c="c-header c-max c-abort">The frame header gives the payload size with 29 bits. So a serialized key or value can have at most <code>(1 &lt;&lt; 29) - 1</code> bytes, and the store stops the process for a larger one before it writes the frame.<sup class="basis"><a href="#c-header">1</a>, <a href="#c-max">2</a>, <a href="#c-abort">3</a></sup></span></p>
+
+<p class="result"><span data-b="read" data-c="c-max c-abort c-check c-ctor c-set">The constant <code>MaxBufferSize</code> is 2<sup>29</sup> − 1. The constructor and <code>setBufferSize()</code> refuse a larger buffer, and the writer limits the growth of the buffer to it. When one serialized object is larger, the writer prints a message and calls <code>std::abort()</code>.<sup class="basis"><a href="#c-max">2</a>, <a href="#c-abort">3</a>, <a href="#c-check">4</a>, <a href="#c-ctor">5</a>, <a href="#c-set">6</a></sup></span> <span data-b="measured" data-d="d-big">At a commit with no limit, <code>update()</code> and <code>flush()</code> of a larger value did not throw, and the next <code>load()</code> returned <code>false</code>, with no key. With the limit, the same write ended the process with the signal 6 (SIGABRT), after the message “logkv: object larger than MaxBufferSize”.<sup class="basis"><a href="#d-big">run</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">What is the largest key or value that the store can write, and what occurs above it?</p>
+<p data-b="none">What the next worker does with the answer: an application that can have such large values checks <code>logkv::serializer&lt;V&gt;::get_size()</code> of a value against <code>MaxBufferSize</code> before <code>update()</code>. Do not make <code>MaxBufferSize</code> larger, and do not remove the limit of the buffer or the abort, unless the header of a frame gets more size bits.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p><span data-b="read" data-c="c-header">The writer of a frame puts the low 5 bits of the payload size in the control byte, and the other bits in at most 3 extra bytes. For 3 extra bytes, it copies 3 bytes of a 4-byte value.<sup class="basis"><a href="#c-header">1</a></sup></span> <span data-b="inferred">So the header holds 29 bits of size. For a payload of 2<sup>29</sup> bytes or more, the bits above them are not in the header, and the header gives a wrong size, with no error.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-remove c-resave">When <code>load()</code> cannot replay an events file, it deletes that file, and it writes a new snapshot of what it applied.<sup class="basis"><a href="#c-remove">7</a>, <a href="#c-resave">8</a></sup></span> <span data-b="inferred">A wrong size makes that frame and the frames after it unreadable. So with no limit, the large value and each later event of that file are lost at the next load, and the earlier events stay in the new snapshot.<sup class="basis">inferred</sup></span></p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p><span data-b="read" data-c="c-probe">In a child process, the probe makes a store, calls <code>update()</code> with a value of 2<sup>29</sup> + 1000 bytes, and calls <code>flush()</code>. If the child ends normally, the probe loads the store again and prints if it has the key.<sup class="basis"><a href="#c-probe">10</a></sup></span> <span data-b="read" data-c="c-run">In the directory that it gets, the script <code>run.sh</code> clones logkv if no clone is there, builds the crc32c library from <code>main</code>, and compiles the probe against the headers of logkv at each commit. It writes the exit status of the probe and its first error line.<sup class="basis"><a href="#c-run">11</a></sup></span> <span data-b="read" data-c="c-grow-old">At the commit <code>d039666</code>, the buffer grew by doubling with no limit.<sup class="basis"><a href="#c-grow-old">9</a></sup></span></p>
+<div class="scroll">
+<table id="d-big" data-b="measured">
+  <caption>update() and flush() of a value of 2<sup>29</sup> + 1000 bytes, then a load</caption>
+  <thead><tr><th>Headers of logkv</th><th>The write</th><th>The load</th><th>First error line</th></tr></thead>
+  <tbody>
+    <tr><td><code>d039666</code>, with no limit</td><td>returned, and <code>getEventsFileSize()</code> gave 536871932 bytes</td><td><code>load()</code> returned <code>false</code>, and the store did not have the key</td><td>no error</td></tr>
+    <tr><td><code>d3e8311</code>, the commit that adds the limit</td><td>the process ended with the signal 6 (SIGABRT)</td><td>no load, because the write ended the process</td><td>logkv: object larger than MaxBufferSize</td></tr>
+    <tr><td><code>6318243</code>, <code>main</code> on December 3, 2026</td><td>the process ended with the signal 6 (SIGABRT)</td><td>no load, because the write ended the process</td><td>logkv: object larger than MaxBufferSize</td></tr>
+
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>No run used a value of exactly 2<sup>29</sup> bytes, or a buffer that grew to its limit with smaller values.</li>
+  <li>The run needs about 2 GiB of free memory. Each run was made one time, on Linux.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get a C++20 compiler, CMake, git and the Boost headers.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/probe-bigvalue.cpp">probe-bigvalue.cpp</a> to one directory.</li>
+  <li>Run <code>./run.sh probe-bigvalue.cpp DIR d039666 d3e8311 6318243</code>, with the name of a new directory as DIR.</li>
+</ol>
+<p><span data-b="measured" data-d="d-big">On December 3, 2026, these steps ran in a new directory.<sup class="basis"><a href="#d-big">run</a></sup></span> <span data-b="none"><a href="evidence/results.table.txt">results.table.txt</a> has the lines of that run.</span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-header" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L704-726"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L704-L726">store.h, lines 704 to 726</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>     * Bits 0-4: first 5 bits of the frame size.
+     * Bit 5: 1 = CRC32 (4 bytes), 0 = CRC16 (2 bytes).
+     * Bits 6-7: extra size bytes (0 to 3 bytes).
+     */
+    uint8_t control = payloadSize &amp; 0x1F;
+    uint32_t extra = payloadSize &gt;&gt; 5;
+    bool isCRC32 = forceCRC32_ || (payloadSize &gt;= MinCRC32PayloadSize);
+    if (isCRC32) {
+      control |= 0x20;
+    }
+    if (extra &gt; 0) {
+      if (extra &lt;= 0xFF) {
+        control |= 0x40; // 01 (1 extra byte)
+        headerBuf[headerIdx++] = static_cast&lt;char&gt;(extra);
+      } else if (extra &lt;= 0xFFFF) {
+        control |= 0x80; // 10 (2 extra bytes)
+        uint16_t e = static_cast&lt;uint16_t&gt;(extra);
+        std::memcpy(headerBuf + headerIdx, &amp;e, 2);
+        headerIdx += 2;
+      } else {
+        control |= 0xC0; // 11 (3 extra bytes)
+        std::memcpy(headerBuf + headerIdx, &amp;extra, 3);
+        headerIdx += 3;</code></pre></li>
+<li id="c-max" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L102-105"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L102-L105">store.h, lines 102 to 105</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>  /**
+   * Maximum size of a single object, frame, and internal buffer (512MB - 1).
+   */
+  static constexpr size_t MaxBufferSize = (1 &lt;&lt; 29) - 1;</code></pre></li>
+<li id="c-abort" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L843-858"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L843-L858">store.h, lines 843 to 858</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>  template &lt;typename T&gt; size_t writeObject(FILE* f, const T&amp; obj) {
+    size_t avail = buffer_.size() - writeOffset_;
+    size_t used =
+      logkv::serializer&lt;T&gt;::write(buffer_.data() + writeOffset_, avail, obj);
+    if (used &gt; avail) {
+      if (used &gt; MaxBufferSize) {
+        std::fputs("logkv: object larger than MaxBufferSize\n", stderr);
+        std::abort();
+      }
+      writeFrame(f);
+      if (buffer_.size() &lt; used) {
+        size_t targetSz = buffer_.size() * 2;
+        while (targetSz &lt; used) {
+          targetSz *= 2;
+        }
+        buffer_.resize(std::min(targetSz, MaxBufferSize));</code></pre></li>
+<li id="c-check" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L549-554"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L549-L554">store.h, lines 549 to 554</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>  static size_t checkBufferSize(size_t size) {
+    if (!size || size &gt; MaxBufferSize) {
+      throw std::runtime_error("invalid buffer size");
+    }
+    return size;
+  }</code></pre></li>
+<li id="c-ctor" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L126-128"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L126-L128">store.h, lines 126 to 128</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>  Store(const std::string&amp; dir, int flags = StoreFlags::none,
+        size_t bufferSize = DefaultBufferSize)
+      : flags_(flags), buffer_(checkBufferSize(bufferSize)) {</code></pre></li>
+<li id="c-set" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L163-164"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L163-L164">store.h, lines 163 to 164</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>  void setBufferSize(size_t size) {
+    checkBufferSize(size);</code></pre></li>
+<li id="c-remove" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L450-454"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L450-L454">store.h, lines 450 to 454</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>        bool replayOk = replay(ef);
+        closeFile(ef);
+        if (!replayOk) {
+          std::filesystem::remove(eventsPath);
+          corrupted = true;</code></pre></li>
+<li id="c-resave" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L464-466"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L464-L466">store.h, lines 464 to 466</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>    if (corrupted) {
+      save(StoreSaveMode::syncSave);
+    }</code></pre></li>
+<li id="c-grow-old" data-cite="fcecin/logkv@d039666ab14e9b8112c3355525e6970148b48571:include/logkv/store.h#L816-830" data-history="1"><a href="https://github.com/fcecin/logkv/blob/d039666ab14e9b8112c3355525e6970148b48571/include/logkv/store.h#L816-L830">store.h, lines 816 to 830</a>, at <code>d039666a</code> of <code>fcecin/logkv</code><pre><code>  template &lt;typename T&gt; size_t writeObject(FILE* f, const T&amp; obj) {
+    size_t avail = buffer_.size() - writeOffset_;
+    size_t used =
+      logkv::serializer&lt;T&gt;::write(buffer_.data() + writeOffset_, avail, obj);
+    if (used &gt; avail) {
+      writeFrame(f);
+      if (buffer_.size() &lt; used) {
+        size_t targetSz = buffer_.size() * 2;
+        while (targetSz &lt; used) {
+          targetSz *= 2;
+        }
+        buffer_.resize(targetSz);
+      }
+      return writeObject(f, obj);
+    }</code></pre></li>
+<li id="c-probe" data-cite="fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-frame-payload-has-29-bits/evidence/probe-bigvalue.cpp#L15-33"><a href="https://github.com/fcecin/fcecin.github.io/blob/05c9205b71a49935d612e0b43cd3a5eb4331af3e/notes/2026-12-03-frame-payload-has-29-bits/evidence/probe-bigvalue.cpp#L15-L33">probe-bigvalue.cpp, lines 15 to 33</a>, at <code>05c9205b</code> of <code>fcecin/fcecin.github.io</code><pre><code>  const size_t n = (size_t(1) &lt;&lt; 29) + 1000;
+  pid_t pid = fork();
+  if (pid == 0) {
+    S s("data", logkv::StoreFlags::createDir | logkv::StoreFlags::deleteData);
+    s.update("big", std::string(n, 'x'));
+    s.flush();
+    std::cout &lt;&lt; "BIGVALUE|write|returned|events file " &lt;&lt; s.getEventsFileSize() &lt;&lt; " bytes" &lt;&lt; std::endl;
+    _exit(0);
+  }
+  int status = 0;
+  waitpid(pid, &amp;status, 0);
+  if (WIFSIGNALED(status)) {
+    std::cout &lt;&lt; "BIGVALUE|write|signal " &lt;&lt; WTERMSIG(status) &lt;&lt; (WTERMSIG(status) == SIGABRT ? " (SIGABRT)" : "")
+              &lt;&lt; "|no file written" &lt;&lt; std::endl;
+    return 0;
+  }
+  S s("data", logkv::StoreFlags::deferLoad);
+  bool ok = s.load();
+  std::cout &lt;&lt; "BIGVALUE|reload|load() " &lt;&lt; (ok ? "true" : "false") &lt;&lt; "|key: " &lt;&lt; s().count("big") &lt;&lt; std::endl;</code></pre></li>
+<li id="c-run" data-cite="fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-frame-payload-has-29-bits/evidence/run.sh#L9-26"><a href="https://github.com/fcecin/fcecin.github.io/blob/05c9205b71a49935d612e0b43cd3a5eb4331af3e/notes/2026-12-03-frame-payload-has-29-bits/evidence/run.sh#L9-L26">run.sh, lines 9 to 26</a>, at <code>05c9205b</code> of <code>fcecin/fcecin.github.io</code><pre><code>probe=$(realpath "$1"); dir=$2; shift 2
+mkdir -p "$dir"; cd "$dir"
+[ -d logkv ] || git clone -q https://github.com/fcecin/logkv logkv
+(cd logkv &amp;&amp; git checkout -q main &amp;&amp; ./build.sh &gt;/dev/null 2&gt;&amp;1)
+lib=$(find "$PWD/logkv/build/release" -name libcrc32c.a | head -n 1)
+crcinc="$PWD/logkv/build/release/_deps/crc32c-src/include"
+for c in "$@"; do
+  rm -rf "inc-$c"; mkdir "inc-$c"
+  (cd logkv &amp;&amp; git archive "$c" include) | tar -x -C "inc-$c"
+  g++ -std=c++20 -O1 -g $CXXFLAGS -I "inc-$c/include" -I "$crcinc" -o "probe-$c" "$probe" "$lib" -pthread
+  rm -rf "data-$c"; mkdir "data-$c"
+  set +e
+  (cd "data-$c" &amp;&amp; "../probe-$c" $PROBE_ARGS &gt; ../out-$c.txt 2&gt;&amp;1)
+  status=$?
+  set -e
+  sed -n "s/^\([A-Z]*\)|/\1|$c|/p" "out-$c.txt"
+  err=$(grep -m 1 -E "ERROR: AddressSanitizer: [a-z-]+|terminate called|^logkv:" "out-$c.txt" | sed 's/ on address.*//; s/^==[0-9]*==//')
+  echo "END|$c|exit $status|${err:-no error}"</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

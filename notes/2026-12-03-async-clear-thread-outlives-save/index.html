@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The cleanup thread of asyncClear runs after the save returns</title>
+<meta name="description" content="In the logkv store, the detached thread of an asyncClear save can run after save() returns and after the store is gone. So it uses only copies and catches each error.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>The cleanup thread of asyncClear runs after the save returns</h1>
+  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the current code are at <code>6318243</code>, the head of <code>main</code>. <span data-verified-commit="63182439206438b991519e7e3d8931bf14856da9" data-verified-date="2026-12-03">On December 3, 2026, <code>6318243</code> was the head of <code>main</code>.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="measured" data-d="d-thread">The cleanup thread of an asyncClear save can run after save() returns and after the store is gone. So it uses only copies and catches each error, and no code may use the directory again in that moment.<sup class="basis"><a href="#d-thread">run</a></sup></span></p>
+
+<p class="result"><span data-b="read" data-c="c-thread c-delete">After an <code>asyncClear</code> save, a detached thread deletes the snapshot and events files with a number smaller than the new snapshot. The thread gets a copy of the directory name and the number, it does not use the store, and it catches each error.<sup class="basis"><a href="#c-thread">1</a>, <a href="#c-delete">2</a></sup></span> <span data-b="measured" data-d="d-thread">At the commit where the thread read the store, a program that deleted its store just after the save got a heap-use-after-free from AddressSanitizer. When the thread had a copy and no catch, a program that removed the directory just after the save ended with the exit status 134, from an exception that no code caught. With a copy and a catch, both programs came to their end.<sup class="basis"><a href="#d-thread">run</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">What can the cleanup thread of an <code>asyncClear</code> save use, and what can other code do while it runs?</p>
+<p data-b="none">What the next worker does with the answer: in that thread, use only values that the thread owns. Do not capture <code>this</code> or a reference to a member, and keep the <code>catch (...)</code>. In a program, do not open the same directory again with <code>StoreFlags::deleteData</code>, and do not move a store back to it with <code>setDirectory()</code>, just after an <code>asyncClear</code> save.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p><span data-b="read" data-c="c-thread">The thread is detached, and <code>save()</code> returns without a wait for it.<sup class="basis"><a href="#c-thread">1</a></sup></span> <span data-b="inferred">So nothing makes the store live as long as the thread. A program can delete the store, or remove its directory, before the thread runs. An exception that no code of its thread catches calls <code>std::terminate</code>, so an error of the listing would end the process.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-newest c-from">A load reads the newest snapshot, and the events files with a number equal to or larger than it.<sup class="basis"><a href="#c-newest">3</a>, <a href="#c-from">4</a></sup></span> <span data-b="inferred">So a load of the same store never reads the files that the thread deletes, and a late deletion is safe. It is not safe for a new store in the same directory that starts again at time 0, because the late thread can delete its files.<sup class="basis">inferred</sup></span></p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p><span data-b="read" data-c="c-probe">The probe makes a store, makes an update, saves with <code>asyncClear</code>, and deletes the store at once, 200 times. In its second mode, it also removes the directory at once after each save, 300 times. At the end it waits 300 ms, and the main thread prints a line when it comes to its end.<sup class="basis"><a href="#c-probe">8</a></sup></span> <span data-b="read" data-c="c-run">In the directory that it gets, the script <code>run.sh</code> clones logkv if no clone is there, builds the crc32c library from <code>main</code>, and compiles the probe against the headers of logkv at each commit. It writes the exit status of the probe and its first error line.<sup class="basis"><a href="#c-run">9</a></sup></span> <span data-b="read" data-c="c-old">At the commit <code>d039666</code>, the thread captured <code>this</code> and read the directory name of the store when it ran.<sup class="basis"><a href="#c-old">5</a></sup></span> <span data-b="read" data-c="c-copy">At the commit <code>d3e8311</code>, the thread got a copy of the directory name, and it had no catch.<sup class="basis"><a href="#c-copy">6</a></sup></span> <span data-b="read" data-c="c-second">The commit <code>45144c9</code> added the catch.<sup class="basis"><a href="#c-second">7</a></sup></span></p>
+<div class="scroll">
+<table id="d-thread" data-b="measured">
+  <caption>The end of the probe at each commit</caption>
+  <thead><tr><th>Case</th><th>Headers of logkv</th><th>Exit status</th><th>End of the process</th></tr></thead>
+  <tbody>
+    <tr><td>The store is deleted at once after each save (built with -fsanitize=address)</td><td><code>d039666</code>, a thread that reads the store</td><td>exit 1</td><td>ERROR: AddressSanitizer: heap-use-after-free</td></tr>
+    <tr><td>The store is deleted at once after each save (built with -fsanitize=address)</td><td><code>d3e8311</code>, a thread with a copy and no catch</td><td>exit 0</td><td>the main thread came to its end</td></tr>
+    <tr><td>The store is deleted at once after each save (built with -fsanitize=address)</td><td><code>6318243</code>, <code>main</code> on December 3, 2026</td><td>exit 0</td><td>the main thread came to its end</td></tr>
+    <tr><td>The directory is removed at once after each save (built with no sanitizer)</td><td><code>d3e8311</code>, a thread with a copy and no catch</td><td>exit 134</td><td>terminate called after throwing an instance of 'std::filesystem::__cxx11::filesystem_error'</td></tr>
+    <tr><td>The directory is removed at once after each save (built with no sanitizer)</td><td><code>45144c9</code>, a thread with a copy and a catch</td><td>exit 0</td><td>the main thread came to its end</td></tr>
+    <tr><td>The directory is removed at once after each save (built with no sanitizer)</td><td><code>6318243</code>, <code>main</code> on December 3, 2026</td><td>exit 0</td><td>the main thread came to its end</td></tr>
+
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The first case needs AddressSanitizer to show the fault. Without it, a read of free memory can give no error.</li>
+  <li>The run keeps only the first line of each error. It does not show which thread made the read of free memory.</li>
+  <li>In each round, the probe opens the directory again with <code>StoreFlags::deleteData</code>, just after the save. It does not check if a late thread deleted files of the new store.</li>
+  <li>Each run was made one time, on Linux.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get a C++20 compiler with AddressSanitizer, CMake, git and the Boost headers.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/probe-asyncclear.cpp">probe-asyncclear.cpp</a> to one directory.</li>
+  <li>Run <code>CXXFLAGS=-fsanitize=address PROBE_ARGS=delete ./run.sh probe-asyncclear.cpp DIR d039666 d3e8311 6318243</code>, with the name of a new directory as DIR.</li>
+  <li>Run <code>PROBE_ARGS=rmdir ./run.sh probe-asyncclear.cpp DIR d3e8311 45144c9 6318243</code>.</li>
+</ol>
+<p><span data-b="measured" data-d="d-thread">On December 3, 2026, these steps ran in a new directory.<sup class="basis"><a href="#d-thread">run</a></sup></span> <span data-b="none"><a href="evidence/results.table.txt">results.table.txt</a> has the lines of that run.</span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-thread" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L511-519"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L511-L519">store.h, lines 511 to 519</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>    if (mode == StoreSaveMode::syncSave) {
+      deleteOldSnapshotsAndEvents(dir_, snapshotTime);
+    } else {
+      std::thread([dir = dir_, snapshotTime]() {
+        try {
+          deleteOldSnapshotsAndEvents(dir, snapshotTime);
+        } catch (...) {
+        }
+      }).detach();</code></pre></li>
+<li id="c-delete" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L666-694"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L666-L694">store.h, lines 666 to 694</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>  static void deleteOldSnapshotsAndEvents(const std::string&amp; dir,
+                                          uint64_t keepSnapshotTime) {
+    std::vector&lt;std::filesystem::path&gt; toDelete;
+    for (const auto&amp; entry : std::filesystem::directory_iterator(dir)) {
+      if (!entry.is_regular_file())
+        continue;
+      const auto&amp; path = entry.path();
+      auto stem = path.stem().string();
+      if (!isStoreFileStem(stem))
+        continue;
+      auto ext = path.extension().string();
+      uint64_t fileNum = std::stoull(stem);
+      if (ext == ".events") {
+        if (fileNum &lt; keepSnapshotTime) {
+          toDelete.push_back(path);
+        }
+      } else if (ext == ".snapshot") {
+        if (fileNum &lt; keepSnapshotTime) {
+          toDelete.push_back(path);
+        }
+      }
+    }
+    for (const auto&amp; p : toDelete) {
+      try {
+        std::filesystem::remove(p);
+      } catch (...) {
+      }
+    }
+  }</code></pre></li>
+<li id="c-newest" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L401-405"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L401-L405">store.h, lines 401 to 405</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>    if (!snapshots.empty()) {
+      std::sort(snapshots.begin(), snapshots.end());
+      auto last = snapshots.back();
+      time_ = std::stoull(last.stem().string());
+      sf = fopen(last.string().c_str(), "rb");</code></pre></li>
+<li id="c-from" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L433-436"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L433-L436">store.h, lines 433 to 436</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>      uint64_t fileNum = std::stoull(stem);
+      if (fileNum &gt;= time_) {
+        eventTimes.push_back(fileNum);
+      }</code></pre></li>
+<li id="c-old" data-cite="fcecin/logkv@d039666ab14e9b8112c3355525e6970148b48571:include/logkv/store.h#L507-509" data-history="1"><a href="https://github.com/fcecin/logkv/blob/d039666ab14e9b8112c3355525e6970148b48571/include/logkv/store.h#L507-L509">store.h, lines 507 to 509</a>, at <code>d039666a</code> of <code>fcecin/logkv</code><pre><code>      std::thread([this, snapshotTime]() {
+        deleteOldSnapshotsAndEvents(snapshotTime);
+      }).detach();</code></pre></li>
+<li id="c-copy" data-cite="fcecin/logkv@d3e831168b809bf4cd40216e49e33921811c73e9:include/logkv/store.h#L506-508" data-history="1"><a href="https://github.com/fcecin/logkv/blob/d3e831168b809bf4cd40216e49e33921811c73e9/include/logkv/store.h#L506-L508">store.h, lines 506 to 508</a>, at <code>d3e83116</code> of <code>fcecin/logkv</code><pre><code>      std::thread([dir = dir_, snapshotTime]() {
+        deleteOldSnapshotsAndEvents(dir, snapshotTime);
+      }).detach();</code></pre></li>
+<li id="c-second" data-ref="https://github.com/fcecin/logkv/commit/45144c9581447409166a536974942b5f79e4492c"><a href="https://github.com/fcecin/logkv/commit/45144c9581447409166a536974942b5f79e4492c">The commit 45144c9</a>: <q>catch errors in the asyncClear thread</q></li>
+<li id="c-probe" data-cite="fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-async-clear-thread-outlives-save/evidence/probe-asyncclear.cpp#L17-30"><a href="https://github.com/fcecin/fcecin.github.io/blob/05c9205b71a49935d612e0b43cd3a5eb4331af3e/notes/2026-12-03-async-clear-thread-outlives-save/evidence/probe-asyncclear.cpp#L17-L30">probe-asyncclear.cpp, lines 17 to 30</a>, at <code>05c9205b</code> of <code>fcecin/fcecin.github.io</code><pre><code>  const std::string mode = argc &gt; 1 ? argv[1] : "delete";
+  const int runs = mode == "delete" ? 200 : 300;
+  for (int i = 0; i &lt; runs; i++) {
+    auto* s = new S("data", logkv::StoreFlags::createDir | logkv::StoreFlags::deleteData);
+    s-&gt;update("k", "v");
+    s-&gt;save(logkv::StoreSaveMode::asyncClear);
+    delete s;
+    if (mode == "rmdir") {
+      std::error_code ec;
+      std::filesystem::remove_all("data", ec);
+    }
+  }
+  std::this_thread::sleep_for(std::chrono::milliseconds(300));
+  std::cout &lt;&lt; "ASYNCCLEAR|" &lt;&lt; mode &lt;&lt; "|" &lt;&lt; runs &lt;&lt; " runs|the process came to its end" &lt;&lt; std::endl;</code></pre></li>
+<li id="c-run" data-cite="fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-async-clear-thread-outlives-save/evidence/run.sh#L9-26"><a href="https://github.com/fcecin/fcecin.github.io/blob/05c9205b71a49935d612e0b43cd3a5eb4331af3e/notes/2026-12-03-async-clear-thread-outlives-save/evidence/run.sh#L9-L26">run.sh, lines 9 to 26</a>, at <code>05c9205b</code> of <code>fcecin/fcecin.github.io</code><pre><code>probe=$(realpath "$1"); dir=$2; shift 2
+mkdir -p "$dir"; cd "$dir"
+[ -d logkv ] || git clone -q https://github.com/fcecin/logkv logkv
+(cd logkv &amp;&amp; git checkout -q main &amp;&amp; ./build.sh &gt;/dev/null 2&gt;&amp;1)
+lib=$(find "$PWD/logkv/build/release" -name libcrc32c.a | head -n 1)
+crcinc="$PWD/logkv/build/release/_deps/crc32c-src/include"
+for c in "$@"; do
+  rm -rf "inc-$c"; mkdir "inc-$c"
+  (cd logkv &amp;&amp; git archive "$c" include) | tar -x -C "inc-$c"
+  g++ -std=c++20 -O1 -g $CXXFLAGS -I "inc-$c/include" -I "$crcinc" -o "probe-$c" "$probe" "$lib" -pthread
+  rm -rf "data-$c"; mkdir "data-$c"
+  set +e
+  (cd "data-$c" &amp;&amp; "../probe-$c" $PROBE_ARGS &gt; ../out-$c.txt 2&gt;&amp;1)
+  status=$?
+  set -e
+  sed -n "s/^\([A-Z]*\)|/\1|$c|/p" "out-$c.txt"
+  err=$(grep -m 1 -E "ERROR: AddressSanitizer: [a-z-]+|terminate called|^logkv:" "out-$c.txt" | sed 's/ on address.*//; s/^==[0-9]*==//')
+  echo "END|$c|exit $status|${err:-no error}"</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>load() trusts the size in a frame header only up to the end of the file</title>
+<meta name="description" content="In the logkv store, the reader of a frame grows its buffer to the payload size in the header only when that payload ends before the end of the file, when the store can find that end. Else a garbage header at the end of a file makes load() take as much memory as the header gives.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>load() trusts the size in a frame header only up to the end of the file</h1>
+  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the current code are at <code>6318243</code>, the head of <code>main</code>. <span data-verified-commit="63182439206438b991519e7e3d8931bf14856da9" data-verified-date="2026-12-03">On December 3, 2026, <code>6318243</code> was the head of <code>main</code>.</span></p>
+</header>
+<main>
+
+<p class="property">{{m d-load|When the store knows where a file ends, a frame header can grow the buffer only to the bytes that stay in the file. With no such check, a garbage header at the end of a file makes load() take as much memory as the header gives.}}</p>
+
+<p class="result">{{r c-end c-check|Before it reads the first frame of a file, the store finds the end of the file. When a payload would go past that end, the reader of a frame treats the frame as cut, and it does not grow the buffer.}} {{include runs.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">How much memory can <code>load()</code> take for an events file that ends with a damaged frame?</p>
+<p data-b="none">What the next worker does with the answer: keep the check against the end of the file before the <code>resize()</code> in <code>readFrame()</code>. Code that reads frames in another place, for example a tool that reads the files of a store, must make the same check before it uses the size in a header.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p>{{r c-control|A frame starts with a control byte. That byte gives the number of extra size bytes, 0 to 3, and the kind of checksum. The payload size comes from the control byte and the extra size bytes.}} {{i|So a few bytes of garbage can give a payload size of hundreds of MiB.}} {{i|A crash during a write can leave such bytes after the last full frame.}}</p>
+<p>{{r c-check|When the buffer is smaller than the payload size, the reader compares the size with the bytes that stay in the file. When the payload does not fit, it does not grow the buffer.}} {{r c-end c-check|If the store cannot find the end of the file or the current position, it does not apply the limit.}} {{i|So the limit is the rest of the file, and not a fixed size. A damaged header in the middle of a large file can still grow the buffer to the size of the rest of that file.}}</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{r c-good c-probe|The probe writes one good record and flushes it. Then it adds 7 bytes to the end of the events file. The first byte is 0xDF, which gives 3 extra size bytes, and the 3 size bytes are 0xFF.}} {{r c-rss c-measure|It reads the peak resident memory of the process with <code>getrusage()</code> before it makes the store, and after <code>load()</code>. The peak never goes down, so the growth is the memory that the store and <code>load()</code> took at their highest.}} {{r c-run|In the directory that it gets, the script <code>run.sh</code> clones logkv if no clone is there, builds the crc32c library from <code>main</code>, and compiles the probe against the headers of logkv at each commit.}} {{r c-commit|The commit <code>aaf6934</code> added the check.}}</p>
+<div class="scroll">
+<table id="d-load" data-b="measured">
+  <caption>load() of an events file with a garbage frame header at its end</caption>
+  <thead><tr><th>Headers of logkv</th><th class="n">Payload size in the header, bytes</th><th class="n">File size, bytes</th><th class="n">Peak memory before, KiB</th><th class="n">Peak memory after load(), KiB</th><th class="n">Growth, KiB</th><th>load()</th><th>Good record kept</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<p>{{r c-units|On macOS, <code>getrusage()</code> gives <code>ru_maxrss</code> in bytes, and on Linux in KiB.}} {{r c-rss|The probe divides the value by 1024 on macOS.}}</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The garbage header gives the largest size of a header with 3 extra size bytes. No run used a header that gives a smaller size.</li>
+  <li>Each run was made one time, on Linux.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get a C++20 compiler, CMake, git and the Boost headers.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/probe-garbagetail.cpp">probe-garbagetail.cpp</a> to one directory.</li>
+  <li>Run <code>./run.sh probe-garbagetail.cpp DIR f44c157 aaf6934 6318243</code>, with the name of a new directory as DIR.</li>
+</ol>
+<p>{{m d-load|On December 3, 2026, these steps ran in a new directory.}} {{n|<a href="evidence/results.table.txt">results.table.txt</a> has the lines of that run.}}</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-control fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:771-790}}
+{{cite c-check fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:793-799}}
+{{cite c-end fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:866-876}}
+{{ref c-commit https://github.com/fcecin/logkv/commit/aaf6934df8a620e6ecad61ca33acaf4588ef8571|The commit aaf6934|Now `replay` records the end of the file, and `readFrame` treats a payload that goes past the end as a truncated frame}}
+{{ref c-units https://github.com/fcecin/logkv/commit/d039666ab14e9b8112c3355525e6970148b48571|The commit d039666|On macOS, `getrusage()` gives `ru_maxrss` in bytes. On Linux, it gives the value in KiB}}
+{{cite c-probe fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-frame-size-is-checked-against-the-file-end/evidence/probe-garbagetail.cpp:37-42}}
+{{cite c-good fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-frame-size-is-checked-against-the-file-end/evidence/probe-garbagetail.cpp:29-33}}
+{{cite c-rss fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-frame-size-is-checked-against-the-file-end/evidence/probe-garbagetail.cpp:17-24}}
+{{cite c-measure fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-frame-size-is-checked-against-the-file-end/evidence/probe-garbagetail.cpp:44-48}}
+{{cite c-run fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-frame-size-is-checked-against-the-file-end/evidence/run.sh:9-18}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

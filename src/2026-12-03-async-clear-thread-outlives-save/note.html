@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The cleanup thread of asyncClear runs after the save returns</title>
+<meta name="description" content="In the logkv store, the detached thread of an asyncClear save can run after save() returns and after the store is gone. So it uses only copies and catches each error.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>The cleanup thread of asyncClear runs after the save returns</h1>
+  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the current code are at <code>6318243</code>, the head of <code>main</code>. <span data-verified-commit="63182439206438b991519e7e3d8931bf14856da9" data-verified-date="2026-12-03">On December 3, 2026, <code>6318243</code> was the head of <code>main</code>.</span></p>
+</header>
+<main>
+
+<p class="property">{{m d-thread|The cleanup thread of an asyncClear save can run after save() returns and after the store is gone. So it uses only copies and catches each error, and no code may use the directory again in that moment.}}</p>
+
+<p class="result">{{r c-thread c-delete|After an <code>asyncClear</code> save, a detached thread deletes the snapshot and events files with a number smaller than the new snapshot. The thread gets a copy of the directory name and the number, it does not use the store, and it catches each error.}} {{include runs.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">What can the cleanup thread of an <code>asyncClear</code> save use, and what can other code do while it runs?</p>
+<p data-b="none">What the next worker does with the answer: in that thread, use only values that the thread owns. Do not capture <code>this</code> or a reference to a member, and keep the <code>catch (...)</code>. In a program, do not open the same directory again with <code>StoreFlags::deleteData</code>, and do not move a store back to it with <code>setDirectory()</code>, just after an <code>asyncClear</code> save.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p>{{r c-thread|The thread is detached, and <code>save()</code> returns without a wait for it.}} {{i|So nothing makes the store live as long as the thread. A program can delete the store, or remove its directory, before the thread runs. An exception that no code of its thread catches calls <code>std::terminate</code>, so an error of the listing would end the process.}}</p>
+<p>{{r c-newest c-from|A load reads the newest snapshot, and the events files with a number equal to or larger than it.}} {{i|So a load of the same store never reads the files that the thread deletes, and a late deletion is safe. It is not safe for a new store in the same directory that starts again at time 0, because the late thread can delete its files.}}</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{r c-probe|The probe makes a store, makes an update, saves with <code>asyncClear</code>, and deletes the store at once, 200 times. In its second mode, it also removes the directory at once after each save, 300 times. At the end it waits 300 ms, and the main thread prints a line when it comes to its end.}} {{r c-run|In the directory that it gets, the script <code>run.sh</code> clones logkv if no clone is there, builds the crc32c library from <code>main</code>, and compiles the probe against the headers of logkv at each commit. It writes the exit status of the probe and its first error line.}} {{r c-old|At the commit <code>d039666</code>, the thread captured <code>this</code> and read the directory name of the store when it ran.}} {{r c-copy|At the commit <code>d3e8311</code>, the thread got a copy of the directory name, and it had no catch.}} {{r c-second|The commit <code>45144c9</code> added the catch.}}</p>
+<div class="scroll">
+<table id="d-thread" data-b="measured">
+  <caption>The end of the probe at each commit</caption>
+  <thead><tr><th>Case</th><th>Headers of logkv</th><th>Exit status</th><th>End of the process</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The first case needs AddressSanitizer to show the fault. Without it, a read of free memory can give no error.</li>
+  <li>The run keeps only the first line of each error. It does not show which thread made the read of free memory.</li>
+  <li>In each round, the probe opens the directory again with <code>StoreFlags::deleteData</code>, just after the save. It does not check if a late thread deleted files of the new store.</li>
+  <li>Each run was made one time, on Linux.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get a C++20 compiler with AddressSanitizer, CMake, git and the Boost headers.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/probe-asyncclear.cpp">probe-asyncclear.cpp</a> to one directory.</li>
+  <li>Run <code>CXXFLAGS=-fsanitize=address PROBE_ARGS=delete ./run.sh probe-asyncclear.cpp DIR d039666 d3e8311 6318243</code>, with the name of a new directory as DIR.</li>
+  <li>Run <code>PROBE_ARGS=rmdir ./run.sh probe-asyncclear.cpp DIR d3e8311 45144c9 6318243</code>.</li>
+</ol>
+<p>{{m d-thread|On December 3, 2026, these steps ran in a new directory.}} {{n|<a href="evidence/results.table.txt">results.table.txt</a> has the lines of that run.}}</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-thread fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:511-519}}
+{{cite c-delete fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:666-694}}
+{{cite c-newest fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:401-405}}
+{{cite c-from fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:433-436}}
+{{cite c-old fcecin/logkv@d039666ab14e9b8112c3355525e6970148b48571:include/logkv/store.h:507-509 history}}
+{{cite c-copy fcecin/logkv@d3e831168b809bf4cd40216e49e33921811c73e9:include/logkv/store.h:506-508 history}}
+{{ref c-second https://github.com/fcecin/logkv/commit/45144c9581447409166a536974942b5f79e4492c|The commit 45144c9|catch errors in the asyncClear thread}}
+{{cite c-probe fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-async-clear-thread-outlives-save/evidence/probe-asyncclear.cpp:17-30}}
+{{cite c-run fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-async-clear-thread-outlives-save/evidence/run.sh:9-26}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>
