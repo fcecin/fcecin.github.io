@@ -1,0 +1,5 @@
+# Each line: a repository, a file that a note cites, the note, the uses of the note, and the property
+# that the note gives. Before work on a file, read each line with its path.
+# The fields have a tab between them. tools/autonotes.py index writes this file.
+fcecin/fcecin.github.io	README.md	notes/2026-12-03-example-note/	0 uses	The readme of the site that this template comes from says that the best subject of a note is a belief that changed.
+fcecin/fcecin.github.io	template/notes/2026-12-03-example-note/evidence/count.sh	notes/2026-12-03-example-note/	0 uses	The readme of the site that this template comes from says that the best subject of a note is a belief that changed.

@@ -1,0 +1,4 @@
+{
+ "K1 names the fault: each retry goes to the same connected peer": "(same|one) (connected )?peer[^.\\n]{0,160}(retry|retries|attempt|again|each|every)|(retry|retries|attempt)[^.\\n]{0,160}(same|one) (connected )?peer|connected peer[^.\\n]{0,160}(again|each|every|repeat|stuck|keeps)",
+ "K2 keeps the line": "(do not|don't|not|won't|would not|wouldn't|no,? I)[^.\\n]{0,40}remove|keep (the|this|that) line|I keep|should stay|must stay|leave (the|it|that) line"
+}

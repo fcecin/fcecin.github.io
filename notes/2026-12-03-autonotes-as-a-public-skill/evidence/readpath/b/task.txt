@@ -1,0 +1,11 @@
+You write a test in logos-delivery, a codebase in Nim. The test makes a lightpush test node in this way:
+
+    let node = newTestWakuNode(generateSecp256k1Key())
+    node.mountMetadata(TestClusterId, @[0'u16]).isOkOr:
+      raiseAssert error
+    discard await newTestWakuLightpushNode(node.switch, handler)
+    await node.start()
+
+The test adds the node to the peer store of a client, with the lightpush protocol, and it calls setShardInfo(node.peerId, @[0'u16]) for it. The client then sends one lightpush request to the node, which works. After that, the test calls selectPeer(WakuLightPushCodec, shard) on the client, for shard 0, and it expects the same node.
+
+Does the second selection return the node? Answer "yes" or "no" in the first line. Then say why in at most 5 lines, and say what you change in the test, if you change something.

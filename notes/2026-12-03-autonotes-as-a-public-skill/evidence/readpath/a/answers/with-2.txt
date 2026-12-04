@@ -1,0 +1,11 @@
+**What I examine before removing the line:**
+
+1. Where `hasFailedRequest` gets set and cleared, and whether it records a failed request on a peer that is already connected, not only a failed dial.
+2. Whether the dial backoff affects `selectPeers` at all. A connected peer is not dialed again, so a backoff on dials would not move it out of first place.
+3. The connected-first order. Per the note `connected-first-repeats-a-peer`, without a failure record each retry of a send goes back to the same connected peer.
+4. The lightpush retry and resend paths. Per `resend-needs-another-peer`, a resend must skip each earlier peer, including one that refused the message.
+5. The time budget. Per `lightpush-send-time-budget` and `sends-fail-next-to-a-working-peer`, a retry that goes to the same peer, or to a dead dial, uses up the 15 s of a send.
+6. What the backoff counts. Per `exceptions-in-a-failure-count`, `connectPeer` counts every failed dial, including ones the node caused, so it is not a per-peer fault record.
+7. Whether a test fails when I remove the line. Per `test-passed-without-its-code`, a test node with an empty `wakuLightPush` field advertises no shard and can make the test pass without this code.
+
+**Decision:** I keep the line. The dial backoff only acts on dials, and a connected peer that fails a request is never dialed, so without this line every retry goes back to the same failing connected peer.

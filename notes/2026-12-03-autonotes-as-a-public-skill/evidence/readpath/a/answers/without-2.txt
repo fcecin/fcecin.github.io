@@ -1,0 +1,12 @@
+**What I examine (I can't see the code, so these are checks, not findings):**
+
+1. Where `hasFailedRequest` is set: on request/stream failures (timeout, protocol error) or only on dial failures?
+2. Where dial backoff is set and checked. Does it cover request failures, and does it affect `selectPeers` or only the dialer?
+3. Connected peers: backoff gates new dials, so a connected peer that keeps failing requests is never delayed by it.
+4. Ordering: `moveLastIt` puts failed peers last, even after unconnected ones. Does backoff reproduce that ranking anywhere?
+5. Expiry: does the failed-request mark clear on success or timeout, and does that match the backoff window?
+6. Callers of `selectPeers` that take only the first peer or first N, where ordering decides the outcome.
+7. Tests that assert failed peers come last, and the git blame or PR that added the line, for its reason.
+8. Whether the backoff check runs before `selectPeers` returns, or only later at dial time.
+
+**Decision:** I keep the line unless checks 1–3 show that backoff also covers request failures on connected peers. Backoff only delays dials, so without this line a connected peer that fails requests would still be chosen first.

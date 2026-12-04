@@ -1,0 +1,15 @@
+notes/2026-12-03-connected-first-repeats-a-peer/  (0 uses)
+  An order that puts connected peers first needs a record of the peer that failed. With no record, each retry of a send goes to the same connected peer.
+notes/2026-12-03-exceptions-in-a-failure-count/  (0 uses)
+  connectPeer counts a failed dial for each cause, also when the node caused the failure. So the count of failed dials is not a count of the faults of a peer.
+notes/2026-12-03-lightpush-send-time-budget/  (0 uses)
+  When the first lightpush peer of a send gives no reply, the send reaches a second peer only if the request to the first peer starts in about the first 4.4 s of the send.
+notes/2026-12-03-resend-needs-another-peer/  (0 uses)
+  A resend after a Store miss must skip the peer of each earlier resend. A rule that skips only the peers that accepted the message sends it again to a peer that refused it.
+notes/2026-12-03-retry-after-reply-limit/  (0 uses)
+  A limit on the wait for a reply makes a late reply a retry, and a peer that has the message refuses that retry. So a send can end with an error for a message that is on the network.
+notes/2026-12-03-sends-fail-next-to-a-working-peer/  (0 uses)
+  A dial with no answer uses 10 s of the 15 s of a send, and two such dials end the send. A random selection gives a send such dials also when a connected peer works.
+notes/2026-12-03-test-passed-without-its-code/  (0 uses)
+  A test lightpush node with an empty wakuLightPush field advertises no shard. The selection for a shard does not return it after the first connection to it.
+

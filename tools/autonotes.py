@@ -5,6 +5,10 @@
   tools/autonotes.py check          The gate. It runs before each push, and a problem blocks the push.
   tools/autonotes.py ledger         Count the statements of each note by their basis.
   tools/autonotes.py stale          Compare each cited line with the current default branch of its repository.
+  tools/autonotes.py for WORDS...   Before work on a file: the property of each note that cites a file with these words in its path.
+  tools/autonotes.py used NOTE COMMIT still-true|wrong TEXT
+                                    After the work: record that a session read the note, and what it found at that commit.
+  tools/autonotes.py index          Write files.txt, the list of the cited files with the property of each note.
 
 README.md has the form of a note that these commands read.
 
@@ -434,6 +438,138 @@ def check_index(problems):
             problems.append(f'index.html: the note {p.parent.name} is not in the list')
 
 
+# ---- the read path ----
+PROPERTY_BAD = re.compile(r'Before the (commit|fix)|With the (two )?fix')
+PROPERTY_MAX = 240
+FILES_HEAD = (
+    '# Each line: a repository, a file that a note cites, the note, the uses of the note, and the property\n'
+    '# that the note gives. Before work on a file, read each line with its path.\n'
+    '# The fields have a tab between them. tools/autonotes.py index writes this file.\n'
+)
+
+
+def property_of(tree):
+    """The property of a note, from its element with the class "property"."""
+    found = tree.root.find(lambda n: 'property' in n.classes())
+
+    def text(n):
+        return ''.join(k if isinstance(k, str) else ('' if k.tag == 'sup' else text(k)) for k in n.kids)
+
+    return ' '.join(text(found[0]).split()) if found else ''
+
+
+def pending_properties():
+    """The notes that still have no property. `tools/property-pending.txt` has one name of a note in each line."""
+    f = ROOT / 'tools' / 'property-pending.txt'
+    if not f.exists():
+        return set()
+    return {l.strip() for l in f.read_text(encoding='utf-8').split('\n') if l.strip() and not l.startswith('#')}
+
+
+def uses_of(note_dir):
+    """The uses of a note: the lines of its file `uses.txt`, each with a date, a commit, a result and a text."""
+    f = note_dir / 'uses.txt'
+    if not f.exists():
+        return []
+    return [l.split('\t') for l in f.read_text(encoding='utf-8').split('\n') if l.strip() and not l.startswith('#')]
+
+
+def files_index():
+    """One row for each file that a note cites. A file under `notes/` of this repository is evidence, and has no row."""
+    track = json.loads((ROOT / 'tools' / 'repos.json').read_text())
+    own = {}
+
+    def is_own(commit):
+        if commit not in own:
+            own[commit] = run(['git', 'cat-file', '-e', commit + '^{commit}'], cwd=ROOT).returncode == 0
+        return own[commit]
+
+    rows = []
+    for p in note_pages():
+        tree = Tree(p.read_text(encoding='utf-8'))
+        prop = property_of(tree) or 'This note has no property yet.'
+        uses = uses_of(p.parent)
+        used = f'{len(uses)} uses' + (f', last {uses[-1][0]} at {uses[-1][1][:8]}: {uses[-1][2]}' if uses else '')
+        files = set()
+        for n, parts, _ in citations(tree):
+            if not parts:
+                continue
+            repo, commit, path, spec = parts
+            if path.startswith('notes/') and is_own(commit):
+                continue
+            files.add((track.get(repo, repo), path))
+        for repo, path in files:
+            rows.append((repo, path, f'notes/{p.parent.name}/', used, prop))
+    return sorted(rows)
+
+
+def files_text():
+    return FILES_HEAD + ''.join('\t'.join(r) + '\n' for r in files_index())
+
+
+def write_index():
+    (ROOT / 'files.txt').write_text(files_text(), encoding='utf-8')
+    return 0
+
+
+def check_read_path(problems):
+    pending = pending_properties()
+    for p in note_pages():
+        name = p.parent.name
+        prop = property_of(Tree(p.read_text(encoding='utf-8')))
+        if not prop:
+            if name not in pending:
+                problems.append(f'{rel(p)}: no property (class "property"), and the note is not in tools/property-pending.txt')
+            continue
+        if name in pending:
+            problems.append(f'tools/property-pending.txt: the note {name} has a property. Remove its line.')
+        if PROPERTY_BAD.search(prop):
+            problems.append(f'{rel(p)}: the property tells of a repaired fault. Give what is true of the code now.')
+        if len(prop) > PROPERTY_MAX:
+            problems.append(f'{rel(p)}: the property has {len(prop)} characters, and the limit is {PROPERTY_MAX}')
+    f = ROOT / 'files.txt'
+    if not f.exists() or f.read_text(encoding='utf-8') != files_text():
+        problems.append('files.txt is not current. Run "tools/autonotes.py index".')
+    print(f'  read path: {len(files_index())} lines of files.txt, {len(pending)} notes with no property yet')
+
+
+def notes_for(words):
+    """Print the property of each note that cites a file with each of `words` in its repository and path."""
+    hits = {}
+    for repo, path, note, used, prop in files_index():
+        if all(w.lower() in f'{repo}/{path}'.lower() for w in words):
+            hits.setdefault((note, used, prop), []).append(f'{repo}: {path}')
+    if not hits:
+        print('No note cites a file with these words in its path.')
+        return 0
+    for (note, used, prop), files in sorted(hits.items()):
+        print(f'{note}  ({used})')
+        print(f'  {prop}')
+        for f in files:
+            print(f'    {f}')
+    print()
+    print('After the work, record what you found for each note that you read:')
+    print('  tools/autonotes.py used NOTE COMMIT still-true TEXT   (COMMIT is the commit of the code that you worked on)')
+    print('  tools/autonotes.py used NOTE COMMIT wrong TEXT        (and add a dated correction to the note)')
+    return 0
+
+
+def record_use(note, commit, result, text):
+    if result not in ('still-true', 'wrong'):
+        sys.exit('used: the result is "still-true" or "wrong"')
+    if not re.fullmatch(r'[0-9a-f]{7,40}', commit):
+        sys.exit('used: give the commit of the code as 7 to 40 hex characters')
+    d = ROOT / 'notes' / pathlib.Path(note.rstrip('/')).name
+    if not (d / 'index.html').exists():
+        sys.exit(f'used: no note {d.name}')
+    f = d / 'uses.txt'
+    head = '' if f.exists() else '# Each line: the date, the commit of the code, the result, and the work that read the note.\n'
+    line = '\t'.join([time.strftime('%Y-%m-%d'), commit, result.replace('-', ' '), ' '.join(text.split())])
+    with open(f, 'a', encoding='utf-8') as out:
+        out.write(head + line + '\n')
+    return write_index()
+
+
 # ---- copies ----
 def check_copies(problems):
     """`tools/copies.json` is a list of pairs. The second file of a pair must be a copy of the first."""
@@ -563,6 +699,7 @@ def check(offline=False):
     f.write_text(json.dumps(status))
     print(f'  links: {len(status)} external links answer 200')
     check_index(problems)
+    check_read_path(problems)
     check_copies(problems)
     leak_scan(problems)
     vnu(problems)
@@ -649,6 +786,12 @@ def main():
         return 0
     if args[0] == 'stale':
         return stale()
+    if args[0] == 'index':
+        return write_index()
+    if args[0] == 'for' and len(args) > 1:
+        return notes_for(args[1:])
+    if args[0] == 'used' and len(args) >= 5:
+        return record_use(args[1], args[2], args[3], ' '.join(args[4:]))
     print(__doc__)
     return 2
 

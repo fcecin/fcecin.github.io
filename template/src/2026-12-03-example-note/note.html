@@ -19,6 +19,10 @@
 <!-- The result: the one claim of the note. Each statement of fact has a mark.
      r: read at the cited sources.  m: measured, with the id of its data in the page.
      o: result of a model.  i: inferred.  n: not a statement of fact. -->
+<!-- The property: one thing that is true of the code now, which the next worker can get wrong or can break.
+     The list of cited files gives this line to a worker who starts work on one of these files. -->
+<p class="property">{{r c-what|The readme of the site that this template comes from says that the best subject of a note is a belief that changed.}}</p>
+
 <p class="result">{{m d-count|The readme of the site that this template comes from has {{include lines.txt}} lines at one commit.}} {{r c-what|That readme says that the best subject of a note is a belief that changed.}} {{i|So this page is not a real note, because it records no belief that changed.}}</p>
 
 <p class="basis-key" data-b="none">A statement of fact has a mark. A number in brackets is an entry of the list of cited sources at the end of the page. That entry quotes the lines that the statement was read from. “run” is a result of the script of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>

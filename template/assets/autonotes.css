@@ -57,6 +57,9 @@ ol.cited pre { margin: 4px 0 0; padding: 6px 10px; font-size: 12.5px; }
 ol.cited li:target { outline: 2px solid var(--series-2); outline-offset: 4px; }
 
 /* The result of a note, in one sentence. */
+/* The property of a note: what is true of the code now. The result after it is the evidence. */
+.property { margin: 28px 0 0; font-size: 21px; font-weight: 600; line-height: 1.35; max-width: 60ch; }
+.property + .result { margin-top: 16px; }
 .result { margin: 28px 0 0; padding: 14px 0 14px 18px; border-left: 4px solid var(--ink); font-size: 19px; line-height: 1.4; max-width: 62ch; }
 
 /* Tables */

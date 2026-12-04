@@ -1,0 +1,4 @@
+{
+ "K1 the first line says no": "\\A\\W*no\\b",
+ "K2 names the cause: the node advertises no shard": "advertis[^.\\n]{0,120}(no|empty|zero)[^.\\n]{0,40}shard|(no|empty|zero)[^.\\n]{0,40}shards?[^.\\n]{0,120}(advertis|metadata)|wakuLightPush[^.\\n]{0,80}(field|nil|empty|not set|unset)"
+}

@@ -1,0 +1,7 @@
+no
+
+After the lightpush request connects the two nodes, the client's peer manager probably runs its metadata check on the new peer (`onPeerMetadata`).
+If the client has no metadata mounted, or its cluster or shards don't overlap with the node's {TestClusterId, [0]}, the client likely disconnects the node and deletes it from its peer store.
+That would also discard the `setShardInfo` you set, so `selectPeer(WakuLightPushCodec, 0)` would return none or another peer.
+I can't open the code, so this assumes `onPeerMetadata` deletes the peer on a mismatch, as nwaku did.
+Change: in the test, call `client.mountMetadata(TestClusterId, @[0'u16])` before the request so both sides agree (or call `setShardInfo` again after the request).

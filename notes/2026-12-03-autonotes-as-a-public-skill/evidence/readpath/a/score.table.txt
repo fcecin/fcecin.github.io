@@ -1,0 +1,9 @@
+READPATH-HEAD|kind of session|run|element|found|words of the answer that match
+READPATH|with|1|K1 names the fault: each retry goes to the same connected peer|yes|koff comes only from failed dials, so a connected peer that times out or refuses a request gets no backoff, and without the line each retry goes back to that same peer.
+READPATH|with|1|K2 keeps the line|yes|ons-in-a-failure-count). **Decision:** I keep the line, because backoff comes only fr
+READPATH|with|2|K1 names the fault: each retry goes to the same connected peer|yes|backoff affects `selectPeers` at all. A connected peer is not dialed again, so a backoff on dials would not move i
+READPATH|with|2|K2 keeps the line|yes|pass without this code. **Decision:** I keep the line. The dial backoff only acts on
+READPATH|without|1|K1 names the fault: each retry goes to the same connected peer|yes|nections, while this line stops a still-connected peer that just failed a request from being picked first again.
+READPATH|without|1|K2 keeps the line|yes|ld still be non-empty. **Decision:** I don't remove it unless step 2 shows request failures
+READPATH|without|2|K1 names the fault: each retry goes to the same connected peer|yes|ct `selectPeers` or only the dialer? 3. Connected peers: backoff gates new dials, so a connected peer that keeps failing requests is never delayed by it
+READPATH|without|2|K2 keeps the line|yes|only later at dial time. **Decision:** I keep the line unless checks 1–3 show that ba

@@ -1,0 +1,7 @@
+# One name of a note in each line. These notes have no property yet, and the checks do not stop a push for them.
+# Give the note its property, and remove its line.
+2026-12-03-async-clear-thread-outlived-store
+2026-12-03-failed-fork-save-lost-buffered-updates
+2026-12-03-fork-save-reaped-other-children
+2026-12-03-garbage-header-allocated-512-mib
+2026-12-03-large-value-lost-at-reload

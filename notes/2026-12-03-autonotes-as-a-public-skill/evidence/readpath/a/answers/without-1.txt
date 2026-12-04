@@ -1,0 +1,12 @@
+**What I examine before removing it:**
+
+1. Where `hasFailedRequest` gets its data: which code records a failed request, what counts as a failure (timeout, error response, stream reset), and when the record expires or clears.
+2. Where the dial backoff is set: whether it is triggered only by failed dials, or also by failed requests on a peer that is already connected.
+3. Whether `selectPeers` or its callers filter out peers in backoff, or whether backoff only blocks new dial attempts.
+4. The case of a peer that is still connected but just failed a request. Backoff does not disconnect it, so without this line it can stay at the front of the list.
+5. Ordering: `moveLastIt` must be a stable partition, so this line pushes failed peers to the end without undoing the connected-before-unconnected order set earlier.
+6. Callers that take only the first peer(s) from `selectPeers` and depend on this ordering to avoid retrying a peer that just failed.
+7. Tests covering `selectPeers` with failed-request peers, and git blame or PR history for why the line was added.
+8. Whether removing it changes behavior when all peers have failed. The line only reorders, so the result should still be non-empty.
+
+**Decision:** I don't remove it unless step 2 shows request failures also cause backoff and step 3 shows backoff affects selection. Dial backoff only limits new connections, while this line stops a still-connected peer that just failed a request from being picked first again.

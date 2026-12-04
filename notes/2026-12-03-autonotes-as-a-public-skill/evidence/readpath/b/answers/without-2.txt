@@ -1,0 +1,6 @@
+No (most likely, unless the client's metadata matches the node's).
+
+The lightpush dial opens a connection, and that triggers the metadata exchange (the node mounts metadata, so it answers with TestClusterId and shards @[0]).
+The client's peer manager, in onPeerMetadata, checks the result. If the cluster id differs, or there are no shards in common with the client's own metadata, it disconnects the peer and deletes it from the peer store. That removes its protocols and the shard info you set with setShardInfo.
+The first request still works because it runs on the connection before or while the check happens. The later selectPeer(WakuLightPushCodec, some(shard 0)) then finds nothing.
+Change: mount metadata on the client with the same values, `client.mountMetadata(TestClusterId, @[0'u16])`, before connecting.

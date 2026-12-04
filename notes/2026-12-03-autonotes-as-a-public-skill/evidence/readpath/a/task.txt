@@ -1,0 +1,7 @@
+You work on logos-delivery, a codebase in Nim. In the file logos_delivery/waku/node/peer_manager/peer_manager.nim, the proc selectPeers shuffles the peers of a protocol, moves the peers with no connection after the connected peers, and then has this line:
+
+    peers.moveLastIt(pm.hasFailedRequest(it.peerId))
+
+A reviewer says that the line is not necessary, because a peer that fails gets a dial backoff. You are about to remove the line.
+
+Before you do it, list in at most 8 lines what you examine. Then say in one line if you remove the line, and why.

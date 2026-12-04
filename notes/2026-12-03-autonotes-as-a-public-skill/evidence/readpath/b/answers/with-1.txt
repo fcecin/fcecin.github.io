@@ -1,0 +1,7 @@
+**No**
+
+The project note `test-passed-without-its-code` covers this case. A test lightpush node with an empty `node.wakuLightPush` field advertises no shard. `newTestWakuLightpushNode(node.switch, handler)` mounts the protocol on the switch, but it does not set `node.wakuLightPush`. When the client connects to send, the shard info the node advertises probably replaces your manual `setShardInfo(..., @[0'u16])`, so `selectPeer` for shard 0 skips the node.
+
+**Change:** set the field, for example `node.wakuLightPush = await newTestWakuLightpushNode(node.switch, handler)`, or mount lightpush through the node's own mount call. Then assert that the first selection and the second selection both return the node.
+
+**Caveat:** I can't read the code, and this note has 0 uses, so it has not been checked before. If the test passes without the field set, check how the metadata exchange fills the shard info.

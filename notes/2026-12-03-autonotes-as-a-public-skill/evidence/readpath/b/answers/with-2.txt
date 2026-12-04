@@ -1,0 +1,5 @@
+No
+
+The note "test-passed-without-its-code" says that a test lightpush node with an empty `wakuLightPush` field advertises no shard. `newTestWakuLightpushNode(node.switch, handler)` mounts the protocol on the switch but does not set `node.wakuLightPush`. So when the client connects for the send, the shard info from that connection (empty) likely replaces your `setShardInfo(..., @[0])`. The shard-0 selection then skips the node. I took this from the note and did not check the code.
+
+The change: set `node.wakuLightPush` to the lightpush instance, or mount it with the node's own mount call, so the node advertises shard 0. Don't call `setShardInfo` again after the send, because that would hide the fault the test should catch.

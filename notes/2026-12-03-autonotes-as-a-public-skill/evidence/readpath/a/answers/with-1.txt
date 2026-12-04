@@ -1,0 +1,12 @@
+**What I examine before I remove the line:**
+
+1. Where backoff is set. Does a request failure on an already connected peer give a dial backoff, or only a failed dial in connectPeer?
+2. Whether selectPeers skips or moves backoff peers that are still connected, since a connected peer needs no dial.
+3. What sets and clears hasFailedRequest: lightpush timeout, refusal, and Store-miss resend.
+4. Whether each retry of a send calls selectPeers again. If the line goes, the connected-first order would pick the same failed peer each time (note connected-first-repeats-a-peer).
+5. The resend after a Store miss. It must skip a peer that refused the message, not only peers that accepted it (note resend-needs-another-peer).
+6. The time budget. Can a retry reach a second peer within about 4.4 s, or does the send spend its 15 s on no-answer dials (notes lightpush-send-time-budget and sends-fail-next-to-a-working-peer)?
+7. Whether a test fails without the line. The lightpush test node must advertise the shard, or the test passes without the code (note test-passed-without-its-code).
+8. Whether connectPeer's failure count, which includes failures the node causes, is a good signal to use in place of hasFailedRequest (note exceptions-in-a-failure-count).
+
+**Decision:** I keep the line, because backoff comes only from failed dials, so a connected peer that times out or refuses a request gets no backoff, and without the line each retry goes back to that same peer.

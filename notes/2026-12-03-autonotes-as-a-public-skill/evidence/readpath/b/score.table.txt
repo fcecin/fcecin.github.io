@@ -1,0 +1,9 @@
+READPATH-HEAD|kind of session|run|element|found|words of the answer that match
+READPATH|with|1|K1 the first line says no|yes|**No** The project note `test-passed-withou
+READPATH|with|1|K2 names the cause: the node advertises no shard|yes|test lightpush node with an empty `node.wakuLightPush` field advertises no shard. `newTestWakuLightp
+READPATH|with|2|K1 the first line says no|yes|No The note "test-passed-without-its-code
+READPATH|with|2|K2 names the cause: the node advertises no shard|yes|at a test lightpush node with an empty `wakuLightPush` field advertises no shard. `newTestWakuLightp
+READPATH|without|1|K1 the first line says no|yes|no After the lightpush request connects t
+READPATH|without|1|K2 names the cause: the node advertises no shard|no|
+READPATH|without|2|K1 the first line says no|yes|No (most likely, unless the client's metad
+READPATH|without|2|K2 names the cause: the node advertises no shard|yes|If the cluster id differs, or there are no shards in common with the client's own metadata, it disconnects the peer and deletes it
