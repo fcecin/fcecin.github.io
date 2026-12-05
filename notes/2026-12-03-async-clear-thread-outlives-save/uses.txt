@@ -1,0 +1,2 @@
+# Each line: the date, the commit of the code, the result, and the work that read the note.
+2026-12-04	2b6ebd3	still true	the sync of the directory in a save; the cleanup thread still starts after writeSnapshot() returns and uses only copies
