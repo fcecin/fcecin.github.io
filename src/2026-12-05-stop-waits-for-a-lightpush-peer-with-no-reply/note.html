@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A stop of the send service waits about 10 min for a lightpush peer that gives no reply</title>
+<meta name="description" content="On the master branch of logos-delivery, a cancel of a lightpush request with no reply waits until the peer ends the stream. A stop of the send service took 560 s in two runs.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A stop of the send service waits about 10 min for a lightpush peer that gives no reply</h1>
+  <p class="meta">December 5, 2026. The code is logos-delivery. <code>5c3295c6</code> is a commit of <code>master</code>, and <code>f47fa33f</code> is a proposed change on it. <span data-verified-commit="5c3295c6f9d7a00351c42e911081a5e53f98c440" data-verified-date="2026-12-05">On December 5, 2026, <code>5c3295c6</code> was the head of <code>master</code>.</span></p>
+</header>
+<main>
+
+<p class="property">{{m d-debug|On <code>master</code>, a cancel of a lightpush request with no reply waits for the end of the stream.}} {{m d-stop|So when a lightpush peer holds a request, a stop of the send service returns about 10 min after that request.}}</p>
+
+<p class="result">{{m d-stop|In two runs on <code>master</code>, each with a connected lightpush peer that never replies, the stop of the send service took {{include stop-master.html}}.}} {{m d-debug|In a run with debug lines, the cancel of the read came at once, and the close of the stream then waited until the peer ended its handler.}} {{m d-stop|With a proposed change that resets the stream of a request with no reply, the same stops took 0.00 s.}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number in brackets is an entry of the list of cited sources at the end of the page. That entry quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<p data-b="none">Lightpush is the protocol with which a node asks a service node to publish its message. The send service is the part of a node that sends each message of the application and tries again after a failure. An Edge node is a node with no relay, which sends through lightpush. In this note, a peer holds a request when it took the request, gives no reply and does not end the stream. A muxer is the part of libp2p that carries the streams of one connection. A mutation is an edit of the code that a test must fail under.</p>
+
+<section>
+<h2>What was expected</h2>
+<p>{{r c-stop-doc c-stop-cancel|The stop of the send service cancels each send that runs, and it waits for the end of each cancel.}} {{i|A reader of that code expects that a cancel ends in a short time, so that the stop returns in a short time.}}</p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p><span data-b="none">The test of this note has an Edge node with the real send service, and a test node that is a lightpush peer with a connection to the Edge node.</span> {{r c-hang|The handler of that peer waits on a future, so it does not return while the test runs.}} {{r c-test-40|The test waits 40 s for the last event of the sends of one scenario step.}} {{r c-test-stop|Then it stops the send service. With <code>MATRIX_STOP_LIMIT=0</code>, it waits for the end of the stop and prints its time. With no value, it waits 30 s for the stop.}} {{r c-test-release|After the stop or its 30 s, the test completes the future that the handler of the peer waits on.}}</p>
+<div class="scroll">
+<table id="d-stop" data-b="measured">
+  <caption>The time of the stop of the send service after sends to a lightpush peer that never replies</caption>
+  <thead><tr><th>Commit</th><th>Scenario</th><th class="n">Stop, s</th><th class="n">Whole test, s</th></tr></thead>
+  <tbody>
+{{include rows-stop.html}}
+  </tbody>
+</table>
+</div>
+<p>{{m d-stop|In each run on <code>master</code>, the stop took 560.00 s, and the whole test took 640 s.}} {{r c-yamux c-yamux-timeout|The switch of the node has the yamux muxer, and libp2p gives a yamux stream a timeout of 5 min by default.}} {{r c-monitor|libp2p examines a stream each time its timeout ends, and it resets a stream that had no activity.}} {{r c-600|In two runs of <a href="../2026-12-03-retry-after-reply-limit/">an earlier note of this site</a>, a send whose lightpush peer never replied had its last event 600.01 s and 600.00 s after its start.}} {{i|The first check, 5 min after the request, sees the write of the request as activity, so the reset comes at the second check. So the stop ended 600 s after the request, when libp2p reset the stream, and not when the node cancelled its send. The 560 s are the 600 s without the 40 s of the test.}} {{r c-fix-reset|The proposed change resets the stream when the request got no reply.}} {{i|With the proposed change, the request ends at its time limit, so the test does not wait its 40 s, and each whole test is shorter than 40 s.}}</p>
+</section>
+
+<section>
+<h2>Where the stop waits</h2>
+<p>{{r c-defer c-read|On <code>master</code>, the lightpush client awaits the read of the reply directly, and a <code>defer</code> block closes the stream with <code>closeWithEOF</code> when the proc ends for any cause.}} {{r c-fix-limit|The time limit of a request is a part of the proposed change.}} {{r c-eof-doc c-eof-read|<code>closeWithEOF</code> closes the stream and then makes one read, which ends when the other side ends the stream or sends bytes. Its text says that a caller must not use it while another read of the stream is in progress, which can be the case in a cancel.}} {{r c-lock|At this commit of <code>master</code>, the node uses libp2p 2.5.1, at the commit of the libp2p lines that this note cites.}}</p>
+<p><span data-b="none">A second run on <code>master</code> had the debug lines of <a href="evidence/debug-lines.patch">debug-lines.patch</a>.</span> {{r c-dbg-stop c-dbg-read|The patch prints a line before and after the cancel of the stop, at the start of the read, at its cancel, and before and after the close of the stream.}} {{i|In that run the test waited 30 s for the stop and then completed the future of the handler, so the handler ended and the node of the peer closed the stream.}}</p>
+<div class="scroll">
+<table id="d-debug" data-b="measured">
+  <caption>The debug lines of one stop on <code>master</code>, with the seconds from the start of the stop</caption>
+  <thead><tr><th class="n">Second</th><th>Line</th></tr></thead>
+  <tbody>
+{{include rows-debug.html}}
+  </tbody>
+</table>
+</div>
+<p>{{m d-debug|The read of the reply was cancelled in the second in which the stop started. The close of the stream started in that second, and it ended 30 s later, when the test let the handler of the peer end.}}</p>
+</section>
+
+<section>
+<h2>A test of this needs a stream that is past its first read</h2>
+<p>{{r c-opt-read|libp2p has a stream type that confirms its protocol at its first read, and that resets itself when a cancel comes during that confirmation.}} {{r c-opt-select c-opt-new|A protocol selection with a preferred protocol makes a stream of that type.}} {{i|In the first form of the test, the cancel came just after the server read the request, before the client had read the answer of the protocol selection. So the cancel reset the stream, and the close did not wait. That explains the first row of the table.}}</p>
+<div class="scroll">
+<table id="d-mut" data-b="measured">
+  <caption>A mutation gives the proposed change the close of <code>master</code> again. A test of the cancel must fail under it.</caption>
+  <thead><tr><th>Stream of the test</th><th>Result of the test under the mutation</th></tr></thead>
+  <tbody>
+{{include rows-mut.html}}
+  </tbody>
+</table>
+</div>
+<p>{{r c-mut|The mutation removes the time limit of the request and makes each request close its stream with <code>closeWithEOF</code>.}} {{m d-mut|The first form of the test of the proposed change used a real stream, and it passed under the mutation.}} {{r c-fake c-fake-read c-test|The test now has a stream whose read ends only at a cancel, and it waits for the start of that read before the cancel.}} {{m d-mut|That form fails under the mutation.}}</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>A node stop from the application. The test stops the send service only.</li>
+  <li>A resend of a message whose time limit (<code>ResendTimeout</code>) cancels its request.</li>
+  <li>A peer whose connection drops each packet.</li>
+  <li>Other request clients of the node that close a stream with <code>closeWithEOF</code>.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get logos-delivery at the commit <code>5c3295c6</code>, and build it as its readme says.</li>
+  <li>Copy <a href="evidence/test_matrix_lightpush.nim">test_matrix_lightpush.nim</a> to <code>tests/messaging/</code>.</li>
+  <li>Run <code>MATRIX_ONLY=10 MATRIX_STOP_LIMIT=0 make POSTGRES=1 test tests/messaging/test_matrix_lightpush.nim</code>. The run takes about 11 min. The line that starts with <code>STOP</code> has the time of the stop.</li>
+  <li>For the debug lines, apply <a href="evidence/debug-lines.patch">debug-lines.patch</a> and run the same command with no <code>MATRIX_STOP_LIMIT</code>.</li>
+  <li>For the proposed change, get the commit <code>f47fa33f</code> of the repository <code>fcecin/logos-delivery</code>, and run the command of step 3.</li>
+  <li>For the mutation, make the two edits of the entry A3 of <a href="evidence/mutations.json">mutations.json</a> at that commit, and run <code>make POSTGRES=1 test tests/waku_lightpush/test_client.nim</code>.</li>
+</ol>
+<p><span data-b="none"><a href="evidence/master-stop.lines.txt">master-stop.lines.txt</a>, <a href="evidence/proposed-change.lines.txt">proposed-change.lines.txt</a> and <a href="evidence/debug-run.lines.txt">debug-run.lines.txt</a> have the lines of the runs. <a href="evidence/mutation.lines.txt">mutation.lines.txt</a> has the results of the mutations, <a href="evidence/mutations.json">mutations.json</a> has their edits, and <a href="evidence/cancel-test-first-form.nim.txt">cancel-test-first-form.nim.txt</a> is the first form of the test.</span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-stop-doc logos-messaging/logos-delivery@5c3295c6f9d7a00351c42e911081a5e53f98c440:logos_delivery/messaging/delivery_service/send_service/send_service.nim:734-737}}
+{{cite c-stop-cancel logos-messaging/logos-delivery@5c3295c6f9d7a00351c42e911081a5e53f98c440:logos_delivery/messaging/delivery_service/send_service/send_service.nim:750-753}}
+{{cite c-defer logos-messaging/logos-delivery@5c3295c6f9d7a00351c42e911081a5e53f98c440:logos_delivery/waku/waku_lightpush/client.nim:48-49}}
+{{cite c-read logos-messaging/logos-delivery@5c3295c6f9d7a00351c42e911081a5e53f98c440:logos_delivery/waku/waku_lightpush/client.nim:60-62}}
+{{cite c-yamux logos-messaging/logos-delivery@5c3295c6f9d7a00351c42e911081a5e53f98c440:logos_delivery/waku/node/waku_switch.nim:127-132}}
+{{cite c-lock logos-messaging/logos-delivery@5c3295c6f9d7a00351c42e911081a5e53f98c440:nimble.lock:633-636}}
+{{cite c-yamux-timeout vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/builders.nim:227-233}}
+{{cite c-600 fcecin/fcecin.github.io@86adce76d5246437a0db152056eebaab4cef137c:notes/2026-12-03-retry-after-reply-limit/evidence/duplicate-reply.table.txt:3-6}}
+{{cite c-monitor vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/stream/connection.nim:128-143}}
+{{cite c-fix-reset fcecin/logos-delivery@f47fa33f43d4799875d3f689547c227e2b924868:logos_delivery/waku/waku_lightpush/client.nim:52-58}}
+{{cite c-hang fcecin/fcecin.github.io@2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb:notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/test_matrix_lightpush.nim:184-186}}
+{{cite c-test-40 fcecin/fcecin.github.io@2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb:notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/test_matrix_lightpush.nim:346-348}}
+{{cite c-test-stop fcecin/fcecin.github.io@2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb:notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/test_matrix_lightpush.nim:292-305}}
+{{cite c-test-release fcecin/fcecin.github.io@2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb:notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/test_matrix_lightpush.nim:308-310}}
+{{cite c-dbg-stop fcecin/fcecin.github.io@2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb:notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/debug-lines.patch:9-11}}
+{{cite c-dbg-read fcecin/fcecin.github.io@2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb:notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/debug-lines.patch:20-36}}
+{{cite c-mut fcecin/fcecin.github.io@2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb:notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/mutations.json:30-41}}
+{{cite c-fix-limit fcecin/logos-delivery@f47fa33f43d4799875d3f689547c227e2b924868:logos_delivery/waku/waku_lightpush/client.nim:68-71}}
+{{cite c-eof-doc vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/stream/lpstream.nim:316-325}}
+{{cite c-eof-read vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/stream/lpstream.nim:336-344}}
+{{cite c-opt-read vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/multistream.nim:117-130}}
+{{cite c-opt-select vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/multistream.nim:217-231}}
+{{cite c-opt-new vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/multistream.nim:156-160}}
+{{cite c-fake fcecin/logos-delivery@f47fa33f43d4799875d3f689547c227e2b924868:tests/waku_lightpush/test_client.nim:24-27}}
+{{cite c-fake-read fcecin/logos-delivery@f47fa33f43d4799875d3f689547c227e2b924868:tests/waku_lightpush/test_client.nim:49-56}}
+{{cite c-test fcecin/logos-delivery@f47fa33f43d4799875d3f689547c227e2b924868:tests/waku_lightpush/test_client.nim:605-619}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A stop of the send service waits about 10 min for a lightpush peer that gives no reply</title>
+<meta name="description" content="On the master branch of logos-delivery, a cancel of a lightpush request with no reply waits until the peer ends the stream. A stop of the send service took 560 s in two runs.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A stop of the send service waits about 10 min for a lightpush peer that gives no reply</h1>
+  <p class="meta">December 5, 2026. The code is logos-delivery. <code>5c3295c6</code> is a commit of <code>master</code>, and <code>f47fa33f</code> is a proposed change on it. <span data-verified-commit="5c3295c6f9d7a00351c42e911081a5e53f98c440" data-verified-date="2026-12-05">On December 5, 2026, <code>5c3295c6</code> was the head of <code>master</code>.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="measured" data-d="d-debug">On <code>master</code>, a cancel of a lightpush request with no reply waits for the end of the stream.<sup class="basis"><a href="#d-debug">run</a></sup></span> <span data-b="measured" data-d="d-stop">So when a lightpush peer holds a request, a stop of the send service returns about 10 min after that request.<sup class="basis"><a href="#d-stop">run</a></sup></span></p>
+
+<p class="result"><span data-b="measured" data-d="d-stop">In two runs on <code>master</code>, each with a connected lightpush peer that never replies, the stop of the send service took 560.00 s and 560.00 s.<sup class="basis"><a href="#d-stop">run</a></sup></span> <span data-b="measured" data-d="d-debug">In a run with debug lines, the cancel of the read came at once, and the close of the stream then waited until the peer ended its handler.<sup class="basis"><a href="#d-debug">run</a></sup></span> <span data-b="measured" data-d="d-stop">With a proposed change that resets the stream of a request with no reply, the same stops took 0.00 s.<sup class="basis"><a href="#d-stop">run</a></sup></span></p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number in brackets is an entry of the list of cited sources at the end of the page. That entry quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<p data-b="none">Lightpush is the protocol with which a node asks a service node to publish its message. The send service is the part of a node that sends each message of the application and tries again after a failure. An Edge node is a node with no relay, which sends through lightpush. In this note, a peer holds a request when it took the request, gives no reply and does not end the stream. A muxer is the part of libp2p that carries the streams of one connection. A mutation is an edit of the code that a test must fail under.</p>
+
+<section>
+<h2>What was expected</h2>
+<p><span data-b="read" data-c="c-stop-doc c-stop-cancel">The stop of the send service cancels each send that runs, and it waits for the end of each cancel.<sup class="basis"><a href="#c-stop-doc">1</a>, <a href="#c-stop-cancel">2</a></sup></span> <span data-b="inferred">A reader of that code expects that a cancel ends in a short time, so that the stop returns in a short time.<sup class="basis">inferred</sup></span></p>
+</section>
+
+<section>
+<h2>The measurement</h2>
+<p><span data-b="none">The test of this note has an Edge node with the real send service, and a test node that is a lightpush peer with a connection to the Edge node.</span> <span data-b="read" data-c="c-hang">The handler of that peer waits on a future, so it does not return while the test runs.<sup class="basis"><a href="#c-hang">11</a></sup></span> <span data-b="read" data-c="c-test-40">The test waits 40 s for the last event of the sends of one scenario step.<sup class="basis"><a href="#c-test-40">12</a></sup></span> <span data-b="read" data-c="c-test-stop">Then it stops the send service. With <code>MATRIX_STOP_LIMIT=0</code>, it waits for the end of the stop and prints its time. With no value, it waits 30 s for the stop.<sup class="basis"><a href="#c-test-stop">13</a></sup></span> <span data-b="read" data-c="c-test-release">After the stop or its 30 s, the test completes the future that the handler of the peer waits on.<sup class="basis"><a href="#c-test-release">14</a></sup></span></p>
+<div class="scroll">
+<table id="d-stop" data-b="measured">
+  <caption>The time of the stop of the send service after sends to a lightpush peer that never replies</caption>
+  <thead><tr><th>Commit</th><th>Scenario</th><th class="n">Stop, s</th><th class="n">Whole test, s</th></tr></thead>
+  <tbody>
+    <tr><td><code>5c3295c6</code>, <code>master</code></td><td>Connected peer never replies, one other peer works</td><td class="n">560.00</td><td class="n">640.5</td></tr>
+    <tr><td><code>5c3295c6</code>, <code>master</code></td><td>Six sends together: connected peer never replies, one other peer works</td><td class="n">560.00</td><td class="n">640.4</td></tr>
+    <tr><td><code>f47fa33f</code>, the proposed change</td><td>Connected peer never replies, one other peer works</td><td class="n">0.00</td><td class="n">31.4</td></tr>
+    <tr><td><code>f47fa33f</code>, the proposed change</td><td>Six sends together: connected peer never replies, one other peer works</td><td class="n">0.00</td><td class="n">26.4</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p><span data-b="measured" data-d="d-stop">In each run on <code>master</code>, the stop took 560.00 s, and the whole test took 640 s.<sup class="basis"><a href="#d-stop">run</a></sup></span> <span data-b="read" data-c="c-yamux c-yamux-timeout">The switch of the node has the yamux muxer, and libp2p gives a yamux stream a timeout of 5 min by default.<sup class="basis"><a href="#c-yamux">5</a>, <a href="#c-yamux-timeout">7</a></sup></span> <span data-b="read" data-c="c-monitor">libp2p examines a stream each time its timeout ends, and it resets a stream that had no activity.<sup class="basis"><a href="#c-monitor">9</a></sup></span> <span data-b="read" data-c="c-600">In two runs of <a href="../2026-12-03-retry-after-reply-limit/">an earlier note of this site</a>, a send whose lightpush peer never replied had its last event 600.01 s and 600.00 s after its start.<sup class="basis"><a href="#c-600">8</a></sup></span> <span data-b="inferred">The first check, 5 min after the request, sees the write of the request as activity, so the reset comes at the second check. So the stop ended 600 s after the request, when libp2p reset the stream, and not when the node cancelled its send. The 560 s are the 600 s without the 40 s of the test.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-fix-reset">The proposed change resets the stream when the request got no reply.<sup class="basis"><a href="#c-fix-reset">10</a></sup></span> <span data-b="inferred">With the proposed change, the request ends at its time limit, so the test does not wait its 40 s, and each whole test is shorter than 40 s.<sup class="basis">inferred</sup></span></p>
+</section>
+
+<section>
+<h2>Where the stop waits</h2>
+<p><span data-b="read" data-c="c-defer c-read">On <code>master</code>, the lightpush client awaits the read of the reply directly, and a <code>defer</code> block closes the stream with <code>closeWithEOF</code> when the proc ends for any cause.<sup class="basis"><a href="#c-defer">3</a>, <a href="#c-read">4</a></sup></span> <span data-b="read" data-c="c-fix-limit">The time limit of a request is a part of the proposed change.<sup class="basis"><a href="#c-fix-limit">18</a></sup></span> <span data-b="read" data-c="c-eof-doc c-eof-read"><code>closeWithEOF</code> closes the stream and then makes one read, which ends when the other side ends the stream or sends bytes. Its text says that a caller must not use it while another read of the stream is in progress, which can be the case in a cancel.<sup class="basis"><a href="#c-eof-doc">19</a>, <a href="#c-eof-read">20</a></sup></span> <span data-b="read" data-c="c-lock">At this commit of <code>master</code>, the node uses libp2p 2.5.1, at the commit of the libp2p lines that this note cites.<sup class="basis"><a href="#c-lock">6</a></sup></span></p>
+<p><span data-b="none">A second run on <code>master</code> had the debug lines of <a href="evidence/debug-lines.patch">debug-lines.patch</a>.</span> <span data-b="read" data-c="c-dbg-stop c-dbg-read">The patch prints a line before and after the cancel of the stop, at the start of the read, at its cancel, and before and after the close of the stream.<sup class="basis"><a href="#c-dbg-stop">15</a>, <a href="#c-dbg-read">16</a></sup></span> <span data-b="inferred">In that run the test waited 30 s for the stop and then completed the future of the handler, so the handler ended and the node of the peer closed the stream.<sup class="basis">inferred</sup></span></p>
+<div class="scroll">
+<table id="d-debug" data-b="measured">
+  <caption>The debug lines of one stop on <code>master</code>, with the seconds from the start of the stop</caption>
+  <thead><tr><th class="n">Second</th><th>Line</th></tr></thead>
+  <tbody>
+    <tr><td class="n">0</td><td><code>stop: cancel of 2 handles start</code></td></tr>
+    <tr><td class="n">0</td><td><code>read cancelled</code></td></tr>
+    <tr><td class="n">0</td><td><code>closeWithEOF start</code></td></tr>
+    <tr><td class="n"></td><td>The test waits 30 s for the stop. Then it completes the future that the handler of the peer waits for.</td></tr>
+    <tr><td class="n">30</td><td><code>closeWithEOF end</code></td></tr>
+    <tr><td class="n">30</td><td><code>stop: cancel end</code></td></tr>
+
+  </tbody>
+</table>
+</div>
+<p><span data-b="measured" data-d="d-debug">The read of the reply was cancelled in the second in which the stop started. The close of the stream started in that second, and it ended 30 s later, when the test let the handler of the peer end.<sup class="basis"><a href="#d-debug">run</a></sup></span></p>
+</section>
+
+<section>
+<h2>A test of this needs a stream that is past its first read</h2>
+<p><span data-b="read" data-c="c-opt-read">libp2p has a stream type that confirms its protocol at its first read, and that resets itself when a cancel comes during that confirmation.<sup class="basis"><a href="#c-opt-read">21</a></sup></span> <span data-b="read" data-c="c-opt-select c-opt-new">A protocol selection with a preferred protocol makes a stream of that type.<sup class="basis"><a href="#c-opt-select">22</a>, <a href="#c-opt-new">23</a></sup></span> <span data-b="inferred">In the first form of the test, the cancel came just after the server read the request, before the client had read the answer of the protocol selection. So the cancel reset the stream, and the close did not wait. That explains the first row of the table.<sup class="basis">inferred</sup></span></p>
+<div class="scroll">
+<table id="d-mut" data-b="measured">
+  <caption>A mutation gives the proposed change the close of <code>master</code> again. A test of the cancel must fail under it.</caption>
+  <thead><tr><th>Stream of the test</th><th>Result of the test under the mutation</th></tr></thead>
+  <tbody>
+    <tr><td>A real stream, and a cancel just after the server read the request</td><td>Passed</td></tr>
+    <tr><td>A stream that gives no reply and does not end</td><td>Failed</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p><span data-b="read" data-c="c-mut">The mutation removes the time limit of the request and makes each request close its stream with <code>closeWithEOF</code>.<sup class="basis"><a href="#c-mut">17</a></sup></span> <span data-b="measured" data-d="d-mut">The first form of the test of the proposed change used a real stream, and it passed under the mutation.<sup class="basis"><a href="#d-mut">run</a></sup></span> <span data-b="read" data-c="c-fake c-fake-read c-test">The test now has a stream whose read ends only at a cancel, and it waits for the start of that read before the cancel.<sup class="basis"><a href="#c-fake">24</a>, <a href="#c-fake-read">25</a>, <a href="#c-test">26</a></sup></span> <span data-b="measured" data-d="d-mut">That form fails under the mutation.<sup class="basis"><a href="#d-mut">run</a></sup></span></p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>A node stop from the application. The test stops the send service only.</li>
+  <li>A resend of a message whose time limit (<code>ResendTimeout</code>) cancels its request.</li>
+  <li>A peer whose connection drops each packet.</li>
+  <li>Other request clients of the node that close a stream with <code>closeWithEOF</code>.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get logos-delivery at the commit <code>5c3295c6</code>, and build it as its readme says.</li>
+  <li>Copy <a href="evidence/test_matrix_lightpush.nim">test_matrix_lightpush.nim</a> to <code>tests/messaging/</code>.</li>
+  <li>Run <code>MATRIX_ONLY=10 MATRIX_STOP_LIMIT=0 make POSTGRES=1 test tests/messaging/test_matrix_lightpush.nim</code>. The run takes about 11 min. The line that starts with <code>STOP</code> has the time of the stop.</li>
+  <li>For the debug lines, apply <a href="evidence/debug-lines.patch">debug-lines.patch</a> and run the same command with no <code>MATRIX_STOP_LIMIT</code>.</li>
+  <li>For the proposed change, get the commit <code>f47fa33f</code> of the repository <code>fcecin/logos-delivery</code>, and run the command of step 3.</li>
+  <li>For the mutation, make the two edits of the entry A3 of <a href="evidence/mutations.json">mutations.json</a> at that commit, and run <code>make POSTGRES=1 test tests/waku_lightpush/test_client.nim</code>.</li>
+</ol>
+<p><span data-b="none"><a href="evidence/master-stop.lines.txt">master-stop.lines.txt</a>, <a href="evidence/proposed-change.lines.txt">proposed-change.lines.txt</a> and <a href="evidence/debug-run.lines.txt">debug-run.lines.txt</a> have the lines of the runs. <a href="evidence/mutation.lines.txt">mutation.lines.txt</a> has the results of the mutations, <a href="evidence/mutations.json">mutations.json</a> has their edits, and <a href="evidence/cancel-test-first-form.nim.txt">cancel-test-first-form.nim.txt</a> is the first form of the test.</span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-stop-doc" data-cite="logos-messaging/logos-delivery@5c3295c6f9d7a00351c42e911081a5e53f98c440:logos_delivery/messaging/delivery_service/send_service/send_service.nim#L734-737"><a href="https://github.com/logos-messaging/logos-delivery/blob/5c3295c6f9d7a00351c42e911081a5e53f98c440/logos_delivery/messaging/delivery_service/send_service/send_service.nim#L734-L737">send_service.nim, lines 734 to 737</a>, at <code>5c3295c6</code> of <code>logos-messaging/logos-delivery</code><pre><code>proc stopSendService*(self: SendService) {.async: (raises: []).} =
+  ## Cancels each `deliver`, `retryLoop`, the Store validation loop and each
+  ## resend. The tasks stay in the send queue with no event, and
+  ## `startSendService` starts them again.</code></pre></li>
+<li id="c-stop-cancel" data-cite="logos-messaging/logos-delivery@5c3295c6f9d7a00351c42e911081a5e53f98c440:logos_delivery/messaging/delivery_service/send_service/send_service.nim#L750-753"><a href="https://github.com/logos-messaging/logos-delivery/blob/5c3295c6f9d7a00351c42e911081a5e53f98c440/logos_delivery/messaging/delivery_service/send_service/send_service.nim#L750-L753">send_service.nim, lines 750 to 753</a>, at <code>5c3295c6</code> of <code>logos-messaging/logos-delivery</code><pre><code>  for task in self.deliveryTasks.values:
+    if task.isRunning():
+      handles.add(task.deliverHandle)
+  await cancelAndWait(handles)</code></pre></li>
+<li id="c-defer" data-cite="logos-messaging/logos-delivery@5c3295c6f9d7a00351c42e911081a5e53f98c440:logos_delivery/waku/waku_lightpush/client.nim#L48-49"><a href="https://github.com/logos-messaging/logos-delivery/blob/5c3295c6f9d7a00351c42e911081a5e53f98c440/logos_delivery/waku/waku_lightpush/client.nim#L48-L49">client.nim, lines 48 to 49</a>, at <code>5c3295c6</code> of <code>logos-messaging/logos-delivery</code><pre><code>  defer:
+    await connection.closeWithEOF()</code></pre></li>
+<li id="c-read" data-cite="logos-messaging/logos-delivery@5c3295c6f9d7a00351c42e911081a5e53f98c440:logos_delivery/waku/waku_lightpush/client.nim#L60-62"><a href="https://github.com/logos-messaging/logos-delivery/blob/5c3295c6f9d7a00351c42e911081a5e53f98c440/logos_delivery/waku/waku_lightpush/client.nim#L60-L62">client.nim, lines 60 to 62</a>, at <code>5c3295c6</code> of <code>logos-messaging/logos-delivery</code><pre><code>  var buffer: seq[byte]
+  try:
+    buffer = await connection.readLp(DefaultMaxPushResponseSize)</code></pre></li>
+<li id="c-yamux" data-cite="logos-messaging/logos-delivery@5c3295c6f9d7a00351c42e911081a5e53f98c440:logos_delivery/waku/node/waku_switch.nim#L127-132"><a href="https://github.com/logos-messaging/logos-delivery/blob/5c3295c6f9d7a00351c42e911081a5e53f98c440/logos_delivery/waku/node/waku_switch.nim#L127-L132">waku_switch.nim, lines 127 to 132</a>, at <code>5c3295c6</code> of <code>logos-messaging/logos-delivery</code><pre><code>  var b = SwitchBuilder
+    .new()
+    .withRng(rng)
+    .withMaxConnsPerPeer(maxConnsPerPeer)
+    .withYamux()
+    .withMplex(inTimeout, outTimeout)</code></pre></li>
+<li id="c-lock" data-cite="logos-messaging/logos-delivery@5c3295c6f9d7a00351c42e911081a5e53f98c440:nimble.lock#L633-636"><a href="https://github.com/logos-messaging/logos-delivery/blob/5c3295c6f9d7a00351c42e911081a5e53f98c440/nimble.lock#L633-L636">nimble.lock, lines 633 to 636</a>, at <code>5c3295c6</code> of <code>logos-messaging/logos-delivery</code><pre><code>    "libp2p": {
+      "version": "2.5.1",
+      "vcsRevision": "1854b73740def63d806e081273ab70a92aac8b85",
+      "url": "https://github.com/vacp2p/nim-libp2p",</code></pre></li>
+<li id="c-yamux-timeout" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/builders.nim#L227-233"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/builders.nim#L227-L233">builders.nim, lines 227 to 233</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc withYamux*(
+    b: SwitchBuilder,
+    maxChannCount: int = MaxChannelCount,
+    windowSize: int = YamuxDefaultWindowSize,
+    inTimeout: Duration = 5.minutes,
+    outTimeout: Duration = 5.minutes,
+): SwitchBuilder =</code></pre></li>
+<li id="c-600" data-cite="fcecin/fcecin.github.io@86adce76d5246437a0db152056eebaab4cef137c:notes/2026-12-03-retry-after-reply-limit/evidence/duplicate-reply.table.txt#L3-6"><a href="https://github.com/fcecin/fcecin.github.io/blob/86adce76d5246437a0db152056eebaab4cef137c/notes/2026-12-03-retry-after-reply-limit/evidence/duplicate-reply.table.txt#L3-L6">duplicate-reply.table.txt, lines 3 to 6</a>, at <code>86adce76</code> of <code>fcecin/fcecin.github.io</code><pre><code>DUP-HEAD|send|A publishes|reply of A|limit of the request|A got the request at|publish of A|B got the message from relay at|attempts|last event at|last event
+DUP|A publishes, and replies after 10.5 s|true|10.5|none|   0.00|to 1 relay peer|   0.00|1|  10.51|Propagated|enqueue=true
+DUP|A publishes, and never replies|true|never|none|   0.01|to 1 relay peer|   0.01|1| 600.01|Error (Unable to send within the delivery window)|enqueue=true
+DUP|A does not publish, and never replies|false|never|none|   0.00|no publish|      -|1| 600.00|Error (Unable to send within the delivery window)|enqueue=true</code></pre></li>
+<li id="c-monitor" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/stream/connection.nim#L128-143"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/stream/connection.nim#L128-L143">connection.nim, lines 128 to 143</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc timeoutMonitor(s: Connection) {.async: (raises: []).} =
+  ## monitor the channel for inactivity
+  ##
+  ## if the timeout was hit, it means that
+  ## neither incoming nor outgoing activity
+  ## has been detected and the channel will
+  ## be reset
+  ##
+
+  while true:
+    try: # Sleep at least once!
+      await sleepAsync(s.timeout)
+    except CancelledError:
+      return
+
+    if not await s.pollActivity():</code></pre></li>
+<li id="c-fix-reset" data-cite="fcecin/logos-delivery@f47fa33f43d4799875d3f689547c227e2b924868:logos_delivery/waku/waku_lightpush/client.nim#L52-58"><a href="https://github.com/fcecin/logos-delivery/blob/f47fa33f43d4799875d3f689547c227e2b924868/logos_delivery/waku/waku_lightpush/client.nim#L52-L58">client.nim, lines 52 to 58</a>, at <code>f47fa33f</code> of <code>fcecin/logos-delivery</code><pre><code>  var receivedReply = false
+  defer:
+    if receivedReply:
+      await connection.closeWithEOF()
+    else:
+      # `closeWithEOF` waits for the peer, and this peer gave no reply.
+      await connection.reset()</code></pre></li>
+<li id="c-hang" data-cite="fcecin/fcecin.github.io@2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb:notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/test_matrix_lightpush.nim#L184-186"><a href="https://github.com/fcecin/fcecin.github.io/blob/2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb/notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/test_matrix_lightpush.nim#L184-L186">test_matrix_lightpush.nim, lines 184 to 186</a>, at <code>2d3af613</code> of <code>fcecin/fcecin.github.io</code><pre><code>    of Hang:
+      await peer.hang
+      return lightpushSuccessResult(1)</code></pre></li>
+<li id="c-test-40" data-cite="fcecin/fcecin.github.io@2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb:notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/test_matrix_lightpush.nim#L346-348"><a href="https://github.com/fcecin/fcecin.github.io/blob/2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb/notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/test_matrix_lightpush.nim#L346-L348">test_matrix_lightpush.nim, lines 346 to 348</a>, at <code>2d3af613</code> of <code>fcecin/fcecin.github.io</code><pre><code>  let giveUp = Moment.now() + chronos.seconds(40)
+  while pending() &gt; 0 and Moment.now() &lt; giveUp:
+    await sleepAsync(chronos.milliseconds(5))</code></pre></li>
+<li id="c-test-stop" data-cite="fcecin/fcecin.github.io@2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb:notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/test_matrix_lightpush.nim#L292-305"><a href="https://github.com/fcecin/fcecin.github.io/blob/2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb/notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/test_matrix_lightpush.nim#L292-L305">test_matrix_lightpush.nim, lines 292 to 305</a>, at <code>2d3af613</code> of <code>fcecin/fcecin.github.io</code><pre><code>  # A stop that waits for a peer with no reply gets MATRIX_STOP_LIMIT seconds here
+  # (30 with no value), and the line says so. With the value 0 the test waits for
+  # the end of the stop.
+  # `join` keeps the timeout from a cancel of the stop, which would wait for the stop.
+  let limit = parseInt(getEnv("MATRIX_STOP_LIMIT", "30"))
+  let started = Moment.now()
+  let stop = rig.service.stopSendService()
+  if limit == 0:
+    await stop
+    echo fmt"STOP|{name}|{(Moment.now() - started).secs:.2f}"
+  elif await stop.join().withTimeout(chronos.seconds(limit)):
+    echo fmt"STOP|{name}|{(Moment.now() - started).secs:.2f}"
+  else:
+    echo fmt"STOP|{name}|more than {limit}"</code></pre></li>
+<li id="c-test-release" data-cite="fcecin/fcecin.github.io@2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb:notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/test_matrix_lightpush.nim#L308-310"><a href="https://github.com/fcecin/fcecin.github.io/blob/2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb/notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/test_matrix_lightpush.nim#L308-L310">test_matrix_lightpush.nim, lines 308 to 310</a>, at <code>2d3af613</code> of <code>fcecin/fcecin.github.io</code><pre><code>  for peer in rig.peers.values:
+    if not peer.hang.finished():
+      peer.hang.complete()</code></pre></li>
+<li id="c-dbg-stop" data-cite="fcecin/fcecin.github.io@2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb:notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/debug-lines.patch#L9-11"><a href="https://github.com/fcecin/fcecin.github.io/blob/2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb/notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/debug-lines.patch#L9-L11">debug-lines.patch, lines 9 to 11</a>, at <code>2d3af613</code> of <code>fcecin/fcecin.github.io</code><pre><code>+  echo "DBGM stop: cancel of ", handles.len, " handles start ", Moment.now().epochSeconds
+   await cancelAndWait(handles)
++  echo "DBGM stop: cancel end ", Moment.now().epochSeconds</code></pre></li>
+<li id="c-dbg-read" data-cite="fcecin/fcecin.github.io@2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb:notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/debug-lines.patch#L20-36"><a href="https://github.com/fcecin/fcecin.github.io/blob/2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb/notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/debug-lines.patch#L20-L36">debug-lines.patch, lines 20 to 36</a>, at <code>2d3af613</code> of <code>fcecin/fcecin.github.io</code><pre><code>+    echo "DBGM closeWithEOF start ", Moment.now().epochSeconds
+     await connection.closeWithEOF()
++    echo "DBGM closeWithEOF end ", Moment.now().epochSeconds
+
+   try:
+     await connection.writeLP(req.encode())
+@@ -59,7 +61,12 @@ proc sendPushRequest(
+
+   var buffer: seq[byte]
+   try:
+-    buffer = await connection.readLp(DefaultMaxPushResponseSize)
++    echo "DBGM read start ", Moment.now().epochSeconds
++    try:
++      buffer = await connection.readLp(DefaultMaxPushResponseSize)
++    except CancelledError as exc:
++      echo "DBGM read cancelled ", Moment.now().epochSeconds
++      raise exc</code></pre></li>
+<li id="c-mut" data-cite="fcecin/fcecin.github.io@2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb:notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/mutations.json#L30-41"><a href="https://github.com/fcecin/fcecin.github.io/blob/2d3af6134c045b19c1e03e74dd9dd2ef7b04cfcb/notes/2026-12-05-stop-waits-for-a-lightpush-peer-with-no-reply/evidence/mutations.json#L30-L41">mutations.json, lines 30 to 41</a>, at <code>2d3af613</code> of <code>fcecin/fcecin.github.io</code><pre><code>  "name": "A3 no limit and a close with EOF, as on master",
+  "edits": [
+   {
+    "file": "logos_delivery/waku/waku_lightpush/client.nim",
+    "old": "    buffer = await exchange().wait(wl.pushRequestTimeout)\n",
+    "new": "    buffer = await exchange()\n"
+   },
+   {
+    "file": "logos_delivery/waku/waku_lightpush/client.nim",
+    "old": "    if receivedReply:\n      await connection.closeWithEOF()\n    else:\n      # `closeWithEOF` waits for the peer, and this peer gave no reply.\n      await connection.reset()\n",
+    "new": "    await connection.closeWithEOF()\n"
+   }</code></pre></li>
+<li id="c-fix-limit" data-cite="fcecin/logos-delivery@f47fa33f43d4799875d3f689547c227e2b924868:logos_delivery/waku/waku_lightpush/client.nim#L68-71"><a href="https://github.com/fcecin/logos-delivery/blob/f47fa33f43d4799875d3f689547c227e2b924868/logos_delivery/waku/waku_lightpush/client.nim#L68-L71">client.nim, lines 68 to 71</a>, at <code>f47fa33f</code> of <code>fcecin/logos-delivery</code><pre><code>  var buffer: seq[byte]
+  try:
+    buffer = await exchange().wait(wl.pushRequestTimeout)
+    receivedReply = true</code></pre></li>
+<li id="c-eof-doc" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/stream/lpstream.nim#L316-325"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/stream/lpstream.nim#L316-L325">lpstream.nim, lines 316 to 325</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc closeWithEOF*(s: LPStream): Future[void] {.async: (raises: []).} =
+  ## Close the stream and wait for EOF - use this with half-closed streams where
+  ## an EOF is expected to arrive from the other end.
+  ##
+  ## Note - this should only be used when there has been an in-protocol
+  ## notification that no more data will arrive and that the only thing left
+  ## for the other end to do is to close the stream gracefully.
+  ##
+  ## In particular, it must not be used when there is another concurrent read
+  ## ongoing (which may be the case during cancellations)!</code></pre></li>
+<li id="c-eof-read" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/stream/lpstream.nim#L336-344"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/stream/lpstream.nim#L336-L344">lpstream.nim, lines 336 to 344</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>  await s.close()
+
+  if s.isResetLocally or s.atEof():
+    return
+
+  try:
+    var buf: array[8, byte]
+    if (await readOnce(s, addr buf[0], buf.len)) != 0:
+      debug "Unexpected bytes while waiting for EOF", stream = s</code></pre></li>
+<li id="c-opt-read" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/multistream.nim#L117-130"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/multistream.nim#L117-L130">multistream.nim, lines 117 to 130</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>method readOnce(
+    s: OptimisticStream, pbytes: pointer, nbytes: int
+): Future[int] {.async: (raises: [CancelledError, LPStreamError]).} =
+  # close() is a half-close, so reads continue until the remote side ends.
+  if s.wasResetLocally():
+    raise newLPStreamClosedError()
+  if not s.confirmed:
+    try:
+      if s.confirmFut.isNil:
+        s.confirmFut = s.confirm()
+      await s.confirmFut
+    except CancelledError as exc:
+      await noCancel s.reset()
+      raise exc</code></pre></li>
+<li id="c-opt-select" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/multistream.nim#L217-231"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/multistream.nim#L217-L231">multistream.nim, lines 217 to 231</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc select*(
+    _: MultistreamSelect | type MultistreamSelect,
+    stream: Stream,
+    protos: seq[string],
+    preferredProto: Opt[string],
+): Future[tuple[protocol: string, stream: Stream]] {.
+    async: (raises: [CancelledError, LPStreamError, MultiStreamError])
+.} =
+  ## Select optimistically when `preferredProto` is present, otherwise use
+  ## blocking negotiation. The preferred protocol must belong to `protos`.
+  preferredProto.ifValue(proto):
+    doAssert proto in protos,
+      "Preferred protocol must be one of the requested protocols"
+    return (proto, await MultistreamSelect.selectOptimistic(stream, proto))
+  (await MultistreamSelect.select(stream, protos), stream)</code></pre></li>
+<li id="c-opt-new" data-cite="vacp2p/nim-libp2p@1854b73740def63d806e081273ab70a92aac8b85:libp2p/multistream.nim#L156-160"><a href="https://github.com/vacp2p/nim-libp2p/blob/1854b73740def63d806e081273ab70a92aac8b85/libp2p/multistream.nim#L156-L160">multistream.nim, lines 156 to 160</a>, at <code>1854b737</code> of <code>vacp2p/nim-libp2p</code><pre><code>  let selected = OptimisticStream(
+    stream: stream,
+    protocol: proto,
+    peerId: stream.peerId,
+    dir: stream.dir,</code></pre></li>
+<li id="c-fake" data-cite="fcecin/logos-delivery@f47fa33f43d4799875d3f689547c227e2b924868:tests/waku_lightpush/test_client.nim#L24-27"><a href="https://github.com/fcecin/logos-delivery/blob/f47fa33f43d4799875d3f689547c227e2b924868/tests/waku_lightpush/test_client.nim#L24-L27">test_client.nim, lines 24 to 27</a>, at <code>f47fa33f</code> of <code>fcecin/logos-delivery</code><pre><code>  UnansweredConnectionRef = ref object of Connection
+    ## A stream to a peer that takes the request, gives no reply and does not end
+    ## the stream.
+    readStarted: Future[void]</code></pre></li>
+<li id="c-fake-read" data-cite="fcecin/logos-delivery@f47fa33f43d4799875d3f689547c227e2b924868:tests/waku_lightpush/test_client.nim#L49-56"><a href="https://github.com/fcecin/logos-delivery/blob/f47fa33f43d4799875d3f689547c227e2b924868/tests/waku_lightpush/test_client.nim#L49-L56">test_client.nim, lines 49 to 56</a>, at <code>f47fa33f</code> of <code>fcecin/logos-delivery</code><pre><code>method readOnce(
+    conn: UnansweredConnectionRef, pbytes: pointer, nbytes: int
+): Future[int] {.async: (raises: [CancelledError, LPStreamError]).} =
+  if not conn.readStarted.finished():
+    conn.readStarted.complete()
+  # The read ends only when the caller cancels it.
+  await Future[void].Raising([CancelledError]).init("no reply")
+  return 0</code></pre></li>
+<li id="c-test" data-cite="fcecin/logos-delivery@f47fa33f43d4799875d3f689547c227e2b924868:tests/waku_lightpush/test_client.nim#L605-619"><a href="https://github.com/fcecin/logos-delivery/blob/f47fa33f43d4799875d3f689547c227e2b924868/tests/waku_lightpush/test_client.nim#L605-L619">test_client.nim, lines 605 to 619</a>, at <code>f47fa33f</code> of <code>fcecin/logos-delivery</code><pre><code>  asyncTest "a cancel of a request with no reply does not wait for the peer":
+    ## A stop of the send service cancels its requests, and it must end while a
+    ## peer holds the stream of a request.
+    let conn = UnansweredConnectionRef(
+      peerId: serverSwitch.peerInfo.peerId, readStarted: newFuture[void]("read started")
+    )
+    conn.initStream()
+    # The request timeout must not end the request before the cancel.
+    client.pushRequestTimeout = FUTURE_TIMEOUT_LONG
+    let publish =
+      client.publish(Opt.some(DefaultPubsubTopic), fakeWakuMessage(), Connection(conn))
+    check await conn.readStarted.withTimeout(FUTURE_TIMEOUT)
+    # `join` keeps the timeout from a cancel of `cancelAndWait`, which would wait for it.
+    check await publish.cancelAndWait().join().withTimeout(FUTURE_TIMEOUT)
+</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>
