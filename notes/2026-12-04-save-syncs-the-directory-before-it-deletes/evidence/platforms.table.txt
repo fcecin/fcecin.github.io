@@ -1,0 +1,13 @@
+linux|posix: open the directory: ok
+linux|posix: fsync on the directory: ok
+linux|posix: 50 writes, each with fsync: 0.20 ms each
+macos|posix: open the directory: ok
+macos|posix: fsync on the directory: ok
+macos|macos: F_FULLFSYNC on the directory: ok
+macos|macos: F_BARRIERFSYNC on the directory: ok
+macos|posix: 50 writes, each with fsync: 0.04 ms each
+macos|macos: 50 writes, each with F_FULLFSYNC: 0.53 ms each (50 of 50 calls ok)
+windows|windows: file system of D:\ is NTFS
+windows|windows: MoveFileExW with MOVEFILE_WRITE_THROUGH: ok (error 0)
+windows|windows: FlushFileBuffers on the directory (read): failed (error 5)
+windows|windows: FlushFileBuffers on the directory (read+write): ok (error 0)
