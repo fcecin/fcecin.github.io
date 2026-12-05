@@ -1,0 +1,39 @@
+diff --git a/logos_delivery/messaging/delivery_service/send_service/send_service.nim b/logos_delivery/messaging/delivery_service/send_service/send_service.nim
+index d6b869bd..26e29490 100644
+--- a/logos_delivery/messaging/delivery_service/send_service/send_service.nim
++++ b/logos_delivery/messaging/delivery_service/send_service/send_service.nim
+@@ -750,4 +750,6 @@ proc stopSendService*(self: SendService) {.async: (raises: []).} =
+   for task in self.deliveryTasks.values:
+     if task.isRunning():
+       handles.add(task.deliverHandle)
++  echo "DBGM stop: cancel of ", handles.len, " handles start ", Moment.now().epochSeconds
+   await cancelAndWait(handles)
++  echo "DBGM stop: cancel end ", Moment.now().epochSeconds
+diff --git a/logos_delivery/waku/waku_lightpush/client.nim b/logos_delivery/waku/waku_lightpush/client.nim
+index 9b4d9a1a..c3a38841 100644
+--- a/logos_delivery/waku/waku_lightpush/client.nim
++++ b/logos_delivery/waku/waku_lightpush/client.nim
+@@ -46,7 +46,9 @@ proc sendPushRequest(
+       )
+ 
+   defer:
++    echo "DBGM closeWithEOF start ", Moment.now().epochSeconds
+     await connection.closeWithEOF()
++    echo "DBGM closeWithEOF end ", Moment.now().epochSeconds
+ 
+   try:
+     await connection.writeLP(req.encode())
+@@ -59,7 +61,12 @@ proc sendPushRequest(
+ 
+   var buffer: seq[byte]
+   try:
+-    buffer = await connection.readLp(DefaultMaxPushResponseSize)
++    echo "DBGM read start ", Moment.now().epochSeconds
++    try:
++      buffer = await connection.readLp(DefaultMaxPushResponseSize)
++    except CancelledError as exc:
++      echo "DBGM read cancelled ", Moment.now().epochSeconds
++      raise exc
+   except LPStreamError:
+     debug "Failed to read response from peer", error = getCurrentExceptionMsg()
+     return lightpushResultInternalError(

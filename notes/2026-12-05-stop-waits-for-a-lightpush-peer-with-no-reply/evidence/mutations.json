@@ -1,0 +1,47 @@
+[
+ {
+  "name": "A1 the request has no limit",
+  "edits": [
+   {
+    "file": "logos_delivery/waku/waku_lightpush/client.nim",
+    "old": "    buffer = await exchange().wait(wl.pushRequestTimeout)\n",
+    "new": "    buffer = await exchange()\n"
+   }
+  ],
+  "tests": [
+   "the request timeout ends a stalled request write",
+   "the request timeout resets the stream of a request with no reply"
+  ]
+ },
+ {
+  "name": "A2 a request with no reply closes with EOF",
+  "edits": [
+   {
+    "file": "logos_delivery/waku/waku_lightpush/client.nim",
+    "old": "    if receivedReply:\n      await connection.closeWithEOF()\n    else:\n      # `closeWithEOF` waits for the peer, and this peer gave no reply.\n      await connection.reset()\n",
+    "new": "    await connection.closeWithEOF()\n"
+   }
+  ],
+  "tests": [
+   "the request timeout resets the stream of a request with no reply"
+  ]
+ },
+ {
+  "name": "A3 no limit and a close with EOF, as on master",
+  "edits": [
+   {
+    "file": "logos_delivery/waku/waku_lightpush/client.nim",
+    "old": "    buffer = await exchange().wait(wl.pushRequestTimeout)\n",
+    "new": "    buffer = await exchange()\n"
+   },
+   {
+    "file": "logos_delivery/waku/waku_lightpush/client.nim",
+    "old": "    if receivedReply:\n      await connection.closeWithEOF()\n    else:\n      # `closeWithEOF` waits for the peer, and this peer gave no reply.\n      await connection.reset()\n",
+    "new": "    await connection.closeWithEOF()\n"
+   }
+  ],
+  "tests": [
+   "a cancel of a request with no reply does not wait for the peer"
+  ]
+ }
+]

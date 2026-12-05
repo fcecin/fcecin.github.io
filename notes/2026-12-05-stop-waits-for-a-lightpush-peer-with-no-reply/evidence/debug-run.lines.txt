@@ -1,0 +1,16 @@
+DBGM read start 343207
+DBGM closeWithEOF start 343207
+DBGM closeWithEOF end 343207
+ROW|10 connected peer never replies, one other peer works|1|delivered|0.13|1|hang: 0 requests, 0 dials; good: 1 requests, 1 dials
+DBGM read start 343207
+ROW|10 connected peer never replies, one other peer works|2|no event in 40 s|-|1|hang: 1 requests, 0 dials; good: 0 requests, 0 dials
+DBGM read start 343247
+DBGM closeWithEOF start 343247
+DBGM closeWithEOF end 343247
+ROW|10 connected peer never replies, one other peer works|3|delivered|0.00|1|hang: 0 requests, 0 dials; good: 1 requests, 0 dials
+DBGM stop: cancel of 2 handles start 343247
+DBGM read cancelled 343247
+DBGM closeWithEOF start 343247
+STOP|10 connected peer never replies, one other peer works|more than 30
+DBGM closeWithEOF end 343277
+DBGM stop: cancel end 343277

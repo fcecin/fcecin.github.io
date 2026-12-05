@@ -1,0 +1,10 @@
+# The first form of the test of the proposed change, with a real stream:
+KILLED        A1 the request has no limit: 2 run, 2 failed ['the request timeout ends a stalled request write', 'the request timeout resets the stream of a request with no reply'], 6.0 s
+KILLED        A2 a request with no reply closes with EOF: 1 run, 1 failed ['the request timeout resets the stream of a request with no reply'], 0.3 s
+SURVIVED      A3 no limit and a close with EOF, as on master: 1 run, 0 failed [], 0.2 s
+2/3 killed
+# The test with a stream that gives no reply and does not end:
+KILLED        A1 the request has no limit: 2 run, 2 failed ['the request timeout ends a stalled request write', 'the request timeout resets the stream of a request with no reply'], 6.0 s
+KILLED        A2 a request with no reply closes with EOF: 1 run, 1 failed ['the request timeout resets the stream of a request with no reply'], 0.3 s
+KILLED        A3 no limit and a close with EOF, as on master: 1 run, 1 failed ['a cancel of a request with no reply does not wait for the peer'], 1.0 s
+3/3 killed

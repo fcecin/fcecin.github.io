@@ -1,0 +1,19 @@
+ROW|10 connected peer never replies, one other peer works|1|delivered|5.13|2|hang: 1 requests, 0 dials; good: 1 requests, 1 dials
+ROW|10 connected peer never replies, one other peer works|2|failed|15.87|3|hang: 3 requests, 0 dials; good: 0 requests, 0 dials
+ROW|10 connected peer never replies, one other peer works|3|delivered|10.01|3|hang: 2 requests, 0 dials; good: 1 requests, 0 dials
+STOP|10 connected peer never replies, one other peer works|0.00
+[Summary] 2 tests run (31.4s): 2 OK, 0 FAILED, 0 SKIPPED
+ROW|26 six sends together: connected peer never replies, one other peer works|1.1|failed|15.01|3|hang: 7 requests, 0 dials; good: 5 requests, 1 dials
+ROW|26 six sends together: connected peer never replies, one other peer works|1.2|delivered|5.05|2|hang: 7 requests, 0 dials; good: 5 requests, 1 dials
+ROW|26 six sends together: connected peer never replies, one other peer works|1.3|delivered|0.13|1|hang: 7 requests, 0 dials; good: 5 requests, 1 dials
+ROW|26 six sends together: connected peer never replies, one other peer works|1.4|delivered|10.05|3|hang: 7 requests, 0 dials; good: 5 requests, 1 dials
+ROW|26 six sends together: connected peer never replies, one other peer works|1.5|delivered|5.05|2|hang: 7 requests, 0 dials; good: 5 requests, 1 dials
+ROW|26 six sends together: connected peer never replies, one other peer works|1.6|delivered|0.13|1|hang: 7 requests, 0 dials; good: 5 requests, 1 dials
+ROW|26 six sends together: connected peer never replies, one other peer works|2.1|delivered|0.04|1|hang: 3 requests, 0 dials; good: 6 requests, 0 dials
+ROW|26 six sends together: connected peer never replies, one other peer works|2.2|delivered|11.05|3|hang: 3 requests, 0 dials; good: 6 requests, 0 dials
+ROW|26 six sends together: connected peer never replies, one other peer works|2.3|delivered|0.04|1|hang: 3 requests, 0 dials; good: 6 requests, 0 dials
+ROW|26 six sends together: connected peer never replies, one other peer works|2.4|delivered|6.00|2|hang: 3 requests, 0 dials; good: 6 requests, 0 dials
+ROW|26 six sends together: connected peer never replies, one other peer works|2.5|delivered|0.04|1|hang: 3 requests, 0 dials; good: 6 requests, 0 dials
+ROW|26 six sends together: connected peer never replies, one other peer works|2.6|delivered|0.04|1|hang: 3 requests, 0 dials; good: 6 requests, 0 dials
+STOP|26 six sends together: connected peer never replies, one other peer works|0.00
+[Summary] 2 tests run (26.4s): 2 OK, 0 FAILED, 0 SKIPPED

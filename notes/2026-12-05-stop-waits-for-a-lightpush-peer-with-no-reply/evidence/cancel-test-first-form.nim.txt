@@ -1,0 +1,16 @@
+  asyncTest "a cancel of a request with no reply does not wait for the peer":
+    ## A stop of the send service cancels its requests, and it must end while a
+    ## peer holds the stream of a request.
+    released = Future[void].Raising([CancelledError]).init("released")
+    defer:
+      released.complete()
+    # The request timeout must not end the request before the cancel.
+    client.pushRequestTimeout = FUTURE_TIMEOUT_LONG
+    let publish = client.publish(
+      Opt.some(DefaultPubsubTopic),
+      fakeWakuMessage(),
+      serverSwitch.peerInfo.toRemotePeerInfo(),
+    )
+    check await requestRead.withTimeout(FUTURE_TIMEOUT)
+    # `join` keeps the timeout from a cancel of `cancelAndWait`, which would wait for it.
+    check await publish.cancelAndWait().join().withTimeout(FUTURE_TIMEOUT)
