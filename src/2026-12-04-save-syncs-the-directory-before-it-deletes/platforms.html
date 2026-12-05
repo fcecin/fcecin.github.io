@@ -1,0 +1,13 @@
+    <tr><td>linux</td><td>open the directory</td><td>ok</td></tr>
+    <tr><td>linux</td><td>fsync on the directory</td><td>ok</td></tr>
+    <tr><td>linux</td><td>50 writes, each with fsync</td><td>0.20 ms each</td></tr>
+    <tr><td>macos</td><td>open the directory</td><td>ok</td></tr>
+    <tr><td>macos</td><td>fsync on the directory</td><td>ok</td></tr>
+    <tr><td>macos</td><td>F_FULLFSYNC on the directory</td><td>ok</td></tr>
+    <tr><td>macos</td><td>F_BARRIERFSYNC on the directory</td><td>ok</td></tr>
+    <tr><td>macos</td><td>50 writes, each with fsync</td><td>0.04 ms each</td></tr>
+    <tr><td>macos</td><td>50 writes, each with F_FULLFSYNC</td><td>0.53 ms each (50 of 50 calls ok)</td></tr>
+    <tr><td>windows</td><td>file system of D:\</td><td>NTFS</td></tr>
+    <tr><td>windows</td><td>MoveFileExW with MOVEFILE_WRITE_THROUGH</td><td>ok (error 0)</td></tr>
+    <tr><td>windows</td><td>FlushFileBuffers on the directory (read)</td><td>failed (error 5)</td></tr>
+    <tr><td>windows</td><td>FlushFileBuffers on the directory (read+write)</td><td>ok (error 0)</td></tr>

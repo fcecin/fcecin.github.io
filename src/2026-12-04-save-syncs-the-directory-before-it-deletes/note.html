@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On Linux and macOS, a save syncs the directory before it deletes old files</title>
+<meta name="description" content="In the logkv store, a save syncs the directory after the rename of the new snapshot and before a deletion of an old file. Without that sync, a power loss can keep the deletions, lose the rename, and leave a store with no data.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>On Linux and macOS, a save syncs the directory before it deletes old files</h1>
+  <p class="meta">December 4, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the current code are at <code>2b6ebd3</code>, the head of <code>main</code>. <span data-verified-commit="2b6ebd323106b13d4acc0bdaacf8a16068fb3f57" data-verified-date="2026-12-04">On December 4, 2026, <code>2b6ebd3</code> was the head of <code>main</code>.</span></p>
+</header>
+<main>
+
+<p class="property">{{r c-rename c-order|On each system but Windows, a save syncs the directory after it renames its new snapshot, and it deletes old files only after that sync, in each of the three save modes.}}</p>
+
+<p class="result">{{m d-lost|Without that sync, a power loss can keep the deletion of the old events file and lose the rename, and the next load gives a map with no entries.}} {{include runs.html}} {{r c-fixa c-fix|The commit <code>a9a2787</code> added the syncs, and <code>2b6ebd3</code> after it changed only a comment of the sync of the directory.}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">What keeps a power loss during a save from leaving a store directory with no data in it?</p>
+<p data-b="none">What the next worker does with the answer: keep the call <code>syncDirectory(dir_)</code> after the rename in <code>writeSnapshot()</code>. Keep each deletion of old files after <code>writeSnapshot()</code> returns: in the child of <code>forkSave</code>, in <code>syncSave</code>, and in <code>asyncClear</code>, whose thread starts only after that return. Keep the sync of the directory after a new events file. On macOS, do not put <code>fsync()</code> in the place of <code>syncFd()</code>.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p>{{r c-modes c-ws c-rename c-order|The save modes are <code>asyncClear</code>, <code>syncSave</code> and <code>forkSave</code>. The function <code>writeSnapshot()</code> renames the new snapshot and then syncs the directory. In the child of <code>forkSave</code> and in <code>syncSave</code>, the deletion of the old files comes after that function returns, and in the other mode, <code>asyncClear</code>, the thread that deletes them starts after that return.}}</p>
+<p>{{i|A rename and a deletion change the names of a directory, and an fsync of a file does not make them durable. Until something syncs the directory, a file system can write such changes to the disk in any order.}} {{r c-old-ws c-old|At <code>5e83fe6</code>, the rename was the last step of <code>writeSnapshot()</code>, with no sync after it.}} {{i|So in a power loss, the deletion of the old events file could reach the disk while the rename did not. The directory then had no snapshot and no old events file, and the change that the program had flushed with <code>flush(true)</code> was lost.}}</p>
+<p>{{r c-dir|The sync of the directory opens the directory and syncs it on each system but Windows, and on Windows it does nothing. When the directory does not open, it does nothing either, and the save goes on to the deletion.}} {{r c-fd|The result of <code>fsync()</code> is not examined.}} {{i|NTFS writes its changes of names in order, so a later deletion cannot reach the disk before an earlier rename. A drive with FAT or exFAT has no such order.}} {{m d-platforms|On the Windows runner of the CI, <code>FlushFileBuffers</code> on a directory that was opened for reading and writing succeeded.}} {{r c-dir|The sync of the directory of logkv does nothing on Windows, so it does not use that call.}}</p>
+<p>{{r c-pubflush c-flush c-fd|On macOS, the sync of <code>flush(true)</code> and the sync of the directory use <code>F_FULLFSYNC</code>, and use <code>fsync()</code> only when <code>F_FULLFSYNC</code> fails.}} {{m d-platforms|On the macOS runner of the CI, a write with <code>fsync()</code> took 0.04 ms, and a write with <code>F_FULLFSYNC</code> took 0.53 ms.}} {{i|The runner is likely a virtual machine, so these times show that <code>F_FULLFSYNC</code> does more work than <code>fsync()</code> there, and not how long a real drive takes.}}</p>
+<p>{{r c-new|When a store makes a new events file, it syncs the directory, so that the name of that file is durable before the store writes events to it.}}</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{r c-probe c-save|The probe makes a store, sets <code>k</code> to <code>v</code>, calls <code>flush(true)</code>, and saves with the default mode, <code>syncSave</code>.}} {{r c-model|The script <code>replay.py</code> traces the probe with <code>strace</code>. After the start of the save, each create, rename and deletion of a name in the directory can be kept or lost by a power loss, unless an fsync of the directory came after it. For each state that this model allows, the script makes the directory and loads it.}} {{r c-loader|The loader loads the directory with the real <code>load()</code>, and prints its result and the entries of the map.}} {{r c-run|The script <code>run.sh</code> clones logkv, builds the crc32c library with the build script of logkv at <code>main</code>, and compiles the probe and the loader against the headers of each commit.}}</p>
+<p>{{include ops.html}}</p>
+<div class="scroll">
+<table id="d-states" data-b="measured">
+  <caption>The crash states of one save at each commit</caption>
+  <thead><tr><th>Headers of logkv</th><th>Changes of names made durable by a sync of the directory</th><th>Crash states</th><th>States that lose <code>k</code></th><th>Of them, states where <code>load()</code> returns <code>true</code></th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<div class="scroll">
+<table id="d-lost" data-b="measured">
+  <caption>The crash states that lose <code>k</code> at <code>5e83fe6</code></caption>
+  <thead><tr><th>Files in the directory after the crash</th><th><code>load()</code> returned</th><th>Entries of the map</th></tr></thead>
+  <tbody>
+{{include lost.html}}
+  </tbody>
+</table>
+</div>
+<p>{{m d-lost|In each of these states, the old events file is gone and no file has the name of the new snapshot.}}</p>
+<p>{{r c-fs|A second probe tries <code>fsync()</code> on a directory, and on macOS also <code>F_FULLFSYNC</code> and <code>F_BARRIERFSYNC</code>. On Windows it tries a rename with <code>MOVEFILE_WRITE_THROUGH</code> and <code>FlushFileBuffers</code> on a directory. It times 50 writes with <code>fsync()</code>, and on macOS 50 writes with <code>F_FULLFSYNC</code>.}} {{n|It ran one time on the runners of the CI of logkv, on a branch that was then deleted, and platforms.table.txt keeps its lines.}}</p>
+<div class="scroll">
+<table id="d-platforms" data-b="measured">
+  <caption>The syncs that the CI runners give</caption>
+  <thead><tr><th>Runner</th><th>Check</th><th>Result</th></tr></thead>
+  <tbody>
+{{include platforms.html}}
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>No run cut the power of a disk. The crash states come from a model of a file system that can write unsynced changes of names in any order.</li>
+  <li>The crash states were made on Linux only, because the script needs <code>strace</code>, and only for the mode <code>syncSave</code>.</li>
+  <li>No run used a drive with FAT or exFAT.</li>
+  <li>No run made a sync of the directory fail.</li>
+  <li>The probe of the platforms ran one time.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get Linux with <code>strace</code>, a C++20 compiler, CMake, git, Python 3 and the Boost headers.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a>, <a href="evidence/replay.py">replay.py</a>, <a href="evidence/probe.cpp">probe.cpp</a> and <a href="evidence/loader.cpp">loader.cpp</a> to one directory.</li>
+  <li>Run <code>./run.sh DIR 5e83fe6 a9a2787</code>, with the name of a new directory as DIR.</li>
+</ol>
+<p>{{m d-states|On December 4, 2026, these steps ran in a new directory.}} {{n|Compare your lines with <a href="evidence/results.table.txt">results.table.txt</a>, and the lines of the probe of the platforms with <a href="evidence/platforms.table.txt">platforms.table.txt</a>.}}</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-ws fcecin/logkv@2b6ebd323106b13d4acc0bdaacf8a16068fb3f57:include/logkv/store.h:659}}
+{{cite c-rename fcecin/logkv@2b6ebd323106b13d4acc0bdaacf8a16068fb3f57:include/logkv/store.h:694-708}}
+{{cite c-order fcecin/logkv@2b6ebd323106b13d4acc0bdaacf8a16068fb3f57:include/logkv/store.h:494-532}}
+{{cite c-modes fcecin/logkv@2b6ebd323106b13d4acc0bdaacf8a16068fb3f57:include/logkv/store.h:58-63}}
+{{cite c-pubflush fcecin/logkv@2b6ebd323106b13d4acc0bdaacf8a16068fb3f57:include/logkv/store.h:384}}
+{{ref c-fixa https://github.com/fcecin/logkv/commit/a9a2787e6604f95d1aa9789170f04ed53dfb5790|The commit a9a2787|sync the directory after a snapshot rename or a new events file}}
+{{ref c-fix https://github.com/fcecin/logkv/commit/2b6ebd323106b13d4acc0bdaacf8a16068fb3f57|The commit 2b6ebd3|fix the comment of syncDirectory about Windows}}
+{{cite c-save fcecin/logkv@2b6ebd323106b13d4acc0bdaacf8a16068fb3f57:include/logkv/store.h:490}}
+{{cite c-dir fcecin/logkv@2b6ebd323106b13d4acc0bdaacf8a16068fb3f57:include/logkv/store.h:617-627}}
+{{cite c-fd fcecin/logkv@2b6ebd323106b13d4acc0bdaacf8a16068fb3f57:include/logkv/store.h:605-615}}
+{{cite c-flush fcecin/logkv@2b6ebd323106b13d4acc0bdaacf8a16068fb3f57:include/logkv/store.h:594-602}}
+{{cite c-new fcecin/logkv@2b6ebd323106b13d4acc0bdaacf8a16068fb3f57:include/logkv/store.h:644-654}}
+{{cite c-old-ws fcecin/logkv@5e83fe6ff50290636081e894fd4f4301eda72708:include/logkv/store.h:629 history}}
+{{cite c-old fcecin/logkv@5e83fe6ff50290636081e894fd4f4301eda72708:include/logkv/store.h:664-676 history}}
+{{cite c-probe fcecin/fcecin.github.io@6c7af153b7bb64800c8a5278610431888e0b639b:notes/2026-12-04-save-syncs-the-directory-before-it-deletes/evidence/probe.cpp:6-15}}
+{{cite c-model fcecin/fcecin.github.io@6c7af153b7bb64800c8a5278610431888e0b639b:notes/2026-12-04-save-syncs-the-directory-before-it-deletes/evidence/replay.py:3-12}}
+{{cite c-loader fcecin/fcecin.github.io@6c7af153b7bb64800c8a5278610431888e0b639b:notes/2026-12-04-save-syncs-the-directory-before-it-deletes/evidence/loader.cpp:6-12}}
+{{cite c-run fcecin/fcecin.github.io@6c7af153b7bb64800c8a5278610431888e0b639b:notes/2026-12-04-save-syncs-the-directory-before-it-deletes/evidence/run.sh:9-21}}
+{{cite c-fs fcecin/fcecin.github.io@6c7af153b7bb64800c8a5278610431888e0b639b:notes/2026-12-04-save-syncs-the-directory-before-it-deletes/evidence/fs_probe.cpp:26-63}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>
