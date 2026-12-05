@@ -1,0 +1,2 @@
+# Each line: the date, the commit of the code, the result, and the work that read the note.
+2026-12-05	6506658b	still true	The second train of issue 4851 (the lightpush reply limit, the lightpush peer order and the peer of a Store miss resend) keeps the rule. A mutation that adds the peer of a resend only after a success fails the test of a refused resend.

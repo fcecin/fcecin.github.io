@@ -148,6 +148,11 @@
 </section>
 
 <section>
+<h2>Corrections</h2>
+<p data-b="none">December 5, 2026. The text of the change with connected peers first got new words on December 4, and the quoted words of its source in this note now follow the new text. On December 5, a second proposed change replaced the two changes of this note. A measurement of that day showed that the record was not sufficient in the first one: its order put a failed connected peer before each other failed peer, so that peer got each attempt of each send for 5 min.</p>
+</section>
+
+<section>
 <h2>Cited sources</h2>
 <ol class="cited">
 <li id="c-send-loop" data-cite="logos-messaging/logos-delivery@cbed6963e9f6e9eba73c0b43ff3bbe90291f7786:logos_delivery/messaging/delivery_service/send_service/send_service.nim#L512-523"><a href="https://github.com/logos-messaging/logos-delivery/blob/cbed6963e9f6e9eba73c0b43ff3bbe90291f7786/logos_delivery/messaging/delivery_service/send_service/send_service.nim#L512-L523">send_service.nim, lines 512 to 523</a>, at <code>cbed6963</code> of <code>logos-messaging/logos-delivery</code><pre><code>proc sendUntilPropagated(
@@ -369,7 +374,7 @@ proc selectionRank(pm: PeerManager, peerId: PeerId): PeerSelectionRank =
     byRank[StorePeerRank.Preferred] &amp; byRank[StorePeerRank.Other] &amp;
     byRank[StorePeerRank.RecentlyFailed]</code></pre></li>
 <li id="c-pr-record" data-ref="https://github.com/fcecin/logos-delivery/pull/483"><a href="https://github.com/fcecin/logos-delivery/pull/483">The change with the record</a>: <q>put a peer with a failed request after the other peers</q></li>
-<li id="c-pr-base" data-ref="https://github.com/fcecin/logos-delivery/pull/486"><a href="https://github.com/fcecin/logos-delivery/pull/486">The change with connected peers first, on its base branch (the square brackets are a link in the text)</a>: <q>the base branch of this PR records the [failed requests]</q></li>
+<li id="c-pr-base" data-ref="https://github.com/fcecin/logos-delivery/pull/486"><a href="https://github.com/fcecin/logos-delivery/pull/486">The change with connected peers first, on its base branch</a>: <q>the base branch of this PR records a failed request for the peer in the peer manager, for every send</q></li>
 <li id="c-pr-order" data-ref="https://github.com/fcecin/logos-delivery/pull/486"><a href="https://github.com/fcecin/logos-delivery/pull/486">The change with connected peers first</a>: <q>A random peer lets the node learn peers from the peer exchange peers that it has no connection to</q></li>
 <li id="c-pr-others" data-ref="https://github.com/fcecin/logos-delivery/pull/486"><a href="https://github.com/fcecin/logos-delivery/pull/486">The change with connected peers first</a>: <q>and it lets the other three callers, which record no failed request, reach another peer after a peer fails</q></li>
 <li id="c-px" data-cite="fcecin/logos-delivery@a938b589f419f7571de69d461aac4debfb4a0fef:logos_delivery/waku/waku_peer_exchange/client.nim#L107"><a href="https://github.com/fcecin/logos-delivery/blob/a938b589f419f7571de69d461aac4debfb4a0fef/logos_delivery/waku/waku_peer_exchange/client.nim#L107">client.nim, line 107</a>, at <code>a938b589</code> of <code>fcecin/logos-delivery</code><pre><code>    wpx.peerManager.selectPeer(WakuPeerExchangeCodec, preferConnected = false)</code></pre></li>

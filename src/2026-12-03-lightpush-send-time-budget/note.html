@@ -187,6 +187,7 @@
 
 <section>
 <h2>Corrections</h2>
+<p data-b="none">December 5, 2026. The 4.4 s of this note are for a reply limit of 10 s. A second proposed change (commit <code>6506658b</code>) has a reply limit of 5 s, which is option 3 of this note. No run measured the band of option 3 at that commit. In one run at that commit, the first request started at the start of the send, a tick of the retry loop came 5 s later, and the send got to a second peer 5.13 s after its start.</p>
 <p data-b="none">December 3, 2026. The first form of this note inferred that a request with no reply waits about 10 min on <code>master</code>. A test of another note measured 600 s, and this note now links it.</p>
 <p data-b="none">December 3, 2026. Two earlier forms of the result gave the limit as “about 4.5 s after <code>send</code>”, and then as 4.3 s and 4.7 s. The first is a result of the model. The second gave dial delays in the place of request times. The measured request times are 4.39 s and 4.79 s, and the result is only for a first peer that gives no reply. On the same day, a reader with no knowledge of the work read the page. Each statement that its cited lines did not support got another source or a weaker mark.</p>
 </section>

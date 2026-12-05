@@ -1,0 +1,2 @@
+# Each line: the date, the commit of the code, the result, and the work that read the note.
+2026-12-05	6506658b	still true	Each new test of The second train of issue 4851 (the lightpush reply limit, the lightpush peer order and the peer of a Store miss resend) that selects for a shard sets the wakuLightPush field of its lightpush node.

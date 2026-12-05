@@ -94,6 +94,11 @@
 </section>
 
 <section>
+<h2>Corrections</h2>
+<p data-b="none">December 5, 2026. The text of the change with connected peers first got new words on December 4, and the quoted words of its source in this note now follow the new text. On December 5, a second proposed change replaced the two changes of this note. A measurement of that day showed that the record was not sufficient in the first one: its order put a failed connected peer before each other failed peer, so that peer got each attempt of each send for 5 min.</p>
+</section>
+
+<section>
 <h2>Cited sources</h2>
 <ol class="cited">
 {{cite c-send-loop M:SS:512-523}}
@@ -133,7 +138,7 @@
 {{cite c-lp-record T:LPC:151-155}}
 {{cite c-store-rank M:STC:336-358}}
 {{ref c-pr-record https://github.com/fcecin/logos-delivery/pull/483|The change with the record|put a peer with a failed request after the other peers}}
-{{ref c-pr-base https://github.com/fcecin/logos-delivery/pull/486|The change with connected peers first, on its base branch (the square brackets are a link in the text)|the base branch of this PR records the [failed requests]}}
+{{ref c-pr-base https://github.com/fcecin/logos-delivery/pull/486|The change with connected peers first, on its base branch|the base branch of this PR records a failed request for the peer in the peer manager, for every send}}
 {{ref c-pr-order https://github.com/fcecin/logos-delivery/pull/486|The change with connected peers first|A random peer lets the node learn peers from the peer exchange peers that it has no connection to}}
 {{ref c-pr-others https://github.com/fcecin/logos-delivery/pull/486|The change with connected peers first|and it lets the other three callers, which record no failed request, reach another peer after a peer fails}}
 {{cite c-px T:PXC:107}}

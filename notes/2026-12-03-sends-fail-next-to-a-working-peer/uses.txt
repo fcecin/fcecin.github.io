@@ -1,0 +1,2 @@
+# Each line: the date, the commit of the code, the result, and the work that read the note.
+2026-12-05	5c3295c6	still true	A new measurement with a TCP proxy for each peer gave 7 of 24 delivered sends on master in the same case, and 36 of 36 with the second train.

@@ -1,0 +1,2 @@
+# Each line: the date, the commit of the code, the result, and the work that read the note.
+2026-12-05	6506658b	wrong	The second train of issue 4851 has a reply limit of 5 s, so the limit of 4.4 s of the note is not the limit of that code. The note has a dated correction.
