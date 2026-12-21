@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An idle peer link does not come back after the server that accepted it restarts</title>
+<meta name="description" content="In CES, when the server that accepted a /ces/peer/1 link restarts, the server that dialed the link still reports it as up, and no new link comes while the link is idle. A restart of the dialer makes a new link.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>An idle peer link does not come back after the server that accepted it restarts</h1>
+  <p class="meta">December 21, 2026. The code is CES, a credit ledger server in C++20. The cited lines of CES are at <code>f9fdb2a</code>, the head of <code>main</code> on December 21, 2026. The build of CES gets its transport library, MINX, from the head of the <code>main</code> branch of that library, which was <code>a4784cd</code> on that day. <span data-verified-commit="f9fdb2a6315395bdf1a5b71671392e4080c926f3" data-verified-date="2026-12-21">On December 21, 2026, the statements of this page were compared with <code>f9fdb2a</code>, the head of <code>main</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="measured" data-d="d-link">An idle /ces/peer/1 link does not come back when the server that accepted it restarts: 300 s later, the dialer still reports the link as up, and its peer reports it as down. A restart of the dialer makes a new link.<sup class="basis"><a href="#d-link">run</a></sup></span></p>
+
+<p class="result"><span data-b="read" data-c="c-order c-current">Of two peers, the server with the lower public key dials the link, and a reconcile pass starts a new link only to a peer that has no entry in the map of links.<sup class="basis"><a href="#c-order">1</a>, <a href="#c-current">2</a></sup></span> <span data-b="read" data-c="c-read c-write c-close c-teardown">The handler closes a channel when a read or a write on it ends with an error, and it removes the entry of a link when no channel of the link is up.<sup class="basis"><a href="#c-read">6</a>, <a href="#c-write">7</a>, <a href="#c-close">8</a>, <a href="#c-teardown">9</a></sup></span> <span data-b="measured" data-d="d-link">In a run with two servers, the acceptor restarted. 300 s later, its new process had 0 lines <code>peer-link up</code> in its log and reported the link as <code>down</code>. The process of the dialer had 0 new lines, and it still reported the link as <code>up</code>. In the second case, the dialer restarted. Its new process logged 1 line 15.1 s after its start, the acceptor logged 1 new line, and the two servers reported the link as <code>up</code>.<sup class="basis"><a href="#d-link">run</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test run of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">Does a <code>/ces/peer/1</code> link come back by itself after one of its two servers restarts?</p>
+<p data-b="none">What the next worker does with the answer:</p>
+<ul data-b="none">
+  <li>To restart all servers of a network, restart them in the order of their public keys as hexadecimal text, with the highest key first. Each link then has a dialer that started after its acceptor.</li>
+  <li>When only one server S restarts, each peer of S with a lower key keeps a dead link to S. Restart those peers also, with the highest key first. Each server that restarts in this way is a new S: do the same for the peers of that server with a lower key, until no such peer is left.</li>
+  <li>After the restarts, read the <code>peer-link up</code> lines in the log of each new process, or the field <code>rpcLink</code> of the dashboard on the two sides of each link.</li>
+  <li>Do not use <code>isLinked()</code> or the field <code>rpcLink</code> of one server as proof that its peer has the link.</li>
+  <li>For a change that adds a liveness check to the link, the first case of the script of this note gives the scenario: the acceptor restarts, and then the dialer must drop the link and dial again. The script prints values, and it has no pass or fail result.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p><span data-b="read" data-c="c-header">A <code>/ces/peer/1</code> link is a connection between two CES servers that have each other in their peer tables. It carries messages between the extensions of the two servers.<sup class="basis"><a href="#c-header">20</a></sup></span> <span data-b="read" data-c="c-persist">A link has two channels of the transport, a control channel and a bulk channel, and it needs only one of them to work.<sup class="basis"><a href="#c-persist">15</a></sup></span> <span data-b="none">The handler is the class <code>PeerHandler</code>, which keeps the links of one server. The transport is RUDP, which gives reliable channels on UDP. An extension is a program that a server runs. The peer table of a server is its list of peers. The dialer of a link is the server that opened its channels, and the acceptor is the other server. A bind is the handshake that opens a channel. The reconcile pass is the task of the handler that runs on a timer and dials the links that are missing. A link is idle when no extension sends a message on it, and it is dead when one of its two servers has no entry for it. The dashboard is the HTTP page of a server for its operator. It names the state of a link <code>rpcLink</code>, because the link uses the rpc port of the servers. A keepalive is a message that one side sends on a timer only to learn that its peer answers.</span></p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p><span data-b="read" data-c="c-current c-order">The reconcile pass compares the public key of its server with the key of each peer, and it dials the peers that the comparison gives.<sup class="basis"><a href="#c-current">2</a>, <a href="#c-order">1</a></sup></span> <span data-b="read" data-c="c-order">The server with the higher key of the two does not dial. It waits for the bind of its peer.<sup class="basis"><a href="#c-order">1</a></sup></span> <span data-b="read" data-c="c-hash c-order c-fetch">A key is an array of 32 bytes, a type of the library MINX, and the pass compares two keys with the operator <code>&lt;</code> of that array.<sup class="basis"><a href="#c-hash">21</a>, <a href="#c-order">1</a>, <a href="#c-fetch">22</a></sup></span> <span data-b="inferred">In C++, that operator compares the bytes in order. This is also the order of the text of the keys, when each key is 64 hexadecimal digits in one letter case.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-current c-order">The pass gets the keys of the current links from the map <code>links_</code>, and it skips a peer whose key is there.<sup class="basis"><a href="#c-current">2</a>, <a href="#c-order">1</a></sup></span> <span data-b="read" data-c="c-regen c-up">For a link in the map that its server dialed, the pass dials again only a channel that is not up and has no dial in progress. A channel is up while its flag <code>established</code> is set and it has a stream.<sup class="basis"><a href="#c-regen">3</a>, <a href="#c-up">4</a></sup></span> <span data-b="read" data-c="c-read c-write c-close">The handler clears that flag in <code>closeChannel()</code>, which the callback of a read and the callback of a write call when they get an error.<sup class="basis"><a href="#c-read">6</a>, <a href="#c-write">7</a>, <a href="#c-close">8</a></sup></span> <span data-b="read" data-c="c-close c-teardown c-anyup">When no channel of the link is up, <code>closeChannel()</code> calls <code>teardownLink()</code>, which takes the link out of the map and out of the set <code>established_</code>.<sup class="basis"><a href="#c-close">8</a>, <a href="#c-teardown">9</a>, <a href="#c-anyup">5</a></sup></span></p>
+<p><span data-b="read" data-c="c-send c-write"><code>sendMessage()</code> puts one message in the write queue of a channel, and <code>kickWrite()</code> starts the write.<sup class="basis"><a href="#c-send">10</a>, <a href="#c-write">7</a></sup></span> <span data-b="read" data-c="c-caller">The compute handler calls <code>sendMessage()</code> for a message that a program of the server sends.<sup class="basis"><a href="#c-caller">11</a></sup></span> <span data-b="read" data-c="c-nokeep">A comment at the constant of the reconcile interval says that the pass has no keepalive role, because the channels are persistent.<sup class="basis"><a href="#c-nokeep">12</a></sup></span> <span data-b="read" data-c="c-establish c-persist">The handler marks each channel as persistent when the channel is up. A comment of the handler says that the idle check of the transport then does not close the channel.<sup class="basis"><a href="#c-establish">14</a>, <a href="#c-persist">15</a></sup></span> <span data-b="inferred">No other line of CES calls <code>sendMessage()</code>, no other function of the handler puts a frame in a write queue, and no line of the handler sends a frame on a timer. So on an idle link, the dialer starts no write, and it learns that its peer is a new process only from an error of its pending read.<sup class="basis">inferred</sup></span> <span data-b="measured" data-d="d-link">In the run of this note, the dialer still reported the link as up at the end of the wait.<sup class="basis"><a href="#d-link">run</a></sup></span> <span data-b="inferred">So no error removed the link in that time.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-linked c-dash"><code>isLinked()</code> reads the set <code>established_</code> of its own server, and the dashboard gives its answer as the field <code>rpcLink</code>.<sup class="basis"><a href="#c-linked">18</a>, <a href="#c-dash">19</a></sup></span> <span data-b="read" data-c="c-serve">When a peer binds again and the two channels of its link are up, the acceptor removes the old link and takes the new channel.<sup class="basis"><a href="#c-serve">16</a></sup></span> <span data-b="read" data-c="c-bulk">A dialer opens the bulk channel of a link at once when the control channel is up.<sup class="basis"><a href="#c-bulk">17</a></sup></span> <span data-b="inferred">This is how a restart of the dialer makes a new link: the new process has no entry for its peer, so it dials at a reconcile pass, and the acceptor takes the bind. When the two old channels of the acceptor still have their flags, the acceptor replaces its old entry. When an error removed that entry before, the acceptor makes a new one. In the two cases the acceptor writes the line <code>peer-link up</code>, and the run does not show which of the two occurred. When only one old channel still has its flag, the new bind fills the other slot of the old entry, and the acceptor does not write that line.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-nokeep c-timer">After each reconcile pass, the handler starts a timer of 15 s for the next pass.<sup class="basis"><a href="#c-nokeep">12</a>, <a href="#c-timer">13</a></sup></span></p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p><span data-b="read" data-c="c-conf c-two">The script <code>peerlink_restart.sh</code> writes the configuration of two servers on the loopback address. Each server mounts only <code>builtin:peer</code>, has the other server as its peer, and has its dashboard on a port of its own.<sup class="basis"><a href="#c-conf">23</a>, <a href="#c-two">24</a></sup></span> <span data-b="read" data-c="c-roles">The script takes as the dialer the server whose log line of the link has <code>outbound=true</code>.<sup class="basis"><a href="#c-roles">29</a></sup></span> <span data-b="read" data-c="c-stop c-case1">In the first case, the script stops the acceptor with SIGTERM, starts it again, and waits.<sup class="basis"><a href="#c-stop">25</a>, <a href="#c-case1">31</a></sup></span> <span data-b="read" data-c="c-case2">Before the second case, the script restarts the dialer one time, so that the two servers have a link again. In the second case, it stops the dialer, starts it again, and waits.<sup class="basis"><a href="#c-case2">32</a></sup></span> <span data-b="read" data-c="c-count c-establish">After each wait, the script counts the lines <code>peer-link up</code> in the log of each process. A server writes that line when a channel comes up on a link that had no channel up.<sup class="basis"><a href="#c-count">26</a>, <a href="#c-establish">14</a></sup></span> <span data-b="read" data-c="c-first">It gets the time from the line <code>ces start</code> to the first line <code>peer-link up</code> in the log of the new process.<sup class="basis"><a href="#c-first">27</a></sup></span> <span data-b="read" data-c="c-state">It asks the dashboard of each server for the field <code>rpcLink</code> of its one peer.<sup class="basis"><a href="#c-state">28</a></sup></span> <span data-b="read" data-c="c-base">Before the first restart, the script prints these values for the dialer and for the acceptor.<sup class="basis"><a href="#c-base">30</a></sup></span> <span data-b="read" data-c="c-run">The script <code>run.sh</code> clones CES, checks out the commit of this note, builds it, and runs <code>peerlink_restart.sh</code> with that build and a wait of 300 s.<sup class="basis"><a href="#c-run">33</a></sup></span></p>
+<div class="scroll">
+<table id="d-link" data-b="measured">
+  <caption>The link after the restart of one of its two servers, at <code>f9fdb2a</code></caption>
+  <thead><tr><th>The server that restarted</th><th>Wait</th><th>Lines “peer-link up” of the new process</th><th>New lines “peer-link up” of the process that stayed</th><th>From the start of the new process to its first line</th><th><code>rpcLink</code> that the new process gives</th><th><code>rpcLink</code> that the process that stayed gives</th></tr></thead>
+  <tbody>
+    <tr><td>the acceptor</td><td>300 s</td><td>0</td><td>0</td><td>no line</td><td><code>down</code></td><td><code>up</code></td></tr>
+    <tr><td>the dialer</td><td>300 s</td><td>1</td><td>1</td><td>15.1 s</td><td><code>up</code></td><td><code>up</code></td></tr>
+
+  </tbody>
+</table>
+</div>
+<p><span data-b="measured" data-d="d-link">Before the first restart, the dialer and the acceptor each had 1 line <code>peer-link up</code> in their logs. The line of the dialer came 15.1 s after its start, and the two servers reported the link as <code>up</code>.<sup class="basis"><a href="#d-link">run</a></sup></span>
+ <span data-b="none">These are the lines of the run. The fields of a <code>PEERLINK</code> line are the case, the wait in seconds, the number of lines of the new process, the number of new lines of the process that stayed, the seconds from the start of the new process to its first line, the <code>rpcLink</code> of the new process, and the <code>rpcLink</code> of the process that stayed. In the line <code>first-link</code>, the two processes are the dialer and the acceptor. <code>ROLES</code> gives the dialer and then the acceptor.</span></p>
+<pre id="d-raw" data-b="measured"><code>COMMIT|f9fdb2a6315395bdf1a5b71671392e4080c926f3
+VERSION|f9fdb2a6315395bdf1a5b71671392e4080c926f3
+ROLES|b|a
+PEERLINK|first-link|0|1|1|15.1|up|up
+PEERLINK|acceptor-restarts|300|0|0|none|down|up
+PEERLINK|dialer-restarts|300|1|1|15.1|up|up</code></pre>
+
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The servers of the run have no compute handler, so no program sent a message on the link. No measurement shows that the link was idle. The note does not say what a write of the dialer on the dead link does, or how long it takes.</li>
+  <li>No run recorded the datagrams, and the note cites no line of the transport. The note does not say what the transport sends on an idle channel, if a server that stops sends a close for its channels, or why the pending read of the dialer got no error.</li>
+  <li>No run read the state of the acceptor between the stop and the start of the dialer. The note does not say if the acceptor keeps its entry in that time.</li>
+  <li>The run was made one time, on Linux, with two servers on the loopback address. The servers stopped with SIGTERM. No run stopped a server with SIGKILL, and no run cut the network between the servers.</li>
+  <li>The first row is a result for the time of the wait only. No run looked at the link after a longer time.</li>
+  <li>No run had more than two servers, so no run tested the order of restarts that this note gives for a network.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get git, curl, CMake 3.28, a C++20 compiler, Boost 1.83, CryptoPP and LuaJIT. The ports 54910 to 54912 and 54920 to 54922 of the loopback address must be free.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/peerlink_restart.sh">peerlink_restart.sh</a> to one directory, and make them executable.</li>
+  <li>Run <code>./run.sh DIR</code>, with the name of a new directory as DIR. The script builds CES. After the build, the two cases take about 11 minutes.</li>
+</ol>
+<p><span data-b="measured" data-d="d-link">On December 21, 2026, these steps ran in a new directory.<sup class="basis"><a href="#d-link">run</a></sup></span> <span data-b="none"><a href="evidence/results.table.txt">results.table.txt</a> has the lines of that run.</span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-order" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L107-122"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L107-L122">peer_handler.cpp, lines 107 to 122</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>PeerLinkActions computePeerLinkActions(
+    const std::vector&lt;PeerLinkTarget&gt;&amp; peers,
+    const minx::Hash&amp; ourKey,
+    const std::set&lt;minx::Hash&gt;&amp; currentLinks) {
+  PeerLinkActions out;
+  std::set&lt;minx::Hash&gt; peerSet;
+  for (const auto&amp; p : peers) peerSet.insert(p.ckey);
+  for (const auto&amp; ck : currentLinks) {
+    if (!peerSet.count(ck)) out.toDrop.push_back(ck);
+  }
+  for (const auto&amp; p : peers) {
+    if (!p.dialable) continue;
+    if (currentLinks.count(p.ckey)) continue;
+    if (!(ourKey &lt; p.ckey)) continue;  // higher side waits for inbound
+    out.toDial.push_back(p.ckey);
+  }</code></pre></li>
+<li id="c-current" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L326-341"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L326-L341">peer_handler.cpp, lines 326 to 341</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>void PeerHandler::reconcileOnce() {
+  auto peers = server_-&gt;_peerLinkTargets();
+  const minx::Hash ourKey = server_-&gt;_serverKeyPair().getPublicKeyAsHash();
+  std::set&lt;minx::Hash&gt; current;
+  for (const auto&amp; [k, _] : links_) current.insert(k);
+
+  auto actions = computePeerLinkActions(peers, ourKey, current);
+  for (const auto&amp; ck : actions.toDrop) {
+    auto it = links_.find(ck);
+    if (it != links_.end()) teardownLink(it-&gt;second);
+  }
+  for (const auto&amp; ck : actions.toDial) {
+    for (const auto&amp; p : peers) {
+      if (p.ckey == ck &amp;&amp; p.dialable) { dialPeer(ck, p.endpoint); break; }
+    }
+  }</code></pre></li>
+<li id="c-regen" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L342-352"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L342-L352">peer_handler.cpp, lines 342 to 352</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>  // Regenerate a missing channel on our outbound links (control died, or the
+  // bulk channel never opened / dropped). Snapshot first: dialing can teardown.
+  std::vector&lt;std::shared_ptr&lt;PeerLink&gt;&gt; outbound;
+  for (const auto&amp; [k, link] : links_)
+    if (!link-&gt;closed &amp;&amp; link-&gt;outbound) outbound.push_back(link);
+  for (const auto&amp; link : outbound) {
+    if (link-&gt;closed) continue;
+    if (!link-&gt;ctrl.up() &amp;&amp; !link-&gt;ctrl.dialing) dialChannel(link, /*bulk=*/false);
+    if (link-&gt;anyUp() &amp;&amp; !link-&gt;bulk.up() &amp;&amp; !link-&gt;bulk.dialing)
+      dialChannel(link, /*bulk=*/true);
+  }</code></pre></li>
+<li id="c-up" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L90"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L90">peer_handler.cpp, line 90</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>  bool up() const { return established &amp;&amp; stream != nullptr; }</code></pre></li>
+<li id="c-anyup" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L100"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L100">peer_handler.cpp, line 100</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>  bool anyUp() const { return ctrl.up() || bulk.up(); }</code></pre></li>
+<li id="c-read" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L203-213"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L203-L213">peer_handler.cpp, lines 203 to 213</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>void PeerHandler::channelReadLoop(std::shared_ptr&lt;PeerLink&gt; link, bool bulk) {
+  if (link-&gt;closed) return;
+  PeerChannel&amp; setup = bulk ? link-&gt;bulk : link-&gt;ctrl;
+  if (!setup.stream) return;
+  auto stream = setup.stream;
+  stream-&gt;async_read_some(
+    boost::asio::buffer(setup.readBuf),
+    [this, link, bulk](const boost::system::error_code&amp; ec, std::size_t n) {
+      if (link-&gt;closed) return;
+      PeerChannel&amp; ch = bulk ? link-&gt;bulk : link-&gt;ctrl;
+      if (ec) { closeChannel(link, bulk); return; }</code></pre></li>
+<li id="c-write" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L247-262"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L247-L262">peer_handler.cpp, lines 247 to 262</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>void PeerHandler::kickWrite(std::shared_ptr&lt;PeerLink&gt; link, bool bulk) {
+  PeerChannel&amp; ch = bulk ? link-&gt;bulk : link-&gt;ctrl;
+  if (ch.writing || ch.writeQueue.empty() || link-&gt;closed || !ch.stream) return;
+  ch.writing = true;
+  auto head = ch.writeQueue.front();
+  auto stream = ch.stream;
+  boost::asio::async_write(
+    *stream, boost::asio::buffer(*head),
+    [this, link, bulk, head](const boost::system::error_code&amp; ec, std::size_t) {
+      if (link-&gt;closed) return;
+      PeerChannel&amp; ch = bulk ? link-&gt;bulk : link-&gt;ctrl;
+      ch.writing = false;
+      if (!ch.writeQueue.empty()) ch.writeQueue.pop_front();
+      if (ec) { closeChannel(link, bulk); return; }
+      kickWrite(link, bulk);
+    });</code></pre></li>
+<li id="c-close" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L158-177"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L158-L177">peer_handler.cpp, lines 158 to 177</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>void PeerHandler::closeChannel(std::shared_ptr&lt;PeerLink&gt; link, bool bulk) {
+  if (!link || link-&gt;closed) return;
+  PeerChannel&amp; ch = bulk ? link-&gt;bulk : link-&gt;ctrl;
+  if (ch.dialTimer) {
+    ch.dialTimer-&gt;cancel();
+    ch.dialTimer.reset();
+  }
+  if (ch.stream) {
+    ch.stream-&gt;shutdown(kRudpStreamCloseTimeout);
+    ch.stream.reset();
+  }
+  ch.established = false;
+  ch.dialing = false;
+  ch.writing = false;
+  ch.rxBuf.clear();
+  ch.writeQueue.clear();
+  if (!link-&gt;anyUp()) {
+    teardownLink(link);
+    return;
+  }</code></pre></li>
+<li id="c-teardown" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L134-153"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L134-L153">peer_handler.cpp, lines 134 to 153</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>void PeerHandler::teardownLink(std::shared_ptr&lt;PeerLink&gt; link) {
+  if (!link || link-&gt;closed) return;
+  link-&gt;closed = true;
+  for (PeerChannel* ch : {&amp;link-&gt;ctrl, &amp;link-&gt;bulk}) {
+    if (ch-&gt;dialTimer) {
+      ch-&gt;dialTimer-&gt;cancel();
+      ch-&gt;dialTimer.reset();
+    }
+    if (ch-&gt;stream) {
+      ch-&gt;stream-&gt;shutdown(kRudpStreamCloseTimeout);
+      ch-&gt;stream.reset();
+    }
+  }
+  {
+    std::lock_guard&lt;std::mutex&gt; lk(linkMutex_);
+    established_.erase(link-&gt;ckey);
+  }
+  auto it = links_.find(link-&gt;ckey);
+  if (it != links_.end() &amp;&amp; it-&gt;second == link) links_.erase(it);
+}</code></pre></li>
+<li id="c-send" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L470-498"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L470-L498">peer_handler.cpp, lines 470 to 498</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>void PeerHandler::sendMessage(const minx::Hash&amp; destKey,
+                              const std::string&amp; service,
+                              const uint8_t* data, std::size_t len) {
+  auto it = links_.find(destKey);
+  if (it == links_.end()) return;
+  auto link = it-&gt;second;
+  if (link-&gt;closed || !link-&gt;anyUp()) return;
+  if (service.size() &gt; 0xFFFF) return;
+  uint32_t total =
+    static_cast&lt;uint32_t&gt;(sizeof(uint16_t) + service.size() + len);
+  if (total &gt; kMaxPeerFrame) return;
+
+  // Prefer the size-appropriate channel; fall back to the survivor when only one
+  // is up (degraded latency, still delivered).
+  const bool big = total &gt; kBulkThreshold;
+  bool bulk;
+  if ((big ? link-&gt;bulk : link-&gt;ctrl).up()) bulk = big;
+  else if ((big ? link-&gt;ctrl : link-&gt;bulk).up()) bulk = !big;
+  else return;
+
+  PeerChannel&amp; ch = bulk ? link-&gt;bulk : link-&gt;ctrl;
+  auto frame = std::make_shared&lt;ces::Bytes&gt;();
+  frame-&gt;reserve(sizeof(uint32_t) + total);
+  ces::Buffer::put&lt;uint32_t&gt;(*frame, total);
+  ces::Buffer::put&lt;uint16_t&gt;(*frame, static_cast&lt;uint16_t&gt;(service.size()));
+  frame-&gt;insert(frame-&gt;end(), service.begin(), service.end());
+  if (len &gt; 0) frame-&gt;insert(frame-&gt;end(), data, data + len);
+  ch.writeQueue.push_back(frame);
+  kickWrite(link, bulk);</code></pre></li>
+<li id="c-caller" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/compute_handler.cpp#L1383-1392"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/compute_handler.cpp#L1383-L1392">compute_handler.cpp, lines 1383 to 1392</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>    minx::Hash dest;
+    std::memcpy(dest.data(), body.data() + kDestOff, sizeof(minx::Hash));
+    uint16_t slen = ces::Buffer::peek&lt;uint16_t&gt;(body.data() + kSlenOff);
+    size_t payOff = kSvcOff + slen;
+    if (body.size() &lt; payOff) return;
+    std::string service(reinterpret_cast&lt;const char*&gt;(body.data() + kSvcOff),
+                        slen);
+    size_t plen = body.size() - payOff;
+    if (CesServer* sv = inst-&gt;owner-&gt;server_; sv &amp;&amp; sv-&gt;peerHandler())
+      sv-&gt;peerHandler()-&gt;sendMessage(dest, service, body.data() + payOff, plen);</code></pre></li>
+<li id="c-nokeep" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L52-54"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L52-L54">peer_handler.cpp, lines 52 to 54</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>// Reconcile cadence: dial missing links, regenerate a link's missing channel,
+// drop links whose peer left the table. No keepalive role (channels persistent).
+constexpr int kReconcileIntervalMs = 15000;</code></pre></li>
+<li id="c-timer" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L355-366"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L355-L366">peer_handler.cpp, lines 355 to 366</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>void PeerHandler::scheduleReconcile() {
+  if (!reconcileTimer_ || !running_.load()) return;
+  reconcileTimer_-&gt;expires_after(
+    std::chrono::milliseconds(kReconcileIntervalMs));
+  auto t = reconcileTimer_;
+  t-&gt;async_wait([this, t](const boost::system::error_code&amp; ec) {
+    if (ec) return;
+    if (!running_.load()) return;
+    reconcileOnce();
+    scheduleReconcile();
+  });
+}</code></pre></li>
+<li id="c-establish" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L182-200"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L182-L200">peer_handler.cpp, lines 182 to 200</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>void PeerHandler::establishChannel(std::shared_ptr&lt;PeerLink&gt; link, bool bulk) {
+  if (link-&gt;closed) return;
+  PeerChannel&amp; ch = bulk ? link-&gt;bulk : link-&gt;ctrl;
+  const bool wasUp = link-&gt;anyUp();
+  ch.established = true;
+  ch.dialing = false;
+  if (ch.dialTimer) {
+    boost::system::error_code ec;
+    ch.dialTimer-&gt;cancel();
+    ch.dialTimer.reset();
+  }
+  if (ch.stream) ch.stream-&gt;setPersistent();
+  if (!wasUp) {
+    std::lock_guard&lt;std::mutex&gt; lk(linkMutex_);
+    established_.insert(link-&gt;ckey);
+  }
+  LOGINFO &lt;&lt; (wasUp ? (bulk ? "peer bulk channel up" : "peer control channel up") : "peer-link up")
+          &lt;&lt; VAR(link-&gt;outbound) &lt;&lt; SVAR(minx::hashToString(link-&gt;ckey));
+  channelReadLoop(link, bulk);</code></pre></li>
+<li id="c-persist" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L7-16"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L7-L16">peer_handler.cpp, lines 7 to 16</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>// A link keeps TWO RUDP channels to its peer: a control channel and a bulk
+// channel, both bound to /ces/peer/1 and both delivering identical frames to
+// the same service router. Outbound frames are split by SIZE -- small ones ride
+// control, large ones ride bulk -- so a long download never head-of-line-blocks
+// consensus. The two channels are independent RUDP streams, so this is a purely
+// local routing choice: the peers need not agree which channel is which. A link
+// needs only ONE channel up to work; if the other never opens or dies, every
+// frame rides the survivor (a latency/QoS regression, not a lost link) until the
+// reconcile pass regenerates it. On establish each channel is marked persistent
+// (RudpStream::setPersistent) so RUDP's idle GC never closes it.</code></pre></li>
+<li id="c-serve" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L379-407"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L379-L407">peer_handler.cpp, lines 379 to 407</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>  auto it = links_.find(ckey);
+  if (it != links_.end() &amp;&amp; !it-&gt;second-&gt;closed) {
+    link = it-&gt;second;
+    if (!link-&gt;ctrl.up()) {
+      bulk = false;             // (re)fill the control slot
+    } else if (!link-&gt;bulk.up()) {
+      bulk = true;              // fill the bulk slot
+    } else {
+      // Both channels already up: a fresh bind means the peer restarted /
+      // re-dialed. Replace the link and take this as its new control channel.
+      teardownLink(link);
+      link.reset();
+    }
+  }
+  if (!link) {
+    link = std::make_shared&lt;PeerLink&gt;();
+    link-&gt;ckey = ckey;
+    link-&gt;outbound = false;
+    links_[ckey] = link;
+    bulk = false;
+  }
+  PeerChannel&amp; ch = bulk ? link-&gt;bulk : link-&gt;ctrl;
+  if (ch.stream) {  // drop a stale half-open stream in this slot
+    ch.stream-&gt;shutdown(kRudpStreamCloseTimeout);
+    ch.stream.reset();
+  }
+  ch.stream = std::move(stream);
+  ch.channelId = 0;  // inbound; the id is the dialer's, not tracked here
+  establishChannel(link, bulk);</code></pre></li>
+<li id="c-bulk" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L299-312"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L299-L312">peer_handler.cpp, lines 299 to 312</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>  ces::asyncClientBind(
+    stream, CES_PEER_PROTO, server_-&gt;_serverKeyPair(), link-&gt;ckey,
+    [this, link, bulk, stream](ces::BindError err, ces::ServerHello,
+                               ces::BindDigest) {
+      if (link-&gt;closed) return;
+      PeerChannel&amp; ch = bulk ? link-&gt;bulk : link-&gt;ctrl;
+      if (ch.stream != stream) return;   // a later dial owns the slot now
+      if (err != ces::BindError::None) { closeChannel(link, bulk); return; }
+      establishChannel(link, bulk);
+      // Once control is up, open the bulk channel for QoS. Bulk failing later is
+      // harmless -- reconcile retries and the link runs degraded meanwhile.
+      if (!bulk &amp;&amp; link-&gt;outbound &amp;&amp; !link-&gt;bulk.up() &amp;&amp; !link-&gt;bulk.dialing)
+        dialChannel(link, /*bulk=*/true);
+    });</code></pre></li>
+<li id="c-linked" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp#L454-457"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/l2/peer_handler.cpp#L454-L457">peer_handler.cpp, lines 454 to 457</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>bool PeerHandler::isLinked(const minx::Hash&amp; ckey) {
+  std::lock_guard&lt;std::mutex&gt; lk(linkMutex_);
+  return established_.count(ckey) &gt; 0;
+}</code></pre></li>
+<li id="c-dash" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/webadmin.cpp#L522-528"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/src/ceslib/webadmin.cpp#L522-L528">webadmin.cpp, lines 522 to 528</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>    // /ces/peer/1 mesh link state: "up" if a channel is live now; "down"
+    // if the peer is dialable (advertises a plex port) but unlinked;
+    // "none" if it advertises no plex port (the mesh can't reach it).
+    const bool linked = s.peerHandler() &amp;&amp; s.peerHandler()-&gt;isLinked(p.ckey);
+    const char* rpcLink =
+      linked ? "up" : (p.rpcPort == 0 ? "none" : "down");
+    o &lt;&lt; ",\"rpcLink\":" &lt;&lt; jstr(rpcLink) &lt;&lt; "}";</code></pre></li>
+<li id="c-header" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:include/ces/l2/peer_handler.h#L3-6"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/include/ces/l2/peer_handler.h#L3-L6">peer_handler.h, lines 3 to 6</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>// Mounts /ces/peer/1 on the plex (rpc) port. A persistent, unmetered,
+// bidirectional RUDP channel between two CES servers that are mutual entries
+// in each other's peer tables, plus a service-tagged message bus that
+// extensions ride (ces.peer.send / ces.peer.listen).</code></pre></li>
+<li id="c-hash" data-cite="fcecin/minx@a4784cda47526a9036aa3007ccc90283e1c62ff2:include/minx/types.h#L25"><a href="https://github.com/fcecin/minx/blob/a4784cda47526a9036aa3007ccc90283e1c62ff2/include/minx/types.h#L25">types.h, line 25</a>, at <code>a4784cda</code> of <code>fcecin/minx</code><pre><code>using Hash = std::array&lt;uint8_t, 32&gt;;</code></pre></li>
+<li id="c-fetch" data-cite="fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:CMakeLists.txt#L139-144"><a href="https://github.com/fcecin/ces/blob/f9fdb2a6315395bdf1a5b71671392e4080c926f3/CMakeLists.txt#L139-L144">CMakeLists.txt, lines 139 to 144</a>, at <code>f9fdb2a6</code> of <code>fcecin/ces</code><pre><code>
+FetchContent_Declare(
+    minx
+    GIT_REPOSITORY https://github.com/fcecin/minx.git
+    GIT_TAG        main
+)</code></pre></li>
+<li id="c-conf" data-cite="fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L37-65"><a href="https://github.com/fcecin/fcecin.github.io/blob/acab7cd784921b144ff79ab5eab6c03523a8bf75/notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L37-L65">peerlink_restart.sh, lines 37 to 65</a>, at <code>acab7cd7</code> of <code>fcecin/fcecin.github.io</code><pre><code>conf() {  # name, private key, public key of the peer, name of the peer
+  mkdir -p "$WORK/$1/data"
+  cat &gt; "$WORK/$1/server.toml" &lt;&lt;EOF
+log_level = "info"
+data_dir = "$WORK/$1/data"
+port = ${UDP[$1]}
+server_key = "$2"
+server_name = "127.0.0.1:${UDP[$1]}"
+min_difficulty = 1
+pow_delay = 0
+no_pow_engine = true
+threads = 1
+min_accounts = 100
+max_accounts = 100000
+min_assets = 100
+max_assets = 100000
+peer_target = 0
+peer_miner_interval = 2
+rpc_port = $((${UDP[$1]} + 1))
+web_port = $((${UDP[$1]} + 2))
+web_bind = "127.0.0.1"
+
+[cesplex_mounts]
+"/ces/peer/1" = "builtin:peer"
+
+[[peers]]
+key = "$3"
+address = "127.0.0.1:${UDP[$4]}"
+EOF</code></pre></li>
+<li id="c-two" data-cite="fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L75-76"><a href="https://github.com/fcecin/fcecin.github.io/blob/acab7cd784921b144ff79ab5eab6c03523a8bf75/notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L75-L76">peerlink_restart.sh, lines 75 to 76</a>, at <code>acab7cd7</code> of <code>fcecin/fcecin.github.io</code><pre><code>conf a "$PRIV_A" "$PUB_B" b
+conf b "$PRIV_B" "$PUB_A" a</code></pre></li>
+<li id="c-stop" data-cite="fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L84-87"><a href="https://github.com/fcecin/fcecin.github.io/blob/acab7cd784921b144ff79ab5eab6c03523a8bf75/notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L84-L87">peerlink_restart.sh, lines 84 to 87</a>, at <code>acab7cd7</code> of <code>fcecin/fcecin.github.io</code><pre><code>stop() {  # name
+  kill -TERM "${PID[$1]}"
+  wait "${PID[$1]}" 2&gt;/dev/null || true
+}</code></pre></li>
+<li id="c-count" data-cite="fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L88-89"><a href="https://github.com/fcecin/fcecin.github.io/blob/acab7cd784921b144ff79ab5eab6c03523a8bf75/notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L88-L89">peerlink_restart.sh, lines 88 to 89</a>, at <code>acab7cd7</code> of <code>fcecin/fcecin.github.io</code><pre><code>plain() { sed 's/\x1b\[[0-9;]*m//g' "$WORK/$1/run${RUN[$1]}.log"; }
+ups() { plain "$1" | grep -c 'peer-link up' || true; }</code></pre></li>
+<li id="c-first" data-cite="fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L90-97"><a href="https://github.com/fcecin/fcecin.github.io/blob/acab7cd784921b144ff79ab5eab6c03523a8bf75/notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L90-L97">peerlink_restart.sh, lines 90 to 97</a>, at <code>acab7cd7</code> of <code>fcecin/fcecin.github.io</code><pre><code># The seconds from the `ces start` line to the first `peer-link up` line of the current process.
+first_up() {  # name
+  plain "$1" | awk '
+    function secs(t,  p) { split(t, p, ":"); return p[1] * 3600 + p[2] * 60 + p[3] }
+    / ces start / &amp;&amp; !s { s = secs($3) }
+    /peer-link up/ &amp;&amp; !u { u = secs($3) }
+    END { if (!u) print "none"; else { d = u - s; if (d &lt; 0) d += 86400; printf "%.1f\n", d } }'
+}</code></pre></li>
+<li id="c-state" data-cite="fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L98-102"><a href="https://github.com/fcecin/fcecin.github.io/blob/acab7cd784921b144ff79ab5eab6c03523a8bf75/notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L98-L102">peerlink_restart.sh, lines 98 to 102</a>, at <code>acab7cd7</code> of <code>fcecin/fcecin.github.io</code><pre><code># The state of the link that the dashboard of a server gives for its one peer.
+rpclink() {  # name
+  curl -s --max-time 5 "http://127.0.0.1:$((${UDP[$1]} + 2))/api/peers" \
+    | grep -oE '"rpcLink":"[a-z]+"' | cut -d'"' -f4 || echo "no-answer"
+}</code></pre></li>
+<li id="c-roles" data-cite="fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L113-117"><a href="https://github.com/fcecin/fcecin.github.io/blob/acab7cd784921b144ff79ab5eab6c03523a8bf75/notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L113-L117">peerlink_restart.sh, lines 113 to 117</a>, at <code>acab7cd7</code> of <code>fcecin/fcecin.github.io</code><pre><code>start a; start b
+wait_first a 90 &amp;&amp; wait_first b 90 || { echo "ERROR|the first link did not come up"; exit 1; }
+if plain a | grep 'peer-link up' | grep -q 'outbound=true'; then DIALER=a; ACCEPTOR=b; else DIALER=b; ACCEPTOR=a; fi
+plain "$DIALER" | grep 'peer-link up' | grep -q 'outbound=true'
+plain "$ACCEPTOR" | grep 'peer-link up' | grep -q 'outbound=false'</code></pre></li>
+<li id="c-base" data-cite="fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L118-120"><a href="https://github.com/fcecin/fcecin.github.io/blob/acab7cd784921b144ff79ab5eab6c03523a8bf75/notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L118-L120">peerlink_restart.sh, lines 118 to 120</a>, at <code>acab7cd7</code> of <code>fcecin/fcecin.github.io</code><pre><code>echo "VERSION|$(plain a | grep -oE 'version=[0-9a-f]+' | head -n 1 | cut -d= -f2)"
+echo "ROLES|$DIALER|$ACCEPTOR"
+echo "PEERLINK|first-link|0|$(ups "$DIALER")|$(ups "$ACCEPTOR")|$(first_up "$DIALER")|$(rpclink "$DIALER")|$(rpclink "$ACCEPTOR")"</code></pre></li>
+<li id="c-case1" data-cite="fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L122-126"><a href="https://github.com/fcecin/fcecin.github.io/blob/acab7cd784921b144ff79ab5eab6c03523a8bf75/notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L122-L126">peerlink_restart.sh, lines 122 to 126</a>, at <code>acab7cd7</code> of <code>fcecin/fcecin.github.io</code><pre><code># Case 1: the server that accepted the link restarts. The process of the dialer stays.
+BEFORE=$(ups "$DIALER")
+stop "$ACCEPTOR"; start "$ACCEPTOR"
+sleep "$WAIT"
+echo "PEERLINK|acceptor-restarts|$WAIT|$(ups "$ACCEPTOR")|$(( $(ups "$DIALER") - BEFORE ))|$(first_up "$ACCEPTOR")|$(rpclink "$ACCEPTOR")|$(rpclink "$DIALER")"</code></pre></li>
+<li id="c-case2" data-cite="fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L128-137"><a href="https://github.com/fcecin/fcecin.github.io/blob/acab7cd784921b144ff79ab5eab6c03523a8bf75/notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh#L128-L137">peerlink_restart.sh, lines 128 to 137</a>, at <code>acab7cd7</code> of <code>fcecin/fcecin.github.io</code><pre><code># A new process of the dialer makes a new link before case 2.
+stop "$DIALER"; start "$DIALER"
+wait_first "$DIALER" 90 || { echo "ERROR|the link did not come up before case 2"; exit 1; }
+sleep 5
+
+# Case 2: the server that dialed the link restarts. The process of the acceptor stays.
+BEFORE=$(ups "$ACCEPTOR")
+stop "$DIALER"; start "$DIALER"
+sleep "$WAIT"
+echo "PEERLINK|dialer-restarts|$WAIT|$(ups "$DIALER")|$(( $(ups "$ACCEPTOR") - BEFORE ))|$(first_up "$DIALER")|$(rpclink "$DIALER")|$(rpclink "$ACCEPTOR")"</code></pre></li>
+<li id="c-run" data-cite="fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/run.sh#L9-18"><a href="https://github.com/fcecin/fcecin.github.io/blob/acab7cd784921b144ff79ab5eab6c03523a8bf75/notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/run.sh#L9-L18">run.sh, lines 9 to 18</a>, at <code>acab7cd7</code> of <code>fcecin/fcecin.github.io</code><pre><code>dir="$1"; commit="${2:-f9fdb2a6315395bdf1a5b71671392e4080c926f3}"; wait_s="${3:-300}"
+test ! -e "$dir"
+mkdir -p "$dir"; cd "$dir"
+git clone -q https://github.com/fcecin/ces ces
+cd ces
+git checkout -q "$commit"
+echo "COMMIT|$(git rev-parse HEAD)"
+./build.sh release &gt; ../build.log 2&gt;&amp;1
+cd ..
+"$here/peerlink_restart.sh" ces/build/release/ces net "$wait_s"</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

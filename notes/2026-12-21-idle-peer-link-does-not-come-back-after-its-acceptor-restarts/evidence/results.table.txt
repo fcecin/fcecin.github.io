@@ -1,0 +1,6 @@
+COMMIT|f9fdb2a6315395bdf1a5b71671392e4080c926f3
+VERSION|f9fdb2a6315395bdf1a5b71671392e4080c926f3
+ROLES|b|a
+PEERLINK|first-link|0|1|1|15.1|up|up
+PEERLINK|acceptor-restarts|300|0|0|none|down|up
+PEERLINK|dialer-restarts|300|1|1|15.1|up|up
