@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A peer uses its full dial time on a TCP address that gives no reply, so the order of the announced addresses decides if it connects</title>
+<meta name="description" content="A peer dials the addresses of a logos-delivery node one at a time, and they share one time limit. After a TCP address that gives no reply, connectPeer fails and does not connect to the good address.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A peer uses its full dial time on a TCP address that gives no reply, so the order of the announced addresses decides if it connects</h1>
+  <p class="meta">December 22, 2026. The cited lines of logos-delivery are at <code>353432d5</code>, the head of <code>master</code> on December 22, 2026. The cited lines of libp2p are at <code>7a92a5b1</code>, the commit of version 2.5.2 that logos-delivery locks. <span data-verified-commit="353432d5c992d6bfbaf067610a96e0aadb25bce9" data-verified-date="2026-12-22">On December 22, 2026, the statements of this page were compared with <code>353432d5</code>, the head of <code>master</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="read" data-c="c-order c-connect">A peer dials the addresses of a node one at a time, and they share one time limit.<sup class="basis"><a href="#c-order">5</a>, <a href="#c-connect">13</a></sup></span> <span data-b="measured" data-d="d-dials">A TCP address that gives no reply uses all of that time, so the peer does not connect to the addresses after it.<sup class="basis"><a href="#d-dials">run</a></sup></span>
+</p>
+
+<p class="result"><span data-b="measured" data-d="d-dials">In the run of this note, a peer had a good address after a TCP address that gives no reply. <code>connectPeer</code> failed after 10.0 s, and <code>switch.connect</code> of libp2p failed after 30.0 s. Each of the 6 other calls connected in 52 ms or less. In these calls, the good address was first, or the dead address refused the connection.<sup class="basis"><a href="#d-dials">run</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A node announces a good address and an address that does not work. Does the order of the two have an effect on its peers?</p>
+<p data-b="none">What the next worker does with the answer:</p>
+<ul data-b="none">
+  <li>In an address mapper, keep the order of the input. When the mapper adds an address that is possibly dead, put it at the end of the list.</li>
+  <li>Do not put a private address before a public address or before an address through a relay node.</li>
+  <li>When <code>connectPeer</code> fails for a node with a good address, examine the addresses before that address.</li>
+  <li>In a test of a mapper, compare the complete list with its order. A test that only looks for an address in the list does not find this fault.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">logos-delivery is a node program that sends messages through a network of nodes. libp2p is the library of network protocols that it uses. The switch is the main object of libp2p in a node. In this note, the node is the program that announces the addresses, and the peer is another node that dials them. To dial an address is to try to open a connection to it. The dial time of a peer is the time limit of a call that dials one node.</p>
+<p data-b="none">To announce an address is to tell the peers that they can dial it. The list <code>peerInfo.addrs</code> has the addresses that a node announces. An address mapper is a function that gets this list and returns a new one. An address policy is a rule that accepts or refuses an address. Identify is the protocol of libp2p in which two connected nodes tell each other their addresses.</p>
+<p data-b="none">A good address accepts the connection, and a dead address gives no connection. There are two types of dead addresses. An address gives no reply when the network drops each packet to it, for example at a firewall. An address refuses the connection when the computer is there and no program listens at the port.</p>
+<p data-b="none">A private address is an address of a local network, and a node in a different network cannot dial it. A node behind a NAT has a private address, because a router connects its local network to the Internet. A relay node has a public address and passes data to such a node. Thus, the node also has an address through the relay node.</p>
+<p data-b="none">The peer manager is the part of logos-delivery that selects peers and connects to them. <code>connectPeer</code> is its function that connects to one peer. <code>switch.connect</code> is the function of libp2p that <code>connectPeer</code> calls. The dialer is the object that dials for these functions, and the ranking of the dials is one of its settings.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p><span data-b="read" data-c="c-mapper c-update">A node with no fixed list of announced addresses gives its addresses to each mapper in turn. The list that the last mapper returns becomes <code>peerInfo.addrs</code>, without the addresses that the address policy refuses.<sup class="basis"><a href="#c-mapper">1</a>, <a href="#c-update">2</a></sup></span> <span data-b="read" data-c="c-mapper">A fixed list takes the place of that result, and the address policy also applies to it.<sup class="basis"><a href="#c-mapper">1</a></sup></span> <span data-b="read" data-c="c-identify">The Identify message has the list of <code>peerInfo.addrs</code>, up to a maximum number of addresses.<sup class="basis"><a href="#c-identify">3</a></sup></span> <span data-b="read" data-c="c-store">The peer stores the list that it gets, up to a maximum number of addresses and without the addresses that its policy refuses.<sup class="basis"><a href="#c-store">4</a></sup></span> <span data-b="measured" data-d="d-dials">Before each dial of the run, the peer had the addresses in the same order as the node.<sup class="basis"><a href="#d-dials">run</a></sup></span></p>
+<p><span data-b="read" data-c="c-order">The function <code>dialInOrder</code> of libp2p dials the first address, and it dials the next one only when that dial ends with no connection.<sup class="basis"><a href="#c-order">5</a></sup></span> <span data-b="read" data-c="c-mode c-default">libp2p uses this function when the ranking of the dials is off, which is the default value.<sup class="basis"><a href="#c-mode">6</a>, <a href="#c-default">7</a></sup></span> <span data-b="read" data-c="c-mode">When the ranking is on, libp2p uses a different function.<sup class="basis"><a href="#c-mode">6</a></sup></span> <span data-b="read" data-c="c-install">logos-delivery makes its dialer with no value for the ranking.<sup class="basis"><a href="#c-install">10</a></sup></span></p>
+<p><span data-b="read" data-c="c-budget">The addresses of a node share one time limit, and libp2p gives the dial of one address no limit of its own.<sup class="basis"><a href="#c-budget">8</a></sup></span> <span data-b="read" data-c="c-dial">Thus, the dial of one address can use all the time that is left.<sup class="basis"><a href="#c-dial">9</a></sup></span> <span data-b="read" data-c="c-budget c-default">The default limit of libp2p for all the addresses of a node is 30 s.<sup class="basis"><a href="#c-budget">8</a>, <a href="#c-default">7</a></sup></span> <span data-b="read" data-c="c-limit c-signature c-connect"><code>connectPeer</code> has a default limit of 10 s for the full call of <code>switch.connect</code>, which gets all the addresses of the node.<sup class="basis"><a href="#c-limit">11</a>, <a href="#c-signature">12</a>, <a href="#c-connect">13</a></sup></span> <span data-b="measured" data-d="d-dials">In the run, each call ended at its limit when the first address gave no reply. An address that refuses the connection cost almost no time.<sup class="basis"><a href="#d-dials">run</a></sup></span></p>
+</section>
+
+<section>
+<h2>Two exceptions</h2>
+<ul>
+  <li><span data-b="read" data-c="c-sort c-dialer-connect">For a node with QUIC addresses and other addresses, the dialer of logos-delivery puts one QUIC address first. It drops the other QUIC addresses.<sup class="basis"><a href="#c-sort">15</a>, <a href="#c-dialer-connect">17</a></sup></span> <span data-b="read" data-c="c-quic c-bound c-install c-budget">An outbound QUIC dial has a limit of 3 s, and a dial with a different transport has no limit of its own.<sup class="basis"><a href="#c-quic">14</a>, <a href="#c-bound">16</a>, <a href="#c-install">10</a>, <a href="#c-budget">8</a></sup></span> <span data-b="inferred">So a QUIC address that gives no reply uses only a part of the time of <code>connectPeer</code>.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="read" data-c="c-getpeer">The function <code>getPeer</code> of the peer store puts the address of the last outbound connection to a node before its other addresses.<sup class="basis"><a href="#c-getpeer">18</a></sup></span> <span data-b="inferred">When the peer manager gets a node from this function, the announced order applies only after that address.<sup class="basis">inferred</sup></span></li>
+</ul>
+</section>
+
+<section>
+<h2>The belief that is wrong</h2>
+<p data-b="none">The belief was that a dead address in the list only costs some time, because the peer then dials the next address.</p>
+<p><span data-b="measured" data-d="d-dials">In the run, this was correct only for the address that refuses the connection.<sup class="basis"><a href="#d-dials">run</a></sup></span> <span data-b="read" data-c="c-quic">The comment of the QUIC limit says that libp2p moves on to the next address after the limit. It also says that a QUIC address that gives no reply would use the full dial time of the peer manager without this limit.<sup class="basis"><a href="#c-quic">14</a></sup></span> <span data-b="measured" data-d="d-dials">In the run, a TCP address that gives no reply used that full time.<sup class="basis"><a href="#d-dials">run</a></sup></span></p>
+<p><span data-b="inferred">A node behind a NAT shows the effect. It can have a private address and an address through a relay node. A peer in a different network can use only the address through the relay node. If the private address comes first and gives no reply, that peer does not connect.<sup class="basis">inferred</sup></span></p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p><span data-b="read" data-c="c-test">The test starts two nodes for each dial. A mapper of the node adds a dead address before or after its good address. The node connects to the peer, so that Identify gives the list to the peer. Then the node disconnects, and the peer dials the node.<sup class="basis"><a href="#c-test">19</a></sup></span> <span data-b="read" data-c="c-run">The script clones logos-delivery, adds the test and runs it in a network of its own, in which one interface drops each packet.<sup class="basis"><a href="#c-run">20</a></sup></span></p>
+<div class="scroll">
+<table id="d-dials" data-b="measured">
+  <caption>Dials to a node with one dead address and one good address, at <code>353432d5</code></caption>
+  <thead><tr><th>Call</th><th>The dead address</th><th>Its place in the list</th><th>The peer had the same order</th><th>The peer connected</th><th>Time of the call</th></tr></thead>
+  <tbody>
+    <tr><td><code>connectPeer</code></td><td>gives no reply</td><td>last</td><td>yes</td><td>yes</td><td>49 ms</td></tr>
+    <tr><td><code>connectPeer</code></td><td>gives no reply</td><td>first</td><td>yes</td><td>no</td><td>10004 ms</td></tr>
+    <tr><td><code>connectPeer</code></td><td>refuses the connection</td><td>last</td><td>yes</td><td>yes</td><td>47 ms</td></tr>
+    <tr><td><code>connectPeer</code></td><td>refuses the connection</td><td>first</td><td>yes</td><td>yes</td><td>46 ms</td></tr>
+    <tr><td><code>switch.connect</code></td><td>gives no reply</td><td>last</td><td>yes</td><td>yes</td><td>45 ms</td></tr>
+    <tr><td><code>switch.connect</code></td><td>gives no reply</td><td>first</td><td>yes</td><td>no</td><td>30002 ms</td></tr>
+    <tr><td><code>switch.connect</code></td><td>refuses the connection</td><td>last</td><td>yes</td><td>yes</td><td>52 ms</td></tr>
+    <tr><td><code>switch.connect</code></td><td>refuses the connection</td><td>first</td><td>yes</td><td>yes</td><td>50 ms</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p data-b="none"><a href="evidence/results.table.txt">results.table.txt</a> has the lines of the run.</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The dials of the run use TCP only. The note did not measure a dead QUIC address.</li>
+  <li>The list of the peer comes from Identify. A peer can also get it from a record of a discovery service, and the note did not test the order in those records.</li>
+  <li>The note did not measure a dial with the ranking of the dials, which logos-delivery does not use.</li>
+  <li>No run used a NAT or a relay node.</li>
+  <li>The run used Linux, which tries a TCP connection for longer than these limits. A system that stops earlier leaves time for the next address, and the note did not measure that.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Use Linux with the program <code>unshare</code> from util-linux and the program <code>ip</code> from iproute2. The script makes a network namespace, and it needs no root account.</li>
+  <li>Get the programs that the readme of logos-delivery names as prerequisites, and the library <code>libpq</code> of PostgreSQL.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/test_dead_address_order.nim">test_dead_address_order.nim</a> to one directory, and make the script executable.</li>
+  <li>Run <code>./run.sh DIR</code>, with the name of a new directory as DIR. The script clones logos-delivery, builds the test and runs it one time.</li>
+</ol>
+<p><span data-b="measured" data-d="d-dials">The table is from a run of these steps in a new clone, on December 22, 2026.<sup class="basis"><a href="#d-dials">run</a></sup></span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-mapper" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/peerinfo.nim#L115-140"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/peerinfo.nim#L115-L140">peerinfo.nim, lines 115 to 140</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>    let snapshot = p.addressMappers
+    while true:
+      var
+        addrs = listenAddrs
+        applied: seq[AddressMapper]
+        restart = false
+
+      for mapper in snapshot:
+        if mapper notin p.addressMappers:
+          continue
+        let mapped = await mapper(addrs)
+        applied.add(mapper)
+        if applied.anyIt(it notin p.addressMappers):
+          restart = true
+          break
+        addrs = mapped
+
+      if restart:
+        continue
+
+      # a port mapper maps the bound ports even when the operator picks
+      # what is announced, so the chain runs first
+      if p.announcedAddrs.len &gt; 0:
+        addrs = p.announcedAddrs
+
+      return p.addressPolicy.filterAddrs(addrs)</code></pre></li>
+<li id="c-update" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/peerinfo.nim#L153-156"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/peerinfo.nim#L153-L156">peerinfo.nim, lines 153 to 156</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>  let newAddrs = await p.expandAddrs()
+
+  hasChanged = p.addrs.sorted() != newAddrs.sorted()
+  p.addrs = newAddrs</code></pre></li>
+<li id="c-identify" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/identify.nim#L103-105"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/identify.nim#L103-L105">identify.nim, lines 103 to 105</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>  IdentifyMsg(
+    publicKey: Opt.some(pi.publicKey),
+    listenAddrs: pi.addrs.truncated(MaxIdentifyAddrs),</code></pre></li>
+<li id="c-store" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/peerstore.nim#L514-519"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/peerstore.nim#L514-L519">peerstore.nim, lines 514 to 519</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>  if len(info.addrs) &gt; 0:
+    var addrs =
+      peerStore.addressPolicy.dialableAddrs(info.addrs, peerStore.allowUndialableAddrs)
+    addrs.setLen(min(addrs.len, MaxIdentifyAddrs))
+    if addrs.len &gt; 0:
+      peerStore[AddressBook].set(info.peerId, addrs, AddressConfidence.Medium)</code></pre></li>
+<li id="c-order" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/dialer.nim#L358-386"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/dialer.nim#L358-L386">dialer.nim, lines 358 to 386</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc dialInOrder(
+    self: Dialer,
+    peerId: Opt[PeerId],
+    addrs: seq[MultiAddress],
+    dir: Direction,
+    deadline: Moment,
+    forceDial: bool,
+    reach: DialReach,
+    bypassBackoff: bool,
+): Future[Muxer] {.async: (raises: [CancelledError]).} =
+  ## Resolve one address at a time and dial it right away.
+
+  for rawAddress in addrs:
+    if deadline.timeLeft().isZero():
+      trace "Peer dial timed out", peerId, addresses = addrs
+      return nil
+
+    let advertised = DialCandidate(address: rawAddress, peerId: peerId)
+    # Retain lookup results across awaits in the loop bodies.
+    let expandedCandidates = await self.expandCandidate(advertised, deadline)
+    for expanded in expandedCandidates:
+      let resolvedCandidates = await self.resolveCandidate(expanded, deadline)
+      for candidate in resolvedCandidates:
+        let mux = await self.dialAndUpgrade(
+          candidate.peerId, candidate.hostname, candidate.address, dir, deadline,
+          forceDial, reach, bypassBackoff,
+        )
+        if not isNil(mux):
+          return mux</code></pre></li>
+<li id="c-mode" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/dialer.nim#L438-446"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/dialer.nim#L438-L446">dialer.nim, lines 438 to 446</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>  let mux =
+    if self.dialRanking:
+      await self.dialRanked(
+        peerId, dialAddrs, dir, deadline, forceDial, reach, bypassBackoff
+      )
+    else:
+      await self.dialInOrder(
+        peerId, dialAddrs, dir, deadline, forceDial, reach, bypassBackoff
+      )</code></pre></li>
+<li id="c-default" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/dialer.nim#L824-835"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/dialer.nim#L824-L835">dialer.nim, lines 824 to 835</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc new*(
+    T: type Dialer,
+    localPeerId: PeerId,
+    connManager: ConnManager,
+    peerStore: PeerStore,
+    transports: seq[Transport],
+    ms: MultistreamSelect,
+    nameResolver: NameResolver = nil,
+    dialTimeout = DefaultDialerTimeout,
+    dialRanking = false,
+    dialBackoff = Opt.none(DialBackoffConfig),
+): Dialer {.raises: [].} =</code></pre></li>
+<li id="c-budget" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/dialer.nim#L43-47"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/dialer.nim#L43-L47">dialer.nim, lines 43 to 47</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>const DefaultDialerTimeout* = 30.seconds
+  ## Budget for reaching one peer. Every address it advertises shares it, and
+  ## identify gets the same budget again once a connection stands. The transport
+  ## dial and the upgrade have no bound of their own, so without this a remote
+  ## that goes quiet mid-handshake holds the peer's dial lock forever.</code></pre></li>
+<li id="c-dial" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/dialer.nim#L117-120"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/dialer.nim#L117-L120">dialer.nim, lines 117 to 120</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>  let dialed =
+    try:
+      libp2p_total_dial_attempts.inc()
+      transport.dial(hostname, addrs, peerId, dir).awaitWithDeadline(deadline)</code></pre></li>
+<li id="c-install" data-cite="logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/delivery_dialer.nim#L79-93"><a href="https://github.com/logos-messaging/logos-delivery/blob/353432d5c992d6bfbaf067610a96e0aadb25bce9/logos_delivery/waku/node/delivery_dialer.nim#L79-L93">delivery_dialer.nim, lines 79 to 93</a>, at <code>353432d5</code> of <code>logos-messaging/logos-delivery</code><pre><code>proc install*(
+    T: typedesc[DeliveryDialer], switch: Switch, quicDialTimeout = QuicDialTimeout
+) =
+  let transports = switch.transports.mapIt(
+    if it of QuicTransport:
+      Transport(QuicDialBudget(quic: it, dialTimeout: quicDialTimeout))
+    else:
+      it
+  )
+  let dialer = DeliveryDialer(
+    DeliveryDialer.new(
+      switch.peerInfo.peerId, switch.connManager, switch.peerStore, transports,
+      switch.ms, switch.nameResolver,
+    )
+  )</code></pre></li>
+<li id="c-limit" data-cite="logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/peer_manager/peer_manager.nim#L63"><a href="https://github.com/logos-messaging/logos-delivery/blob/353432d5c992d6bfbaf067610a96e0aadb25bce9/logos_delivery/waku/node/peer_manager/peer_manager.nim#L63">peer_manager.nim, line 63</a>, at <code>353432d5</code> of <code>logos-messaging/logos-delivery</code><pre><code>  DefaultDialTimeout* = chronos.seconds(10)</code></pre></li>
+<li id="c-signature" data-cite="logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/peer_manager/peer_manager.nim#L420-425"><a href="https://github.com/logos-messaging/logos-delivery/blob/353432d5c992d6bfbaf067610a96e0aadb25bce9/logos_delivery/waku/node/peer_manager/peer_manager.nim#L420-L425">peer_manager.nim, lines 420 to 425</a>, at <code>353432d5</code> of <code>logos-messaging/logos-delivery</code><pre><code>proc connectPeer*(
+    pm: PeerManager,
+    peer: RemotePeerInfo,
+    dialTimeout = DefaultDialTimeout,
+    source = "api",
+): Future[bool] {.async.} =</code></pre></li>
+<li id="c-connect" data-cite="logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/peer_manager/peer_manager.nim#L446-457"><a href="https://github.com/logos-messaging/logos-delivery/blob/353432d5c992d6bfbaf067610a96e0aadb25bce9/logos_delivery/waku/node/peer_manager/peer_manager.nim#L446-L457">peer_manager.nim, lines 446 to 457</a>, at <code>353432d5</code> of <code>logos-messaging/logos-delivery</code><pre><code>  var deadline = sleepAsync(dialTimeout)
+  let workfut = pm.switch.connect(peerId, peer.addrs)
+
+  # Can't use catch: with .withTimeout() in this case
+  let res = catch:
+    await workfut or deadline
+
+  let timedOut = not workfut.finished()
+  let reasonFailed =
+    if timedOut:
+      await workfut.cancelAndWait()
+      "timed out"</code></pre></li>
+<li id="c-quic" data-cite="logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/delivery_dialer.nim#L18-21"><a href="https://github.com/logos-messaging/logos-delivery/blob/353432d5c992d6bfbaf067610a96e0aadb25bce9/logos_delivery/waku/node/delivery_dialer.nim#L18-L21">delivery_dialer.nim, lines 18 to 21</a>, at <code>353432d5</code> of <code>logos-messaging/logos-delivery</code><pre><code>const QuicDialTimeout* = 3.seconds
+  ## Budget for an outgoing quic handshake before libp2p moves on to the next
+  ## address. An unreachable quic address otherwise stalls for lsquic's 10s
+  ## handshake timeout, which is the peer manager's whole dial budget.</code></pre></li>
+<li id="c-sort" data-cite="logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/delivery_dialer.nim#L26-33"><a href="https://github.com/logos-messaging/logos-delivery/blob/353432d5c992d6bfbaf067610a96e0aadb25bce9/logos_delivery/waku/node/delivery_dialer.nim#L26-L33">delivery_dialer.nim, lines 26 to 33</a>, at <code>353432d5</code> of <code>logos-messaging/logos-delivery</code><pre><code>proc sortQuicFirst(addrs: seq[MultiAddress]): seq[MultiAddress] =
+  ## Keeps a single quic address when there is something to fall back to, so a
+  ## peer listing several dead quic addresses costs one QuicDialTimeout.
+  let quicAddrs = addrs.filterIt(it.isQuic())
+  let otherAddrs = addrs.filterIt(not it.isQuic())
+  if quicAddrs.len &gt; 0 and otherAddrs.len &gt; 0:
+    return quicAddrs[0 .. 0] &amp; otherAddrs
+  return quicAddrs &amp; otherAddrs</code></pre></li>
+<li id="c-bound" data-cite="logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/delivery_dialer.nim#L47-63"><a href="https://github.com/logos-messaging/logos-delivery/blob/353432d5c992d6bfbaf067610a96e0aadb25bce9/logos_delivery/waku/node/delivery_dialer.nim#L47-L63">delivery_dialer.nim, lines 47 to 63</a>, at <code>353432d5</code> of <code>logos-messaging/logos-delivery</code><pre><code>method dial*(
+    self: QuicDialBudget,
+    hostname: string,
+    address: MultiAddress,
+    peerId: Opt[PeerId] = Opt.none(PeerId),
+    dir: Direction = Direction.Out,
+): Future[RawConn] {.async: (raises: [transport.TransportError, CancelledError]).} =
+  # An inbound-direction dial is DCUtR's hole punch, which loops until DCUtR
+  # cancels it.
+  if dir != Direction.Out:
+    return await self.quic.dial(hostname, address, peerId, dir)
+  try:
+    return await self.quic.dial(hostname, address, peerId, dir).wait(self.dialTimeout)
+  except AsyncTimeoutError as e:
+    raise newException(
+      TransportDialError, "quic dial timed out after " &amp; $self.dialTimeout, e
+    )</code></pre></li>
+<li id="c-dialer-connect" data-cite="logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/delivery_dialer.nim#L131-142"><a href="https://github.com/logos-messaging/logos-delivery/blob/353432d5c992d6bfbaf067610a96e0aadb25bce9/logos_delivery/waku/node/delivery_dialer.nim#L131-L142">delivery_dialer.nim, lines 131 to 142</a>, at <code>353432d5</code> of <code>logos-messaging/logos-delivery</code><pre><code>method connect*(
+    self: DeliveryDialer,
+    peerId: PeerId,
+    addrs: seq[MultiAddress],
+    forceDial = false,
+    reuseConnection = true,
+    dir = Direction.Out,
+    bypassBackoff = false,
+) {.async: (raises: [DialFailedError, CancelledError]).} =
+  let dial = procCall Dialer(self).connect(
+    peerId, sortQuicFirst(addrs), forceDial, reuseConnection, dir, bypassBackoff
+  )</code></pre></li>
+<li id="c-getpeer" data-cite="logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/peer_manager/waku_peer_store.nim#L70-78"><a href="https://github.com/logos-messaging/logos-delivery/blob/353432d5c992d6bfbaf067610a96e0aadb25bce9/logos_delivery/waku/node/peer_manager/waku_peer_store.nim#L70-L78">waku_peer_store.nim, lines 70 to 78</a>, at <code>353432d5</code> of <code>logos-messaging/logos-delivery</code><pre><code>proc getPeer*(peerStore: PeerStore, peerId: PeerId): RemotePeerInfo =
+  # LastSeenOutboundBook holds the address we dialled, so it comes first; the
+  # address of an inbound connection is the peer's source port, which nothing
+  # listens on, and stays out of the dial list.
+  let addresses =
+    if peerStore[LastSeenOutboundBook][peerId].isSome():
+      @[peerStore[LastSeenOutboundBook][peerId].get()] &amp; peerStore[AddressBook][peerId]
+    else:
+      peerStore[AddressBook][peerId]</code></pre></li>
+<li id="c-test" data-cite="fcecin/fcecin.github.io@d0cc4f8a94e5bf8c2f62c36109d00a3c57cbbb78:notes/2026-12-22-tcp-address-with-no-reply-uses-the-dial-time/evidence/test_dead_address_order.nim#L12-73"><a href="https://github.com/fcecin/fcecin.github.io/blob/d0cc4f8a94e5bf8c2f62c36109d00a3c57cbbb78/notes/2026-12-22-tcp-address-with-no-reply-uses-the-dial-time/evidence/test_dead_address_order.nim#L12-L73">test_dead_address_order.nim, lines 12 to 73</a>, at <code>d0cc4f8a</code> of <code>fcecin/fcecin.github.io</code><pre><code>const
+  ## The interface with this network drops each packet, so a dial gets no reply.
+  Silent = "/ip4/10.99.0.2/tcp/4001"
+  ## No program listens here, so the kernel refuses a dial.
+  Refusing = "/ip4/127.0.0.1/tcp/1"
+
+type Dial = enum
+  ConnectPeer = "connectPeer"
+  SwitchConnect = "switch.connect"
+
+proc newNode(): WakuNode =
+  return newTestWakuNode(
+    generateSecp256k1Key(), parseIpAddress("127.0.0.1"), quicEnabled = false
+  )
+
+proc dialAgain(name, dead: string, deadFirst: bool, dial: Dial) {.async.} =
+  let deadAddress = MultiAddress.init(dead).get()
+  let (node, peer) = (newNode(), newNode())
+  await allFutures(node.start(), peer.start())
+
+  let mapper = proc(
+      addrs: seq[MultiAddress]
+  ): Future[seq[MultiAddress]] {.gcsafe, async: (raises: [CancelledError]).} =
+    if deadFirst:
+      return @[deadAddress] &amp; addrs
+    return addrs &amp; @[deadAddress]
+  node.switch.addressManager.addMapper(mapper, AddrSource.Listen)
+  await node.switch.peerInfo.update()
+
+  # The node opens the connection, so the peer has not dialed the node before.
+  let nodeId = node.peerId()
+  await node.switch.connect(peer.peerId(), peer.announcedAddresses)
+  while peer.switch.peerStore[AddressBook][nodeId].len &lt; 2:
+    await sleepAsync(chronos.milliseconds(10))
+  let known = peer.switch.peerStore[AddressBook][nodeId]
+  await node.switch.disconnect(peer.peerId())
+  while peer.switch.isConnected(nodeId) or node.switch.isConnected(peer.peerId()):
+    await sleepAsync(chronos.milliseconds(10))
+
+  let start = Moment.now()
+  var connected = false
+  case dial
+  of ConnectPeer:
+    connected = await peer.peerManager.connectPeer(peer.peerManager.getPeer(nodeId))
+  of SwitchConnect:
+    try:
+      await peer.switch.connect(nodeId, known)
+      connected = true
+    except DialFailedError:
+      discard
+  echo "DIAL call=",
+    dial,
+    " dead=",
+    name,
+    " place=",
+    if deadFirst: "first" else: "last",
+    " same-order-at-the-peer=",
+    known == node.switch.peerInfo.addrs,
+    " connected=",
+    connected,
+    " ms=",
+    (Moment.now() - start).milliseconds</code></pre></li>
+<li id="c-run" data-cite="fcecin/fcecin.github.io@d0cc4f8a94e5bf8c2f62c36109d00a3c57cbbb78:notes/2026-12-22-tcp-address-with-no-reply-uses-the-dial-time/evidence/run.sh#L6-26"><a href="https://github.com/fcecin/fcecin.github.io/blob/d0cc4f8a94e5bf8c2f62c36109d00a3c57cbbb78/notes/2026-12-22-tcp-address-with-no-reply-uses-the-dial-time/evidence/run.sh#L6-L26">run.sh, lines 6 to 26</a>, at <code>d0cc4f8a</code> of <code>fcecin/fcecin.github.io</code><pre><code>commit=353432d5c992d6bfbaf067610a96e0aadb25bce9
+file=tests/test_dead_address_order.nim
+
+if [ "${RUN:-0}" != 1 ]; then
+  git clone https://github.com/logos-messaging/logos-delivery "$1"
+  git -C "$1" checkout "$commit"
+fi
+cd "$1"
+cp "$here/test_dead_address_order.nim" "$file"
+
+# This command builds the program. The test does nothing without DEAD_ADDRESS_RUN.
+make POSTGRES=1 test "$file"
+
+# The run has a network of its own. Its interface d0 drops each packet.
+DEAD_ADDRESS_RUN=1 unshare -rn bash -c '
+  ip link set lo up
+  ip link add d0 type dummy
+  ip addr add 10.99.0.1/24 dev d0
+  ip link set d0 up
+  exec "$0"' "build/$file.bin" |
+  sed 's/\x1b\[[0-9;]*m//g' | grep -aE '^DIAL|^\[Summary\]'</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

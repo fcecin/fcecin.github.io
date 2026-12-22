@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A peer uses its full dial time on a TCP address that gives no reply, so the order of the announced addresses decides if it connects</title>
+<meta name="description" content="A peer dials the addresses of a logos-delivery node one at a time, and they share one time limit. After a TCP address that gives no reply, connectPeer fails and does not connect to the good address.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A peer uses its full dial time on a TCP address that gives no reply, so the order of the announced addresses decides if it connects</h1>
+  <p class="meta">December 22, 2026. The cited lines of logos-delivery are at <code>353432d5</code>, the head of <code>master</code> on December 22, 2026. The cited lines of libp2p are at <code>7a92a5b1</code>, the commit of version 2.5.2 that logos-delivery locks. <span data-verified-commit="353432d5c992d6bfbaf067610a96e0aadb25bce9" data-verified-date="2026-12-22">On December 22, 2026, the statements of this page were compared with <code>353432d5</code>, the head of <code>master</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property">{{include property.html}}</p>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A node announces a good address and an address that does not work. Does the order of the two have an effect on its peers?</p>
+<p data-b="none">What the next worker does with the answer:</p>
+<ul data-b="none">
+  <li>In an address mapper, keep the order of the input. When the mapper adds an address that is possibly dead, put it at the end of the list.</li>
+  <li>Do not put a private address before a public address or before an address through a relay node.</li>
+  <li>When <code>connectPeer</code> fails for a node with a good address, examine the addresses before that address.</li>
+  <li>In a test of a mapper, compare the complete list with its order. A test that only looks for an address in the list does not find this fault.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">logos-delivery is a node program that sends messages through a network of nodes. libp2p is the library of network protocols that it uses. The switch is the main object of libp2p in a node. In this note, the node is the program that announces the addresses, and the peer is another node that dials them. To dial an address is to try to open a connection to it. The dial time of a peer is the time limit of a call that dials one node.</p>
+<p data-b="none">To announce an address is to tell the peers that they can dial it. The list <code>peerInfo.addrs</code> has the addresses that a node announces. An address mapper is a function that gets this list and returns a new one. An address policy is a rule that accepts or refuses an address. Identify is the protocol of libp2p in which two connected nodes tell each other their addresses.</p>
+<p data-b="none">A good address accepts the connection, and a dead address gives no connection. There are two types of dead addresses. An address gives no reply when the network drops each packet to it, for example at a firewall. An address refuses the connection when the computer is there and no program listens at the port.</p>
+<p data-b="none">A private address is an address of a local network, and a node in a different network cannot dial it. A node behind a NAT has a private address, because a router connects its local network to the Internet. A relay node has a public address and passes data to such a node. Thus, the node also has an address through the relay node.</p>
+<p data-b="none">The peer manager is the part of logos-delivery that selects peers and connects to them. <code>connectPeer</code> is its function that connects to one peer. <code>switch.connect</code> is the function of libp2p that <code>connectPeer</code> calls. The dialer is the object that dials for these functions, and the ranking of the dials is one of its settings.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p>{{r c-mapper c-update|A node with no fixed list of announced addresses gives its addresses to each mapper in turn. The list that the last mapper returns becomes <code>peerInfo.addrs</code>, without the addresses that the address policy refuses.}} {{r c-mapper|A fixed list takes the place of that result, and the address policy also applies to it.}} {{r c-identify|The Identify message has the list of <code>peerInfo.addrs</code>, up to a maximum number of addresses.}} {{r c-store|The peer stores the list that it gets, up to a maximum number of addresses and without the addresses that its policy refuses.}} {{m d-dials|Before each dial of the run, the peer had the addresses in the same order as the node.}}</p>
+<p>{{r c-order|The function <code>dialInOrder</code> of libp2p dials the first address, and it dials the next one only when that dial ends with no connection.}} {{r c-mode c-default|libp2p uses this function when the ranking of the dials is off, which is the default value.}} {{r c-mode|When the ranking is on, libp2p uses a different function.}} {{r c-install|logos-delivery makes its dialer with no value for the ranking.}}</p>
+<p>{{r c-budget|The addresses of a node share one time limit, and libp2p gives the dial of one address no limit of its own.}} {{r c-dial|Thus, the dial of one address can use all the time that is left.}} {{r c-budget c-default|The default limit of libp2p for all the addresses of a node is 30 s.}} {{r c-limit c-signature c-connect|<code>connectPeer</code> has a default limit of 10 s for the full call of <code>switch.connect</code>, which gets all the addresses of the node.}} {{m d-dials|In the run, each call ended at its limit when the first address gave no reply. An address that refuses the connection cost almost no time.}}</p>
+</section>
+
+<section>
+<h2>Two exceptions</h2>
+<ul>
+  <li>{{r c-sort c-dialer-connect|For a node with QUIC addresses and other addresses, the dialer of logos-delivery puts one QUIC address first. It drops the other QUIC addresses.}} {{r c-quic c-bound c-install c-budget|An outbound QUIC dial has a limit of 3 s, and a dial with a different transport has no limit of its own.}} {{i|So a QUIC address that gives no reply uses only a part of the time of <code>connectPeer</code>.}}</li>
+  <li>{{r c-getpeer|The function <code>getPeer</code> of the peer store puts the address of the last outbound connection to a node before its other addresses.}} {{i|When the peer manager gets a node from this function, the announced order applies only after that address.}}</li>
+</ul>
+</section>
+
+<section>
+<h2>The belief that is wrong</h2>
+<p data-b="none">The belief was that a dead address in the list only costs some time, because the peer then dials the next address.</p>
+<p>{{m d-dials|In the run, this was correct only for the address that refuses the connection.}} {{r c-quic|The comment of the QUIC limit says that libp2p moves on to the next address after the limit. It also says that a QUIC address that gives no reply would use the full dial time of the peer manager without this limit.}} {{m d-dials|In the run, a TCP address that gives no reply used that full time.}}</p>
+<p>{{i|A node behind a NAT shows the effect. It can have a private address and an address through a relay node. A peer in a different network can use only the address through the relay node. If the private address comes first and gives no reply, that peer does not connect.}}</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{r c-test|The test starts two nodes for each dial. A mapper of the node adds a dead address before or after its good address. The node connects to the peer, so that Identify gives the list to the peer. Then the node disconnects, and the peer dials the node.}} {{r c-run|The script clones logos-delivery, adds the test and runs it in a network of its own, in which one interface drops each packet.}}</p>
+<div class="scroll">
+<table id="d-dials" data-b="measured">
+  <caption>Dials to a node with one dead address and one good address, at <code>353432d5</code></caption>
+  <thead><tr><th>Call</th><th>The dead address</th><th>Its place in the list</th><th>The peer had the same order</th><th>The peer connected</th><th>Time of the call</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none"><a href="evidence/results.table.txt">results.table.txt</a> has the lines of the run.</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The dials of the run use TCP only. The note did not measure a dead QUIC address.</li>
+  <li>The list of the peer comes from Identify. A peer can also get it from a record of a discovery service, and the note did not test the order in those records.</li>
+  <li>The note did not measure a dial with the ranking of the dials, which logos-delivery does not use.</li>
+  <li>No run used a NAT or a relay node.</li>
+  <li>The run used Linux, which tries a TCP connection for longer than these limits. A system that stops earlier leaves time for the next address, and the note did not measure that.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Use Linux with the program <code>unshare</code> from util-linux and the program <code>ip</code> from iproute2. The script makes a network namespace, and it needs no root account.</li>
+  <li>Get the programs that the readme of logos-delivery names as prerequisites, and the library <code>libpq</code> of PostgreSQL.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/test_dead_address_order.nim">test_dead_address_order.nim</a> to one directory, and make the script executable.</li>
+  <li>Run <code>./run.sh DIR</code>, with the name of a new directory as DIR. The script clones logos-delivery, builds the test and runs it one time.</li>
+</ol>
+<p>{{m d-dials|The table is from a run of these steps in a new clone, on December 22, 2026.}}</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-mapper vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/peerinfo.nim:115-140}}
+{{cite c-update vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/peerinfo.nim:153-156}}
+{{cite c-identify vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/identify.nim:103-105}}
+{{cite c-store vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/peerstore.nim:514-519}}
+{{cite c-order vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/dialer.nim:358-386}}
+{{cite c-mode vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/dialer.nim:438-446}}
+{{cite c-default vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/dialer.nim:824-835}}
+{{cite c-budget vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/dialer.nim:43-47}}
+{{cite c-dial vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/dialer.nim:117-120}}
+{{cite c-install logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/delivery_dialer.nim:79-93}}
+{{cite c-limit logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/peer_manager/peer_manager.nim:63}}
+{{cite c-signature logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/peer_manager/peer_manager.nim:420-425}}
+{{cite c-connect logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/peer_manager/peer_manager.nim:446-457}}
+{{cite c-quic logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/delivery_dialer.nim:18-21}}
+{{cite c-sort logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/delivery_dialer.nim:26-33}}
+{{cite c-bound logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/delivery_dialer.nim:47-63}}
+{{cite c-dialer-connect logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/delivery_dialer.nim:131-142}}
+{{cite c-getpeer logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/peer_manager/waku_peer_store.nim:70-78}}
+{{cite c-test fcecin/fcecin.github.io@d0cc4f8a94e5bf8c2f62c36109d00a3c57cbbb78:notes/2026-12-22-tcp-address-with-no-reply-uses-the-dial-time/evidence/test_dead_address_order.nim:12-73}}
+{{cite c-run fcecin/fcecin.github.io@d0cc4f8a94e5bf8c2f62c36109d00a3c57cbbb78:notes/2026-12-22-tcp-address-with-no-reply-uses-the-dial-time/evidence/run.sh:6-26}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>
