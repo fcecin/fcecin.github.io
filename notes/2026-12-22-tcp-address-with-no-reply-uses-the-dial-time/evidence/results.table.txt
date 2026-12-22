@@ -1,0 +1,9 @@
+DIAL call=switch.connect dead=refused place=last same-order-at-the-peer=true connected=true ms=52
+DIAL call=switch.connect dead=no-reply place=last same-order-at-the-peer=true connected=true ms=45
+DIAL call=connectPeer dead=no-reply place=last same-order-at-the-peer=true connected=true ms=49
+DIAL call=connectPeer dead=refused place=last same-order-at-the-peer=true connected=true ms=47
+DIAL call=switch.connect dead=refused place=first same-order-at-the-peer=true connected=true ms=50
+DIAL call=connectPeer dead=refused place=first same-order-at-the-peer=true connected=true ms=46
+DIAL call=connectPeer dead=no-reply place=first same-order-at-the-peer=true connected=false ms=10004
+DIAL call=switch.connect dead=no-reply place=first same-order-at-the-peer=true connected=false ms=30002
+[Summary] 1 tests run (30.3s): 1 OK, 0 FAILED, 0 SKIPPED
