@@ -1,0 +1,9 @@
+CASE original [Summary] 1 tests run (0.01s): 1 OK, 0 FAILED, 0 SKIPPED
+CASE no-wait SELF_RECORD ms=0 is-the-signed-advert=false services=
+CASE no-wait [Summary] 1 tests run (0.00s): 1 OK, 0 FAILED, 0 SKIPPED
+CASE wait-1000-ms SELF_RECORD ms=0 is-the-signed-advert=false services=
+CASE wait-1000-ms SELF_RECORD ms=1 is-the-signed-advert=true services=/logos/delivery,/mix/1.0.0
+CASE wait-1000-ms test_node_advertising.nim(278, 15): Check failed: delivery notin node.publishedServices()
+CASE wait-1000-ms test_node_advertising.nim(284, 13): Check failed: evaluateMixHopEligibility(node.publishedServices().mapIt(
+CASE wait-1000-ms test_node_advertising.nim(285, 36): Check failed: node.publishedServices().allIt(it.id != MixProtocolID)
+CASE wait-1000-ms [Summary] 1 tests run (1.01s): 0 OK, 1 FAILED, 0 SKIPPED

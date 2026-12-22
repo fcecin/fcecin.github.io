@@ -1,0 +1,36 @@
+--- a/tests/waku_kademlia/test_node_advertising.nim
++++ b/tests/waku_kademlia/test_node_advertising.nim
+@@ -1,6 +1,6 @@
+ {.used.}
+ 
+-import std/[json, net, sequtils, sets, strutils, tables]
++import std/[algorithm, json, net, os, sequtils, sets, strutils, tables]
+ import testutils/unittests, chronos, results
+ import mix_rln_spam_protection/module_api
+ import libp2p/extended_peer_record
+@@ -255,6 +255,25 @@
+     node.switch.peerInfo.notifyObservers()
+     checkUntilTimeout:
+       node.publishedRecord().isSome()
++    ## Prints each change of the record in the table for SELF_RECORD_WAIT_MS.
++    ## With 0, no `await` comes between the condition above and the check below.
++    let
++      start = Moment.now()
++      wait = chronos.milliseconds(parseInt(getEnv("SELF_RECORD_WAIT_MS", "0")))
++    var last = ""
++    while true:
++      let
++        elapsed = Moment.now() - start
++        entry = node.wakuKademlia.protocol.dataTable.get(node.selfRecordKey()).get()
++        line =
++          "is-the-signed-advert=" & $(entry.value.toBytes() == advert.bytes) &
++          " services=" & node.publishedServices().mapIt(it.id).sorted().join(",")
++      if line != last:
++        echo "SELF_RECORD ms=", elapsed.milliseconds, " ", line
++        last = line
++      if elapsed >= wait:
++        break
++      await sleepAsync(1.milliseconds)
+     check:
+       delivery notin node.publishedServices()
+       evaluateMixHopEligibility(
