@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The DHT record of an advertising logos-delivery node is the advert that the node signed</title>
+<meta name="description" content="After a logos-delivery node advertises itself, the Kademlia record under its peer ID is the advert that the node signed, with its delivery service and its Mix key. A test of master states the opposite, and it passes because it reads the record too early.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>The DHT record of an advertising logos-delivery node is the advert that the node signed</h1>
+  <p class="meta">December 22, 2026. The cited lines of logos-delivery are at <code>353432d5</code>, the head of <code>master</code> on December 22, 2026. The cited lines of libp2p are at <code>7a92a5b1</code>, the commit of version 2.5.2 that logos-delivery locks. <span data-verified-commit="353432d5c992d6bfbaf067610a96e0aadb25bce9" data-verified-date="2026-12-22">On December 22, 2026, the statements of this page were compared with <code>353432d5</code>, the head of <code>master</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property">{{include property.html}}</p>
+
+<p class="result">{{r c-publish|libp2p publishes the adverts that a caller signed, and it adds its own record only when no such advert has the peer ID of the node as its signer.}} {{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">Which record does the DHT have under the peer ID of a logos-delivery node that advertises itself?</p>
+<p data-b="none">What the next worker does with the answer:</p>
+<ul data-b="none">
+  <li>To change what this record says about a node, change the parts of the advert that the node signs.</li>
+  <li>Keep a value out of the advert when it must not be public under the peer ID of the node.</li>
+  <li>In a test of this record, wait until the record in the table has the bytes of the signed advert, and only then examine its content.</li>
+  <li>Do not use these two comments as a description of this record: the one of the test “the self record of a mix node lists no mix key”, and the one at the top of <code>signed_service_record.nim</code>.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">logos-delivery is a node program that sends messages through a network of nodes. libp2p is the library of network protocols that it uses. So in a comment of libp2p, the caller is logos-delivery. The peer ID is the name of a node, and it comes from the key pair of the node.</p>
+<p data-b="none">The DHT is a set of records that the nodes share through Kademlia, a protocol of libp2p. Each node keeps some of the records in its own table. A record is a signed message with the peer ID, the addresses and the services of a node, and the code of libp2p names it XPR. An advert is a record that a node also registers at other nodes, so that they can find the node by one of its services.</p>
+<p data-b="none">The own record is the one that libp2p builds from its own state. The signed advert is the one that the code of logos-delivery builds and signs. The publish loop is the task of libp2p that puts records in the DHT. The Kademlia host is the object of logos-delivery that runs Kademlia. One host is in the process of the node. The other host is a plugin that uses the libp2p node of another module.</p>
+<p data-b="none">Mix is the protocol that sends a message through several nodes, so that no single node knows both its sender and its receiver. The Mix key of a node is the public key that a sender needs to send a message through that node. In an advert, it is the data of the service <code>/mix/1.0.0</code>. A node has a service role when it serves other nodes, for example with the relay of messages or with a store of messages. The delivery service is the entry of the advert that gives these roles.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p>{{r c-start|A node with a service role gives its delivery service as a part of its advert, and then it starts to advertise.}} {{r c-hop c-mix|While the node can act as a Mix node, the code adds its Mix key to the same advert, as one more service.}} {{r c-key c-svc|The node advertises one record, under the key of the delivery service.}} {{r c-sign|The node makes this record, signs it with the private key of its switch, which is the main object of libp2p in the node, and gives it to the Kademlia host.}} {{r c-add|The host gives the bytes of the record to libp2p.}} {{r c-call c-signer c-provided|libp2p keeps the bytes with the peer ID of their signer, and then it starts the publish loop again.}}</p>
+<p>{{r c-publish|The publish loop first takes the signed adverts of callers. When one of them has the peer ID of the node as its signer, the function returns before it adds the own record.}} {{r c-put|The loop puts each of these records in the DHT, at the key of the peer ID of its signer.}} {{r c-putvalue c-best c-selector c-select|The table of a node takes a new valid record in the place of an old one, except when the old one has a higher sequence number. This number is a field of the record.}} {{r c-build c-seq c-own|In both records, the sequence number is the time of the record in seconds.}} {{i|The signed advert is not older than the own record that came before it, so it replaces the own record.}}</p>
+<p>{{r c-own|The services of the own record come from the set <code>services</code> of the service discovery object of libp2p.}} {{i|So a change of that set does not change the record in the DHT while the node has a signed advert.}}</p>
+</section>
+
+<section>
+<h2>The belief that is wrong</h2>
+<p data-b="none">Two comments describe the record under the peer ID of the node in a wrong way, and a third one is easy to read in the wrong way.</p>
+<ul>
+  <li>{{r c-belief|The test “the self record of a mix node lists no mix key” names it the self record. The comment of the test says that an advert that a caller signed does not get into that record with libp2p 2.5.}}</li>
+  <li>{{r c-header|The comment at the top of <code>signed_service_record.nim</code> says that the Kademlia host in the process never needs the signed record, because libp2p builds one.}} {{r c-sign|The code for that host makes and signs the record for each advert.}}</li>
+  <li>{{r c-never|In libp2p, the comment of the function that takes the advert says that the advert never enters the own record of the node.}} {{i|This is correct, but while the node has a signed advert, the own record is not the record in the DHT.}}</li>
+</ul>
+<p>{{r c-table|The helper procs of the test read the record that the table of the node has under its peer ID.}} {{r c-check|The test waits until there is any such record, and then it examines the services of that record.}} {{r c-after|After the node gives the advert to libp2p, the new publish loop first waits for the end of the loop before it.}} {{i|So the signed advert gets into the table only after the call that gives the advert returns, and a test that does not wait for it reads the own record.}} {{include why.html}}</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{r c-patch|The patch of this note adds a loop to the test, directly before the check of the record. The loop reads the record in the table of the node each millisecond, compares its bytes with the signed advert, and prints each change. The length of the wait comes from a variable of the environment.}} {{r c-check|The signed advert in this comparison is the one that libp2p keeps for the delivery service.}} {{r c-run|The script clones logos-delivery. Then it runs the test of master with no change, with the patch and a wait of 0 ms, and with the patch and a wait of 1000 ms.}}</p>
+<div class="scroll">
+<table id="d-cases" data-b="measured">
+  <caption>The record under the peer ID of the node, at <code>353432d5</code></caption>
+  <thead><tr><th>Run</th><th>Time after the wait of the test</th><th>The record is the signed advert</th><th>Services of the record</th><th>Result of the test</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none"><a href="evidence/results.table.txt">results.table.txt</a> has the lines of the runs.</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The run has one node, so it shows the table of the node itself. Another node can have the own record from the time before the first advert. The note does not say how long the other node keeps that record.</li>
+  <li>The node of the run has the Kademlia host in its own process. The note does not say what the plugin publishes.</li>
+  <li>The node of the run has a service role and can act as a Mix node. No run used a node that advertises nothing, and no run removed the advert of a node.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get the programs that the readme of logos-delivery names as prerequisites.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/wait-before-the-check.patch">wait-before-the-check.patch</a> to one directory, and make the script executable.</li>
+  <li>Run <code>./run.sh DIR</code>, with the name of a new directory as DIR. The script clones logos-delivery, builds the test and runs it three times.</li>
+</ol>
+<p>{{m d-cases|On December 22, 2026, these steps ran in a new clone.}}</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-start logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/waku.nim:652-662}}
+{{cite c-hop logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/node/waku_node.nim:840-854}}
+{{cite c-mix logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/discovery/self_advertisement.nim:66-92}}
+{{cite c-key logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/discovery/self_advertisement.nim:158}}
+{{cite c-svc logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/discovery/self_advertisement.nim:33}}
+{{cite c-sign logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/discovery/service_discovery.nim:116-146}}
+{{cite c-add logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/discovery/waku_kademlia.nim:359-374}}
+{{cite c-call vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/service_discovery/advertiser.nim:599-604}}
+{{cite c-signer vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/service_discovery/advertiser.nim:525-529}}
+{{cite c-provided vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/service_discovery/advertiser.nim:557-574}}
+{{cite c-publish vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/service_discovery/advertiser.nim:425-447}}
+{{cite c-put vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/service_discovery/advertiser.nim:449-472}}
+{{cite c-putvalue vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/kademlia/put.nim:88-100}}
+{{cite c-best vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/kademlia/put.nim:14-21}}
+{{cite c-selector vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/service_discovery.nim:85-88}}
+{{cite c-select vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/service_discovery/types.nim:275-297}}
+{{cite c-build logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/discovery/signed_service_record.nim:35-44}}
+{{cite c-seq vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/extended_peer_record.nim:45-57}}
+{{cite c-own vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/service_discovery/types.nim:299-315}}
+{{cite c-belief logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:tests/waku_kademlia/test_node_advertising.nim:211-215}}
+{{cite c-header logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:logos_delivery/waku/discovery/signed_service_record.nim:3-9}}
+{{cite c-never vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/service_discovery/advertiser.nim:509-515}}
+{{cite c-table logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:tests/waku_kademlia/test_node_advertising.nim:35-51}}
+{{cite c-check logos-messaging/logos-delivery@353432d5c992d6bfbaf067610a96e0aadb25bce9:tests/waku_kademlia/test_node_advertising.nim:247-266}}
+{{cite c-after vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/service_discovery/advertiser.nim:474-487}}
+{{cite c-patch fcecin/fcecin.github.io@cd7846e87c5a395e8514e52e7ede9cc8ef37633a:notes/2026-12-22-self-record-is-the-signed-advert/evidence/wait-before-the-check.patch:11-36}}
+{{cite c-run fcecin/fcecin.github.io@cd7846e87c5a395e8514e52e7ede9cc8ef37633a:notes/2026-12-22-self-record-is-the-signed-advert/evidence/run.sh:5-28}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>
