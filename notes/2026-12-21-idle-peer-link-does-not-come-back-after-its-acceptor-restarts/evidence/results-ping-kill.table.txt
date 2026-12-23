@@ -1,0 +1,6 @@
+VERSION|5c9ba90970bb72e27be2cd3429448aeea4246c7e
+SIGNAL|KILL
+ROLES|b|a
+PEERLINK|first-link|0|1|1|15.1|up|up
+PEERLINK|acceptor-restarts|90|1|1|29.9|up|up
+PEERLINK|dialer-restarts|90|1|1|15.0|up|up

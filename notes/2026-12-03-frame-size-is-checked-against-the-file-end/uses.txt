@@ -1,0 +1,2 @@
+# Each line: the date, the commit of the code, the result, and the work that read the note.
+2026-12-23	2728836	still true	A hunt for bugs in logkv read this note before it changed the load of a log. A reader still compares the size of a frame with the end of the file.

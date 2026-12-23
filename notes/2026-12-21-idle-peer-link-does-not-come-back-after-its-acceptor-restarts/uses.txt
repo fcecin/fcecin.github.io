@@ -1,0 +1,2 @@
+# Each line: the date, the commit of the code, the result, and the work that read the note.
+2026-12-23	5c9ba90	wrong	A hunt for bugs in CES read this note. Since 4c87628, each server sends a ping on a quiet channel, so the note has a correction of December 23, 2026.

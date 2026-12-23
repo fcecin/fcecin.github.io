@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# peerlink_restart.sh CES WORK [WAIT] [PORT]: two local CES servers with one /ces/peer/1 link.
+# peerlink_restart.sh CES WORK [WAIT] [PORT] [SIGNAL]: two local CES servers with one /ces/peer/1 link.
 # CES is the `ces` binary of a build. WORK is a directory that does not exist. WAIT is the time in
 # seconds that the script waits after each restart (default 300). PORT is the first port on
-# 127.0.0.1 (default 54910). Server `a` uses PORT (UDP), PORT+1 (UDP) and PORT+2 (TCP, its
-# dashboard). Server `b` uses PORT+10, PORT+11 and PORT+12. The script needs curl.
+# 127.0.0.1 (default 54910). SIGNAL is the signal that stops a server (default TERM). With KILL, a
+# server has no time to tell its peer that it stops. Server `a` uses PORT (UDP), PORT+1 (UDP) and
+# PORT+2 (TCP, its dashboard). Server `b` uses PORT+10, PORT+11 and PORT+12. The script needs curl.
 #
 # The script starts the two servers, which have each other as a peer, and waits for the link. The
 # dialer is the server whose log line of the link has `outbound=true`. Then the script restarts
@@ -16,12 +17,13 @@
 #
 # Output lines:
 #   VERSION|the version that the servers log
+#   SIGNAL|the signal that stops a server
 #   ROLES|the server that dials|the server that accepts
 #   PEERLINK|case|WAIT|lines of the new process|new lines of the other process|seconds from the
 #            start of the new process to its first line|rpcLink of the new process|rpcLink of the
 #            other process
 set -euo pipefail
-CES="$(readlink -f "$1")"; WORK="$2"; WAIT="${3:-300}"; PORT="${4:-54910}"
+CES="$(readlink -f "$1")"; WORK="$2"; WAIT="${3:-300}"; PORT="${4:-54910}"; SIGNAL="${5:-TERM}"
 test -x "$CES"
 test ! -e "$WORK"
 mkdir -p "$WORK"
@@ -82,7 +84,7 @@ start() {  # name
   PID[$1]=$!
 }
 stop() {  # name
-  kill -TERM "${PID[$1]}"
+  kill -"$SIGNAL" "${PID[$1]}"
   wait "${PID[$1]}" 2>/dev/null || true
 }
 plain() { sed 's/\x1b\[[0-9;]*m//g' "$WORK/$1/run${RUN[$1]}.log"; }
@@ -116,6 +118,7 @@ if plain a | grep 'peer-link up' | grep -q 'outbound=true'; then DIALER=a; ACCEP
 plain "$DIALER" | grep 'peer-link up' | grep -q 'outbound=true'
 plain "$ACCEPTOR" | grep 'peer-link up' | grep -q 'outbound=false'
 echo "VERSION|$(plain a | grep -oE 'version=[0-9a-f]+' | head -n 1 | cut -d= -f2)"
+echo "SIGNAL|$SIGNAL"
 echo "ROLES|$DIALER|$ACCEPTOR"
 echo "PEERLINK|first-link|0|$(ups "$DIALER")|$(ups "$ACCEPTOR")|$(first_up "$DIALER")|$(rpclink "$DIALER")|$(rpclink "$ACCEPTOR")"
 

@@ -1,0 +1,2 @@
+# Each line: the date, the commit of the code, the result, and the work that read the note.
+2026-12-23	2728836	still true	A hunt for bugs in logkv read this note before it changed the fork save. A store still reaps only its own children.

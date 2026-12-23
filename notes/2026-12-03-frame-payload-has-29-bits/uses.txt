@@ -1,0 +1,2 @@
+# Each line: the date, the commit of the code, the result, and the work that read the note.
+2026-12-23	2728836	wrong	A hunt for bugs in logkv changed the order of two steps of load(), so the note has a correction of December 23, 2026.
