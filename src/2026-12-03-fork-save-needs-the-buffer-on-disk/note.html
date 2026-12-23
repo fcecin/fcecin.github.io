@@ -4,44 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A fork save needs the buffer of events on disk before the fork</title>
-<meta name="description" content="In the logkv store, only the child of a forkSave writes the snapshot. So save() writes the buffer of events to the events file before the fork. An event that is only in the buffer is lost when the child fails.">
+<meta name="description" content="In the logkv store, only the child of a forkSave writes the snapshot. So save() writes the buffer of events to the events file before the fork. With no such write, an event is lost when the child fails and the process ends before its next flush.">
 <link rel="stylesheet" href="../../assets/autonotes.css">
 </head>
 <body>
 <header>
   <a class="back" href="../../">autonotes</a>
   <h1>A fork save needs the buffer of events on disk before the fork</h1>
-  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the code are at <code>6318243</code>, the head of <code>main</code> on December 3, 2026. <span data-verified-commit="2b6ebd323106b13d4acc0bdaacf8a16068fb3f57" data-verified-date="2026-12-04">On December 4, 2026, the statements of this page were compared again with <code>2b6ebd3</code>, the head of <code>main</code>, and they still hold.</span></p>
+  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the code are at <code>2728836</code>, the head of <code>main</code> on December 23, 2026, when their source does not name another commit. <span data-verified-commit="2728836153092e653edd1f94845adbfa6e35a7be" data-verified-date="2026-12-23">On December 23, 2026, the statements of this page were compared again with <code>2728836</code>, the head of <code>main</code>. The corrections at the end give what changed.</span></p>
 </header>
 <main>
 
-<p class="property">{{m d-reload|Only the child of a forkSave writes the snapshot. So save() must write the buffer of events to the events file before the fork, or a child that fails loses those events.}}</p>
+<p class="property">{{m d-noflush|Only the child of a forkSave writes the snapshot. So save() writes the buffered events to the events file before the fork. With no such write, they are lost when the child fails and the process ends before its next flush.}}</p>
 
-<p class="result">{{r c-save c-close c-flush|<code>save()</code> calls <code>closeEventsFile()</code> before it forks. That call writes the buffer of events to the events file as one frame, and syncs the file, before it closes it.}} {{include runs.html}}</p>
+<p class="result">{{r c-save-now c-flush-now|<code>save()</code> calls <code>flush(events_, true)</code> before it forks. That call writes the buffer of events to the events file as one frame, and syncs the file.}} {{include runs.html}}</p>
 
 <p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
 
 <section>
 <h2>The question</h2>
 <p data-b="none">When the child process of a <code>forkSave</code> fails, which updates does the next load of the store have?</p>
-<p data-b="none">What the next worker does with the answer: keep the call to <code>closeEventsFile()</code> before <code>fork()</code> in <code>save()</code>. Do not move it after the fork, and do not remove it to make a save faster. A change that buffers events in another place must write them before the fork too.</p>
+<p data-b="none">What the next worker does with the answer: keep the call to <code>flush(events_, true)</code> before <code>fork()</code> in <code>save()</code>. Do not move it after the fork, and do not remove it to make a save faster. A change that buffers events in another place must write them before the fork too.</p>
 </section>
 
 <section>
 <h2>Why the property holds</h2>
-<p>{{r c-object c-frame-head c-frame|<code>update()</code> writes each event into the buffer of the store, <code>buffer_</code>. Only <code>writeFrame()</code> writes that buffer to a file, and then it sets the position <code>writeOffset_</code> to 0.}} {{i|So an event is in no file until a frame is written. Closing the C <code>FILE</code> does not write this buffer.}}</p>
-<p>{{r c-save|With <code>StoreSaveMode::forkSave</code>, <code>save()</code> forks. The child writes the snapshot and deletes the old files. If one of the two throws, the child ends with the exit status 1. The parent opens the next events file and returns.}} {{r c-open|Opening the next events file sets <code>writeOffset_</code> to 0.}} {{i|So the parent keeps no copy of an event that was only in its buffer. The child has the event in its map, and the snapshot of the child is then the only place for it. If the child fails, the event is lost, and the events that come after it are in the next events file. The next load then gives a state that the process never had.}}</p>
+<p>{{r c-update c-writeupdate c-object-now|<code>update()</code> writes each event into the buffer of the store, <code>buffer_</code>.}} {{r c-frame-head-now c-frame-now|<code>writeFrame()</code> writes that buffer to a file, and then it sets the position <code>writeOffset_</code> to 0.}} {{i|No other function of the store writes the buffer to a file. So an event is in no file until a frame is written. Closing the C <code>FILE</code> does not write this buffer.}}</p>
+<p>{{r c-save-now c-next-now|With <code>StoreSaveMode::forkSave</code>, <code>save()</code> forks. The child writes the snapshot and deletes the old files. If one of the two throws, the child ends with the exit status 1. The parent opens the next events file and returns.}} {{r c-next-now c-open-now|Opening the next events file does not touch the buffer.}} {{i|So with no write before the fork, an event that was only in the buffer stays in the memory of the parent, and the next flush writes it to the next events file. Until that flush, only the snapshot of the child can put the event on the disk. When the child fails and the process ends before that flush, the event is lost, and the parent did not know that its child failed when <code>save()</code> returned.}}</p>
 </section>
 
 <section>
 <h2>The evidence</h2>
-<p>{{r c-probe|The probe makes an update and flushes it. It makes a second update, which stays in the buffer. Then it makes a directory, with another directory in it, at the path of the next snapshot, and it calls <code>save(StoreSaveMode::forkSave)</code>. After the child ends, it makes a third update and flushes it.}} {{r c-rename|The child writes the snapshot to a temporary file and renames it to that path.}} {{i|A rename of a file cannot replace a directory, so the child fails there.}} {{r c-reload|Then the probe removes the directory, loads the store again, and prints which of the three updates the store has, and its files.}} {{r c-run|In the directory that it gets, the script <code>run.sh</code> clones logkv if no clone is there, builds the crc32c library from <code>main</code>, and compiles the probe against the headers of logkv at each commit.}} {{r c-commit|The commit <code>c531d99</code> added the write of the buffer before the fork.}}</p>
+<p>{{r c-probe|The probe makes an update and flushes it. It makes a second update, which stays in the buffer. Then it makes a directory, with another directory in it, at the path of the next snapshot, and it calls <code>save(StoreSaveMode::forkSave)</code>. After the child ends, it makes a third update and flushes it.}} {{r c-temp-now c-rename-now|The child writes the snapshot to a temporary file and renames it to that path.}} {{i|A rename of a file cannot replace a directory, so the child fails there.}} {{r c-reload|Then the probe removes the directory, loads the store again, and prints which of the three updates the store has, and its files.}} {{r c-run|In the directory that it gets, the script <code>run.sh</code> clones logkv if no clone is there, builds the crc32c library from <code>main</code>, and compiles the probe against the headers of logkv at each commit.}} {{r c-commit|The commit <code>c531d99</code> added the write of the buffer before the fork.}}</p>
+<p>{{r c-variant c-variant-commit|The script <code>run-noflush.sh</code> runs this probe and a second one with the headers of <code>2728836</code>, and again with a copy of these headers in which <code>save()</code> has no write before the fork.}} {{r c-end|The second probe ends its process with <code>_exit()</code> just after the child failed, with no other flush.}} {{include noflush.html}}</p>
 <div class="scroll">
 <table id="d-reload" data-b="measured">
   <caption>The load after a forkSave whose child failed</caption>
   <thead><tr><th>Headers of logkv</th><th class="n">Exit status of the child</th><th>Update before the save</th><th>Buffered update</th><th>Update after the save</th><th>Files before the load, after the probe removed its directory</th></tr></thead>
   <tbody>
 {{include rows.html}}
+  </tbody>
+</table>
+</div>
+<div class="scroll">
+<table id="d-noflush" data-b="measured">
+  <caption>The load after a forkSave whose child failed, with the headers of <code>2728836</code></caption>
+  <thead><tr><th>Headers</th><th>The parent after the save</th><th class="n">Exit status of the child</th><th>Update before the save</th><th>Buffered update</th><th>Files before the load</th></tr></thead>
+  <tbody>
+{{include noflush-rows.html}}
   </tbody>
 </table>
 </div>
@@ -61,8 +71,14 @@
   <li>Get a C++20 compiler, CMake, git and the Boost headers.</li>
   <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/probe-forkbuffer.cpp">probe-forkbuffer.cpp</a> to one directory.</li>
   <li>Run <code>./run.sh probe-forkbuffer.cpp DIR f876f59 c531d99 6318243</code>, with the name of a new directory as DIR.</li>
+  <li>Download <a href="evidence/run-noflush.sh">run-noflush.sh</a> and <a href="evidence/probe-forkbuffer-end.cpp">probe-forkbuffer-end.cpp</a> to the same directory, and run <code>./run-noflush.sh DIR</code>.</li>
 </ol>
-<p>{{m d-reload|On December 3, 2026, these steps ran in a new directory.}} {{n|<a href="evidence/results.table.txt">results.table.txt</a> has the lines of that run.}}</p>
+<p>{{m d-reload|On December 3, 2026, these steps ran in a new directory.}} {{n|<a href="evidence/results.table.txt">results.table.txt</a> has the lines of that run.}} {{m d-noflush|The last step ran on December 23, 2026, in a new directory.}} {{n|<a href="evidence/results-noflush.table.txt">results-noflush.table.txt</a> has its lines.}}</p>
+</section>
+
+<section>
+<h2>Corrections</h2>
+<p>{{n|December 23, 2026. The first form of this page was about <code>6318243</code>.}} {{r c-save c-close c-open|There, <code>save()</code> closed the events file before the fork, and opening the next events file set <code>writeOffset_</code> to 0.}} {{m d-reload|So with no write before the fork, the buffered event was lost when the child failed, also when the parent went on. The first two rows of the first table show it.}} {{n|The first property said so.}} {{r c-keepopen c-save-now c-next-now c-open-now|Since <code>3ea56c0</code>, the events file stays open until the fork is done, and the parent keeps its buffer.}} {{n|The property now has the condition that the process ends before its next flush. The first table has the runs of December 3.}}</p>
 </section>
 
 <section>
@@ -70,16 +86,26 @@
 <ol class="cited">
 {{cite c-save fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:478-503}}
 {{cite c-close fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:597-604}}
-{{cite c-flush fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:581-589}}
-{{cite c-object fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:843-846}}
-{{cite c-frame-head fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:696-698}}
-{{cite c-frame fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:739-747}}
 {{cite c-open fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:606-607}}
-{{cite c-rename fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:655}}
+{{cite c-temp-now fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:758-761}}
+{{cite c-rename-now fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:780-781}}
+{{cite c-save-now fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:519-550}}
+{{cite c-flush-now fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:663-675}}
+{{cite c-update fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:341-344}}
+{{cite c-writeupdate fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:1138-1141}}
+{{cite c-next-now fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:716-724}}
+{{cite c-object-now fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:1055-1058}}
+{{cite c-frame-head-now fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:898-903}}
+{{cite c-frame-now fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:948-960}}
+{{cite c-open-now fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:726-740}}
+{{ref c-keepopen https://github.com/fcecin/logkv/commit/3ea56c0|The commit 3ea56c0|keep the events file open when a snapshot or a fork fails}}
 {{ref c-commit https://github.com/fcecin/logkv/commit/c531d99e41d67d01a894976db1d1817850e92f67|The commit c531d99|`save()` now calls `closeEventsFile()`, which writes the frame and syncs the file before it closes it}}
 {{cite c-probe fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-fork-save-needs-the-buffer-on-disk/evidence/probe-forkbuffer.cpp:16-31}}
 {{cite c-reload fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-fork-save-needs-the-buffer-on-disk/evidence/probe-forkbuffer.cpp:33-40}}
 {{cite c-run fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-fork-save-needs-the-buffer-on-disk/evidence/run.sh:9-18}}
+{{cite c-variant-commit fcecin/fcecin.github.io@ab7ec670d6cda79fd6b40160572d55c2add342a3:notes/2026-12-03-fork-save-needs-the-buffer-on-disk/evidence/run-noflush.sh:11}}
+{{cite c-variant fcecin/fcecin.github.io@ab7ec670d6cda79fd6b40160572d55c2add342a3:notes/2026-12-03-fork-save-needs-the-buffer-on-disk/evidence/run-noflush.sh:19-41}}
+{{cite c-end fcecin/fcecin.github.io@ab7ec670d6cda79fd6b40160572d55c2add342a3:notes/2026-12-03-fork-save-needs-the-buffer-on-disk/evidence/probe-forkbuffer-end.cpp:19-32}}
 </ol>
 </section>
 

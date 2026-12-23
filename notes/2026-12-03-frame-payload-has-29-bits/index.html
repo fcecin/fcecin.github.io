@@ -11,7 +11,7 @@
 <header>
   <a class="back" href="../../">autonotes</a>
   <h1>The size of a frame payload has 29 bits</h1>
-  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the code are at <code>6318243</code>, the head of <code>main</code> on December 3, 2026. <span data-verified-commit="2b6ebd323106b13d4acc0bdaacf8a16068fb3f57" data-verified-date="2026-12-04">On December 4, 2026, the statements of this page were compared again with <code>2b6ebd3</code>, the head of <code>main</code>, and they still hold.</span></p>
+  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the code are at <code>6318243</code>, the head of <code>main</code> on December 3, 2026. <span data-verified-commit="2728836153092e653edd1f94845adbfa6e35a7be" data-verified-date="2026-12-23">On December 23, 2026, the statements of this page were compared again with <code>2728836</code>, the head of <code>main</code>. The corrections at the end give what changed. The lines of the new statements are cited at that commit.</span></p>
 </header>
 <main>
 
@@ -31,12 +31,12 @@
 <section>
 <h2>Why the property holds</h2>
 <p><span data-b="read" data-c="c-header">The writer of a frame puts the low 5 bits of the payload size in the control byte, and the other bits in at most 3 extra bytes. For 3 extra bytes, it copies 3 bytes of a 4-byte value.<sup class="basis"><a href="#c-header">1</a></sup></span> <span data-b="inferred">So the header holds 29 bits of size. For a payload of 2<sup>29</sup> bytes or more, the bits above them are not in the header, and the header gives a wrong size, with no error.<sup class="basis">inferred</sup></span></p>
-<p><span data-b="read" data-c="c-remove c-resave">When <code>load()</code> cannot replay an events file, it deletes that file, and it writes a new snapshot of what it applied.<sup class="basis"><a href="#c-remove">7</a>, <a href="#c-resave">8</a></sup></span> <span data-b="inferred">A wrong size makes that frame and the frames after it unreadable. So with no limit, the large value and each later event of that file are lost at the next load, and the earlier events stay in the new snapshot.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-damaged c-resave-now c-delete-now">When <code>load()</code> cannot replay an events file, it writes a new snapshot of what it applied, and the save then deletes that file.<sup class="basis"><a href="#c-damaged">10</a>, <a href="#c-resave-now">11</a>, <a href="#c-delete-now">12</a></sup></span> <span data-b="inferred">A wrong size makes that frame and the frames after it unreadable. So with no limit, the large value and each later event of that file are lost at the next load, and the earlier events stay in the new snapshot.<sup class="basis">inferred</sup></span></p>
 </section>
 
 <section>
 <h2>The evidence</h2>
-<p><span data-b="read" data-c="c-probe">In a child process, the probe makes a store, calls <code>update()</code> with a value of 2<sup>29</sup> + 1000 bytes, and calls <code>flush()</code>. If the child ends normally, the probe loads the store again and prints if it has the key.<sup class="basis"><a href="#c-probe">10</a></sup></span> <span data-b="read" data-c="c-run">In the directory that it gets, the script <code>run.sh</code> clones logkv if no clone is there, builds the crc32c library from <code>main</code>, and compiles the probe against the headers of logkv at each commit. It writes the exit status of the probe and its first error line.<sup class="basis"><a href="#c-run">11</a></sup></span> <span data-b="read" data-c="c-grow-old">At the commit <code>d039666</code>, the buffer grew by doubling with no limit.<sup class="basis"><a href="#c-grow-old">9</a></sup></span></p>
+<p><span data-b="read" data-c="c-probe">In a child process, the probe makes a store, calls <code>update()</code> with a value of 2<sup>29</sup> + 1000 bytes, and calls <code>flush()</code>. If the child ends normally, the probe loads the store again and prints if it has the key.<sup class="basis"><a href="#c-probe">14</a></sup></span> <span data-b="read" data-c="c-run">In the directory that it gets, the script <code>run.sh</code> clones logkv if no clone is there, builds the crc32c library from <code>main</code>, and compiles the probe against the headers of logkv at each commit. It writes the exit status of the probe and its first error line.<sup class="basis"><a href="#c-run">15</a></sup></span> <span data-b="read" data-c="c-grow-old">At the commit <code>d039666</code>, the buffer grew by doubling with no limit.<sup class="basis"><a href="#c-grow-old">13</a></sup></span></p>
 <div class="scroll">
 <table id="d-big" data-b="measured">
   <caption>update() and flush() of a value of 2<sup>29</sup> + 1000 bytes, then a load</caption>
@@ -67,6 +67,11 @@
   <li>Run <code>./run.sh probe-bigvalue.cpp DIR d039666 d3e8311 6318243</code>, with the name of a new directory as DIR.</li>
 </ol>
 <p><span data-b="measured" data-d="d-big">On December 3, 2026, these steps ran in a new directory.<sup class="basis"><a href="#d-big">run</a></sup></span> <span data-b="none"><a href="evidence/results.table.txt">results.table.txt</a> has the lines of that run.</span></p>
+</section>
+
+<section>
+<h2>Corrections</h2>
+<p><span data-b="none">December 23, 2026. The first form of this page gave the two steps in the other order.</span> <span data-b="read" data-c="c-remove c-resave">At <code>6318243</code>, <code>load()</code> deleted an events file that it could not replay, and then it wrote the new snapshot.<sup class="basis"><a href="#c-remove">7</a>, <a href="#c-resave">8</a></sup></span> <span data-b="read" data-c="c-keepdamaged">Since <code>354f12d</code>, the file stays until the new snapshot is on the disk.<sup class="basis"><a href="#c-keepdamaged">9</a></sup></span></p>
 </section>
 
 <section>
@@ -134,6 +139,19 @@
 <li id="c-resave" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L464-466"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L464-L466">store.h, lines 464 to 466</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>    if (corrupted) {
       save(StoreSaveMode::syncSave);
     }</code></pre></li>
+<li id="c-keepdamaged" data-ref="https://github.com/fcecin/logkv/commit/354f12d"><a href="https://github.com/fcecin/logkv/commit/354f12d">The commit 354f12d</a>: <q>keep a damaged events file until its new snapshot is on the disk</q></li>
+<li id="c-damaged" data-cite="fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h#L493-497"><a href="https://github.com/fcecin/logkv/blob/2728836153092e653edd1f94845adbfa6e35a7be/include/logkv/store.h#L493-L497">store.h, lines 493 to 497</a>, at <code>27288361</code> of <code>fcecin/logkv</code><pre><code>        bool replayOk = replay(ef);
+        closeFile(ef);
+        if (!replayOk) {
+          corrupted = true;
+        }</code></pre></li>
+<li id="c-resave-now" data-cite="fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h#L505-507"><a href="https://github.com/fcecin/logkv/blob/2728836153092e653edd1f94845adbfa6e35a7be/include/logkv/store.h#L505-L507">store.h, lines 505 to 507</a>, at <code>27288361</code> of <code>fcecin/logkv</code><pre><code>    if (corrupted) {
+      save(StoreSaveMode::syncSave);
+    }</code></pre></li>
+<li id="c-delete-now" data-cite="fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h#L552-555"><a href="https://github.com/fcecin/logkv/blob/2728836153092e653edd1f94845adbfa6e35a7be/include/logkv/store.h#L552-L555">store.h, lines 552 to 555</a>, at <code>27288361</code> of <code>fcecin/logkv</code><pre><code>    writeSnapshot(snapshotTime);
+    nextEventsFile(snapshotTime);
+    if (mode == StoreSaveMode::syncSave) {
+      deleteOldSnapshotsAndEvents(dir_, snapshotTime);</code></pre></li>
 <li id="c-grow-old" data-cite="fcecin/logkv@d039666ab14e9b8112c3355525e6970148b48571:include/logkv/store.h#L816-830" data-history="1"><a href="https://github.com/fcecin/logkv/blob/d039666ab14e9b8112c3355525e6970148b48571/include/logkv/store.h#L816-L830">store.h, lines 816 to 830</a>, at <code>d039666a</code> of <code>fcecin/logkv</code><pre><code>  template &lt;typename T&gt; size_t writeObject(FILE* f, const T&amp; obj) {
     size_t avail = buffer_.size() - writeOffset_;
     size_t used =

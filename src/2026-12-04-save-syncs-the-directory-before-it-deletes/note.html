@@ -11,7 +11,7 @@
 <header>
   <a class="back" href="../../">autonotes</a>
   <h1>On Linux and macOS, a save syncs the directory before it deletes old files</h1>
-  <p class="meta">December 4, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the current code are at <code>2b6ebd3</code>, the head of <code>main</code>. <span data-verified-commit="2b6ebd323106b13d4acc0bdaacf8a16068fb3f57" data-verified-date="2026-12-04">On December 4, 2026, <code>2b6ebd3</code> was the head of <code>main</code>.</span></p>
+  <p class="meta">December 4, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the current code are at <code>2b6ebd3</code>, the head of <code>main</code>. <span data-verified-commit="2728836153092e653edd1f94845adbfa6e35a7be" data-verified-date="2026-12-23">On December 23, 2026, the statements of this page were compared again with <code>2728836</code>, the head of <code>main</code>. The corrections at the end give what changed. The lines of the new statements are cited at that commit.</span></p>
 </header>
 <main>
 
@@ -31,7 +31,7 @@
 <h2>Why the property holds</h2>
 <p>{{r c-modes c-ws c-rename c-order|The save modes are <code>asyncClear</code>, <code>syncSave</code> and <code>forkSave</code>. The function <code>writeSnapshot()</code> renames the new snapshot and then syncs the directory. In the child of <code>forkSave</code> and in <code>syncSave</code>, the deletion of the old files comes after that function returns, and in the other mode, <code>asyncClear</code>, the thread that deletes them starts after that return.}}</p>
 <p>{{i|A rename and a deletion change the names of a directory, and an fsync of a file does not make them durable. Until something syncs the directory, a file system can write such changes to the disk in any order.}} {{r c-old-ws c-old|At <code>5e83fe6</code>, the rename was the last step of <code>writeSnapshot()</code>, with no sync after it.}} {{i|So in a power loss, the deletion of the old events file could reach the disk while the rename did not. The directory then had no snapshot and no old events file, and the change that the program had flushed with <code>flush(true)</code> was lost.}}</p>
-<p>{{r c-dir|The sync of the directory opens the directory and syncs it on each system but Windows, and on Windows it does nothing. When the directory does not open, it does nothing either, and the save goes on to the deletion.}} {{r c-fd|The result of <code>fsync()</code> is not examined.}} {{i|NTFS writes its changes of names in order, so a later deletion cannot reach the disk before an earlier rename. A drive with FAT or exFAT has no such order.}} {{m d-platforms|On the Windows runner of the CI, <code>FlushFileBuffers</code> on a directory that was opened for reading and writing succeeded.}} {{r c-dir|The sync of the directory of logkv does nothing on Windows, so it does not use that call.}}</p>
+<p>{{r c-dir|The sync of the directory opens the directory and syncs it on each system but Windows, and on Windows it does nothing. When the directory does not open, it does nothing either, and the save goes on to the deletion.}} {{r c-dir-now|The result of the sync of the directory is not examined.}} {{r c-flush-now|A sync of a file that fails throws an error.}} {{i|NTFS writes its changes of names in order, so a later deletion cannot reach the disk before an earlier rename. A drive with FAT or exFAT has no such order.}} {{m d-platforms|On the Windows runner of the CI, <code>FlushFileBuffers</code> on a directory that was opened for reading and writing succeeded.}} {{r c-dir|The sync of the directory of logkv does nothing on Windows, so it does not use that call.}}</p>
 <p>{{r c-pubflush c-flush c-fd|On macOS, the sync of <code>flush(true)</code> and the sync of the directory use <code>F_FULLFSYNC</code>, and use <code>fsync()</code> only when <code>F_FULLFSYNC</code> fails.}} {{m d-platforms|On the macOS runner of the CI, a write with <code>fsync()</code> took 0.04 ms, and a write with <code>F_FULLFSYNC</code> took 0.53 ms.}} {{i|The runner is likely a virtual machine, so these times show that <code>F_FULLFSYNC</code> does more work than <code>fsync()</code> there, and not how long a real drive takes.}}</p>
 <p>{{r c-new|When a store makes a new events file, it syncs the directory, so that the name of that file is durable before the store writes events to it.}}</p>
 </section>
@@ -93,6 +93,11 @@
 </section>
 
 <section>
+<h2>Corrections</h2>
+<p>{{n|December 23, 2026. The first form of this page said that the result of <code>fsync()</code> is not examined.}} {{r c-fd c-flush|At <code>2b6ebd3</code>, that was so for each sync.}} {{r c-syncerror c-dir-now|Since <code>627c5c4</code>, it is so for the sync of the directory only.}}</p>
+</section>
+
+<section>
 <h2>Cited sources</h2>
 <ol class="cited">
 {{cite c-ws fcecin/logkv@2b6ebd323106b13d4acc0bdaacf8a16068fb3f57:include/logkv/store.h:659}}
@@ -103,6 +108,9 @@
 {{ref c-fixa https://github.com/fcecin/logkv/commit/a9a2787e6604f95d1aa9789170f04ed53dfb5790|The commit a9a2787|sync the directory after a snapshot rename or a new events file}}
 {{ref c-fix https://github.com/fcecin/logkv/commit/2b6ebd323106b13d4acc0bdaacf8a16068fb3f57|The commit 2b6ebd3|fix the comment of syncDirectory about Windows}}
 {{cite c-save fcecin/logkv@2b6ebd323106b13d4acc0bdaacf8a16068fb3f57:include/logkv/store.h:490}}
+{{ref c-syncerror https://github.com/fcecin/logkv/commit/627c5c4|The commit 627c5c4|report a failed sync of a file}}
+{{cite c-dir-now fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:689-699}}
+{{cite c-flush-now fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:663-675}}
 {{cite c-dir fcecin/logkv@2b6ebd323106b13d4acc0bdaacf8a16068fb3f57:include/logkv/store.h:617-627}}
 {{cite c-fd fcecin/logkv@2b6ebd323106b13d4acc0bdaacf8a16068fb3f57:include/logkv/store.h:605-615}}
 {{cite c-flush fcecin/logkv@2b6ebd323106b13d4acc0bdaacf8a16068fb3f57:include/logkv/store.h:594-602}}
