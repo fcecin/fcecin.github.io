@@ -1,0 +1,16 @@
+BUNDLE program=all_tests_app globals=540
+BUNDLE program=all_tests_common globals=406
+BUNDLE program=all_tests_logos_delivery globals=2024
+BUNDLE program=all_tests_waku_ext globals=3435
+BUNDLE program=all_tests_waku globals=2348
+FILE kind=procSuite test=asyncTest tests=100 globals=1
+FILE kind=procSuite test=asyncTest tests=200 globals=1
+FILE kind=procSuite test=test tests=100 globals=1
+FILE kind=procSuite test=test tests=200 globals=1
+FILE kind=suite test=asyncTest tests=100 globals=302
+FILE kind=suite test=asyncTest tests=200 globals=602
+FILE kind=suite test=test tests=100 globals=302
+FILE kind=suite test=test tests=200 globals=602
+PROGRAM last=procSuite globals=3312 status=0 ran=1200 message=none
+PROGRAM last=suite globals=3613 status=1 ran=1100 message=[GC] cannot register global variable; too many global variables
+TWO error=redefinition of 'suitePayload'
