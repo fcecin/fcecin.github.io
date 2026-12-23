@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A rate limit of a RUDP channel needs two numbers</title>
+<meta name="description" content="In MINX, a RUDP channel has a rate limit only when its rate and its burst both have a limit. The default of each is no limit. So when the two sides limit only the rate, the channel has no rate limit.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A rate limit of a RUDP channel needs two numbers</h1>
+  <p class="meta">December 23, 2026. The code is MINX, a C++20 library for UDP services. RUDP is the part of MINX that gives reliable channels on UDP. The cited lines of MINX are at <code>d0c2eac</code>, the head of <code>main</code> on December 23, 2026. <span data-verified-commit="d0c2eac1d1b8dcdb9a709c215a32f906ca06bb31" data-verified-date="2026-12-23">On December 23, 2026, the statements of this page were compared with <code>d0c2eac</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property">{{r c-bucket c-default|A RUDP channel of MINX has a rate limit only when its rate and its burst both have a limit. The default of each number is “no limit”. So when the two sides of a channel limit only the rate, the channel has no rate limit.}}</p>
+
+<p class="result">{{r c-bucket|<code>initChannelBucket()</code> takes the smaller rate and the smaller burst of the two sides. If one of these two numbers is <code>PER_CHANNEL_UNLIMITED</code>, it turns the limit off.}} {{r c-doc|The congestion control and the pacing of the channel work in all cases.}} {{include runs.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test run of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">Which fields of <code>RudpConfig</code> does a program set to limit the rate of a channel?</p>
+<p data-b="none">What the next worker does with the answer:</p>
+<ul data-b="none">
+  <li>Set <code>perChannelBytesPerSecond</code> and <code>perChannelBurstBytes</code> together. The rate is in bytes for each second. The burst is the number of bytes that a channel can send at once after a time with no data.</li>
+  <li>When a program takes the two numbers from a configuration file, give the burst a value when the file has only the rate. CES gives it the bytes of one second.</li>
+  <li>Do not use 0 for “no limit”. Use <code>PER_CHANNEL_UNLIMITED</code>.</li>
+</ul>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p>{{r c-doc c-default|The comment of the two fields says that the limit of a channel is the smaller value of the two sides for each field, and that there is no limit when both sides keep the default. It does not tell what a limit in one field only does.}} {{r c-refill c-charge c-stop|The limit is a token bucket. The rate fills it, <code>chargeChannelBucket()</code> takes the bytes that go out of it, and the burst is its capacity. The channel stops when the bucket has no more than 0.}} {{i|So the last packet before a stop can take more than the bucket has.}} {{i|A bucket with no limit on its capacity starts with more bytes than a channel uses, and a bucket with no limit on its rate is always full. Thus each of these buckets stops no sender, which is a possible reason for the rule.}}</p>
+<p>{{r c-bucket|The two numbers can come from the two sides of the channel. The smaller rate can be the rate of one side, and the smaller burst can be the burst of the other side.}} {{r c-zero|Each side gives its two numbers in the packet that opens or accepts the channel, and the other side drops a packet that has 0 as the rate or as the burst.}} {{i|So no channel opens when a side has 0 in one of the fields.}}</p>
+<p>{{r c-ces|CES, a server that uses MINX, gives a burst of one second of the rate, and at least 64 KiB, when its configuration has only a rate.}}</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{r c-probe|The probe makes two <code>Rudp</code> objects that pass their packets in memory. The clock is a number that the probe moves by 1 ms. The receiver keeps the default of the two fields. In each step, the probe fills the send buffer of the sender, and it counts the bytes that the channel sends in 2 s.}} {{r c-run|The script <code>run.sh</code> clones MINX, checks out the commit that its second argument gives, and builds the probe with that code.}}</p>
+<div class="scroll">
+<table id="d-rate" data-b="measured">
+  <caption>Bytes that one channel sent in 2 s, at <code>d0c2eac</code></caption>
+  <thead><tr><th><code>perChannelBytesPerSecond</code></th><th><code>perChannelBurstBytes</code></th><th>Bytes sent</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<p>{{r c-full c-default|A send buffer holds 1,024 messages.}} {{i|With no limit, the channel sent the full buffer in each of the 2,000 steps. So the three equal numbers are the most that this probe can send. In the last row, 2 s of the rate and one burst are 22,000 bytes, and the last packet is the rest.}}</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>No run had a limit on the two sides, or a 0 in one of the fields.</li>
+  <li>The clock and the network of the probe are not real, so no number of the table is a speed of RUDP.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get git, CMake 3.28, a C++20 compiler and Boost 1.83.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/probe-rate.cpp">probe-rate.cpp</a> to one directory, and make the script executable.</li>
+  <li>Run <code>./run.sh DIR d0c2eac</code>, with the name of a new directory as DIR.</li>
+</ol>
+<p>{{m d-rate|On December 23, 2026, these steps ran in a new directory.}} {{n|<a href="evidence/results.table.txt">results.table.txt</a> has the lines of that run.}}</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-default fcecin/minx@d0c2eac1d1b8dcdb9a709c215a32f906ca06bb31:include/minx/rudp/rudp.h:73-96}}
+{{cite c-doc fcecin/minx@d0c2eac1d1b8dcdb9a709c215a32f906ca06bb31:include/minx/rudp/rudp.h:79-83}}
+{{cite c-bucket fcecin/minx@d0c2eac1d1b8dcdb9a709c215a32f906ca06bb31:src/rudp.cpp:258-274}}
+{{cite c-refill fcecin/minx@d0c2eac1d1b8dcdb9a709c215a32f906ca06bb31:src/rudp.cpp:281-306}}
+{{cite c-charge fcecin/minx@d0c2eac1d1b8dcdb9a709c215a32f906ca06bb31:src/rudp.cpp:308-314}}
+{{cite c-stop fcecin/minx@d0c2eac1d1b8dcdb9a709c215a32f906ca06bb31:src/rudp.cpp:3199-3204}}
+{{cite c-full fcecin/minx@d0c2eac1d1b8dcdb9a709c215a32f906ca06bb31:src/rudp.cpp:1368-1371}}
+{{cite c-zero fcecin/minx@d0c2eac1d1b8dcdb9a709c215a32f906ca06bb31:src/rudp.cpp:2058-2081}}
+{{cite c-ces fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/server.cpp:1716-1726}}
+{{cite c-probe fcecin/fcecin.github.io@681f8e202f98c795b69359c054d7cd50468d6feb:notes/2026-12-23-rudp-rate-limit-needs-both-numbers/evidence/probe-rate.cpp:39-80}}
+{{cite c-run fcecin/fcecin.github.io@681f8e202f98c795b69359c054d7cd50468d6feb:notes/2026-12-23-rudp-rate-limit-needs-both-numbers/evidence/run.sh:5-22}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>
