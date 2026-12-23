@@ -1,0 +1,6 @@
+UPDATE A and B are new | list AB | copy of the node AB | calls 1
+UPDATE no change | list AB | copy of the node AB | calls 0
+UPDATE only the order changes | list BA | copy of the node AB | calls 0
+UPDATE C is new | list CBA | copy of the node CBA | calls 1
+UPDATE only the order changes again | list ABC | copy of the node CBA | calls 0
+[Summary] 1 tests run (0.04s): 1 OK, 0 FAILED, 0 SKIPPED
