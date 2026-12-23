@@ -1,0 +1,6 @@
+REPORT service=v1 peers=3 handler=returns at-the-report=false at-the-end-of-the-handler=false ms-after-the-report=none
+REPORT service=v1 peers=4 handler=returns at-the-report=false at-the-end-of-the-handler=false ms-after-the-report=0.8
+REPORT service=v1 peers=4 handler=waits at-the-report=false at-the-end-of-the-handler=false ms-after-the-report=3001.7
+REPORT service=v2 peers=4 handler=returns at-the-report=false at-the-end-of-the-handler=false ms-after-the-report=0.8
+REPORT service=v2 peers=4 handler=waits at-the-report=false at-the-end-of-the-handler=true ms-after-the-report=0.9
+[Summary] 1 tests run (36.6s): 1 OK, 0 FAILED, 0 SKIPPED
