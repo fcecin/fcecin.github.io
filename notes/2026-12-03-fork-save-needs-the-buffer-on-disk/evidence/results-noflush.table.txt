@@ -1,0 +1,4 @@
+NOFLUSH|2728836|as it is|the parent goes on, and flushes|1|yes|yes|00000000000000000000.events=26 00000000000000000001.events=11
+NOFLUSH|2728836|as it is|the parent ends at once|1|yes|yes|00000000000000000000.events=26 00000000000000000001.events=0
+NOFLUSH|2728836|no write before the fork|the parent goes on, and flushes|1|yes|yes|00000000000000000000.events=12 00000000000000000001.events=22
+NOFLUSH|2728836|no write before the fork|the parent ends at once|1|yes|no|00000000000000000000.events=12 00000000000000000001.events=0
