@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoNAT can report Reachable before peerInfo.addrs has the public address</title>
+<meta name="description" content="For a node behind a router with no public address configured, a handler of AutoNAT in libp2p can get Reachable before the list of the announced addresses has the public address. With AutoNAT v1, a handler that waits for the address delays the update that adds it.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>AutoNAT can report <code>Reachable</code> before <code>peerInfo.addrs</code> has the public address</h1>
+  <p class="meta">December 23, 2026. The cited lines of logos-delivery are at <code>bf27daa9</code>, the head of <code>master</code> on December 23, 2026. The cited lines of libp2p are at <code>7a92a5b1</code>, the commit of version 2.5.2 that logos-delivery locks, except in the section on the next version. <span data-verified-commit="bf27daa9acf6790afe204027ec75d60adea8b93b" data-verified-date="2026-12-23">On December 23, 2026, the statements of this page were compared with <code>bf27daa9</code>, the head of <code>master</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property">{{include property.html}}</p>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A node is behind a router, and its configuration has no public address. A handler of AutoNAT gets the first report <code>Reachable</code>. Does the list <code>peerInfo.addrs</code> have the public address of the node at that moment?</p>
+<p>{{m d-reports|It can be missing. In each case of the run, the address came after the report, or it did not come.}}</p>
+<p data-b="none">What the next worker does with the answer:</p>
+<ul data-b="none">
+  <li>In a handler of AutoNAT, do not read <code>peerInfo.addrs</code> to find if the node has a public address.</li>
+  <li>Do not wait in the handler for the address, because with AutoNAT v1 the wait can delay the address, and with AutoNAT v2 it delays the next report. Add an observer with <code>peerInfo.addObserver</code>, and decide again when the list changes.</li>
+  <li>Do not use <code>Reachable</code> as a proof that the node announces a public address. Examine the list too, in the observer.</li>
+  <li>In a test of such code, call the handler first, and change <code>peerInfo.addrs</code> after that. Also test the case in which the address does not come.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">logos-delivery is a node program that sends messages through a network of nodes, and libp2p is the library of network protocols that it uses. A peer is another node. To dial an address is to try to open a connection to it.</p>
+<p data-b="none">A NAT is a router that connects a local network to the Internet. The node has a private address, which works only in its local network. The router can send the connections of a public address to the private address of the node.</p>
+<p data-b="none">AutoNAT is a protocol of libp2p with two versions. The node asks its peers to dial it back. The result is <code>Reachable</code> when they can, <code>NotReachable</code> when they cannot, and <code>Unknown</code> when the answers are not sufficient for one of the two. AutoNAT v2 gives a result for each address, and the result of the node comes from these results. AutoNAT v1 also has a confidence. This is the number of the last answers that agree with the result, divided by the number of answers that the service keeps. A service is a part of libp2p that runs while the node runs, and each version of AutoNAT has one. A handler is a function that the service calls with a new result, and that call is the report.</p>
+<p data-b="none">The object <code>peerInfo</code> of libp2p has the identity and the addresses of the node. The list <code>peerInfo.addrs</code> has the addresses that the node announces to its peers. A mapper is a function that gets this list and returns a new one. An observer of <code>peerInfo</code> is a function that libp2p calls when the list changes. The address manager is the part of libp2p that keeps the address at which each peer sees the node, and the results of AutoNAT v2. That address is the vote of the peer.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p>{{r c-v1-changed c-v1|When an answer of a peer changes the result or its confidence, the service of AutoNAT v1 calls its handlers and waits for them. Then it updates <code>peerInfo</code>.}} {{r c-notify c-all|That wait ends when all the handlers have returned.}} {{r c-v1-install c-v1-mapper|The service gives a mapper to the address manager. The mapper puts the public address in the list, and it does this only when the result is <code>Reachable</code>.}} {{r c-expand c-update c-v2-install c-v2-mapper c-v2-resolve|An update of <code>peerInfo</code> calls the mappers first, also those of the address manager, and then it writes the new list.}} {{r c-v1-one c-settings|With the settings of logos-delivery, the service asks one peer after the other.}} {{i|So it does not add the address while a handler waits. Only an update from a different part of the program can add it then.}}</p>
+<p>{{r c-v1-install c-v1-ask|With its option <code>askNewConnectedPeers</code>, the service of AutoNAT v1 also asks a new peer at once, when the node opened the connection to it.}} {{i|Then the answer of a second peer can add the address while a handler waits.}}</p>
+<p>{{r c-v2-each c-v2-run|With AutoNAT v2, the address manager examines the addresses one at a time. When the result of an address changed, it updates <code>peerInfo</code>.}} {{r c-v2-new c-v2-mapper c-v2-install|The mapper of the address manager calls its function <code>resolve</code>.}} {{r c-v2-resolve|Near its end, <code>resolve</code> calls <code>notifyReachabilitySoon</code>, and only then it returns the new addresses.}} {{r c-soon c-queue c-v2-changed c-v2-handlers|That call starts the handlers when the result changed and no earlier report is in progress. It does not wait for them.}} {{r c-update|The new list is written after that.}} {{r c-async-start c-async-run|A function of <code>chronos</code>, the async library of libp2p, starts when it is called, and it runs until it waits for something that is not ready.}} {{i|So a handler that looks in the list before such a wait finds the old list.}} {{include v2-waits.html}} {{r c-queue|A new report waits for the end of an earlier one.}} {{i|So when a handler of an earlier report still runs, the report <code>Reachable</code> can also come after the update.}}</p>
+<p>{{r c-update|After an update that changes the list, <code>peerInfo</code> calls its observers.}} {{i|So when the address comes, an observer of <code>peerInfo</code> gets the list that has it, with each version of AutoNAT.}} {{r c-test-observer|The test uses such an observer to measure the time of the address.}}</p>
+</section>
+
+<section>
+<h2>A report with no public address</h2>
+<p>{{r c-record|The address manager records the address at which each peer sees the node.}} {{r c-v1-mapper c-v2-service|The mappers of the two services call <code>externalAddrFor</code> to get the public address.}} {{r c-external c-votes c-group c-min c-min-default|That function gives the public address only when four votes of peers agree. Four is the default number. One IPv4 address, or one <code>/56</code> range of IPv6 addresses, has one vote.}} {{r c-settings c-confidence|With the settings of logos-delivery, AutoNAT v1 keeps the last three answers, and the result <code>Reachable</code> needs three answers of <code>Reachable</code>.}} {{i|So three peers can be sufficient for the report and not sufficient for the address.}} {{include three-peers.html}}</p>
+</section>
+
+<section>
+<h2>The belief that is wrong</h2>
+<p data-b="none">The wrong belief is that libp2p updates <code>peerInfo.addrs</code> before it calls the handlers. Then a handler could look for a public address in the list and decide.</p>
+<p>{{r c-v2-verify c-v2-run|A reader of the code of AutoNAT v2 can come to this belief. The function <code>verifyCandidates</code> waits for <code>runVerifier</code>, which updates <code>peerInfo</code>, and only then it starts a report.}} {{r c-update c-v2-new c-v2-mapper c-v2-install c-v2-resolve|But <code>resolve</code> runs during that update, and it starts the first report. The report of <code>verifyCandidates</code> is the second one.}} {{r c-v2-changed|The second report calls no handler when the result is the same.}}</p>
+<p>{{r c-v1-changed c-v1 c-v2-changed|The services call the handlers again when the result changes, and AutoNAT v1 also when the confidence changes.}} {{i|When only the list changes, they call no handler. So a handler that reads the list decides as if the node has no public address, and the later change of the list does not start that decision again.}}</p>
+</section>
+
+<section>
+<h2>In logos-delivery</h2>
+<p>{{r c-ld-lock c-ld-lock-async|At <code>bf27daa9</code>, the lock file of logos-delivery names version 2.5.2 of libp2p, with the commit <code>7a92a5b1</code>, and the commit <code>0de7b335</code> of chronos.}} {{r c-ld-service c-settings|logos-delivery adds the service of AutoNAT v1 to the node, or it gives that service to <code>HPService</code>, a different service of libp2p, together with the service for circuit relay. The handler gives each result that has a confidence to <code>setMixReachability</code>.}} {{r c-ld-store|That function keeps the result, and it decides again whether the node advertises its key for Mix.}} {{r c-ld-ready c-ld-reachable|The decision reads the result when the node is set to need it, and it does not read the list.}} {{r c-ld-observer c-ld-copy c-ld-mix|An observer of <code>peerInfo</code> copies the list after a change. It gives the new addresses to Mix, and it sends an event that the addresses changed.}} {{i|So the decision does not depend on the list, and the observer starts the work for an address when the address comes.}}</p>
+<p data-b="none">Mix is a protocol of logos-delivery that hides the sender of a message. A node that advertises its key for Mix offers to carry the messages of other nodes. Circuit relay is a protocol that gives a node a route through a different node.</p>
+</section>
+
+<section>
+<h2>The next version of libp2p</h2>
+<p data-b="none">This section is from the code of libp2p at <code>8e514807</code>, the head of <code>master</code> on December 23, 2026. The note did not run that version.</p>
+<p>{{r c-next-v2-resolve c-next-refresh|With AutoNAT v2, <code>resolve</code> still starts the report before it returns the new addresses, and the new list is written after that.}} {{r c-next-v1|With AutoNAT v1, the service calls <code>invalidate</code> before it calls its handlers.}} {{r c-next-invalidate c-next-on-change c-next-refresh|That call starts a task that writes the new list, and the task begins with a wait.}} {{i|So a handler still reads the old list at the report. But with AutoNAT v1, the new list can now come while the handler waits.}}</p>
+<p>{{r c-next-copy c-next-current c-next-type|There, <code>peerInfo</code> is a copy of the data of the node at one moment, and it has no observers.}} {{r c-next-field|The object <code>Switch</code>, which is the node, has an object <code>LocalPeerInfo</code> in the field <code>localPeerInfo</code>.}} {{r c-next-observer c-next-publish|That object has the function <code>addObserver</code>. It calls its observers when the addresses change, and also when the protocols of the node change.}} {{i|So a node that gets this version can add its observer with <code>switch.localPeerInfo.addObserver</code>.}}</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{r c-test-node c-test-service|The test starts a node with a private address, and with AutoNAT v1 or AutoNAT v2.}} {{r c-test-service c-settings|AutoNAT v1 has the settings of logos-delivery. AutoNAT v2 has its default settings, with <code>enableDialableCandidates</code> turned on.}} {{r c-dialable c-derive c-identify|With this option, AutoNAT v2 also tests the addresses that it gets from the votes of the peers.}} {{r c-test-peers c-test-cases|The test connects the node to three or four peers. The five cases run at the same time, and each case has its own node.}} {{r c-run|The script makes one network for the run, apart from the network of the computer. In it, firewall rules do the work of the router of each node. They send a connection that goes to a public address to the private address of the node.}} {{r c-test-handler|The handler of the test looks in the list at the first report <code>Reachable</code>.}} {{r c-test-cases c-test-handler c-test-times|In two of the cases, it then waits up to 3 s for the address.}}</p>
+<div class="scroll">
+<table id="d-reports" data-b="measured">
+  <caption>The public address in <code>peerInfo.addrs</code>, at <code>bf27daa9</code></caption>
+  <thead><tr><th>Service</th><th>Peers</th><th>The handler</th><th>In the list at the report</th><th>In the list when the handler returned</th><th>Time from the report to the address</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none"><a href="evidence/results.table.txt">results.table.txt</a> has the lines of the run.</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The run uses TCP and IPv4 only.</li>
+  <li>The note did not run a node that has its public address from the start, for example a server with no router, or a node with a configured public address.</li>
+  <li>The note did not measure a handler that waits while a different part of the program updates <code>peerInfo</code>, or AutoNAT v1 with the option <code>askNewConnectedPeers</code>.</li>
+  <li>The note did not measure the report <code>NotReachable</code>, a report after the first <code>Reachable</code>, or a report that waits for an earlier one.</li>
+  <li>The program of the run uses libp2p and the AutoNAT v1 settings of logos-delivery. The note did not run the full node.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Use Linux with the program <code>unshare</code> from util-linux, <code>ip</code> from iproute2, and <code>nft</code> from nftables. The script runs the test in a network namespace, and it needs no root account.</li>
+  <li>Get the programs that the readme of logos-delivery names as prerequisites, and the library <code>libpq</code> of PostgreSQL.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/test_reachable_before_address.nim">test_reachable_before_address.nim</a> to one directory, and make the script executable.</li>
+  <li>Run <code>./run.sh DIR</code>, with the name of a new directory as DIR. The script clones logos-delivery at <code>bf27daa9</code>, builds the test and runs it one time.</li>
+</ol>
+<p>{{m d-reports|The table is from a run of these steps in a new clone, on December 23, 2026.}}</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-v1-changed vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim:126-129}}
+{{cite c-v1 vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim:162-169}}
+{{cite c-notify vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/services/reachabilityobservers.nim:59-68}}
+{{cite c-all vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/utils/future.nim:97-104}}
+{{cite c-v1-install vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim:235-260}}
+{{cite c-v1-mapper vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim:216-233}}
+{{cite c-v1-ask vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim:131-138}}
+{{cite c-v1-one vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim:190-214}}
+{{cite c-expand vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/peerinfo.nim:99-130}}
+{{cite c-update vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/peerinfo.nim:142-156}}
+{{cite c-v2-each vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:656-699}}
+{{cite c-v2-run vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:701-717}}
+{{cite c-v2-new vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:802-809}}
+{{cite c-v2-mapper vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:597-604}}
+{{cite c-v2-install vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:755-762}}
+{{cite c-v2-resolve vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:541-595}}
+{{cite c-soon vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:531-534}}
+{{cite c-queue vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:511-529}}
+{{cite c-async-start status-im/nim-chronos@0de7b335d0ad5557ad5ba71a4b7662f7b201750e:chronos/internal/asyncmacro.nim:512-520}}
+{{cite c-async-run status-im/nim-chronos@0de7b335d0ad5557ad5ba71a4b7662f7b201750e:chronos/internal/asyncfutures.nim:376-400}}
+{{cite c-v2-changed vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:495-509}}
+{{cite c-v2-handlers vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/service.nim:109-112}}
+{{cite c-v2-verify vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:719-725}}
+{{cite c-record vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:150-158}}
+{{cite c-v2-service vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/service.nim:76-88}}
+{{cite c-external vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:230-244}}
+{{cite c-votes vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:195-218}}
+{{cite c-group vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:135-148}}
+{{cite c-min vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:23}}
+{{cite c-min-default vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:61-66}}
+{{cite c-confidence vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim:99-113}}
+{{cite c-settings logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery/waku/discovery/autonat_service.nim:15-46}}
+{{cite c-ld-lock logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:nimble.lock:582-586}}
+{{cite c-ld-lock-async logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:nimble.lock:181-185}}
+{{cite c-ld-service logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery/waku/waku.nim:122-142}}
+{{cite c-ld-store logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery/waku/node/waku_node.nim:866-879}}
+{{cite c-ld-ready logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery/waku/node/waku_node.nim:309-316}}
+{{cite c-ld-reachable logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery/waku/node/waku_node.nim:287-307}}
+{{cite c-ld-observer logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery/waku/node/waku_node.nim:524-527}}
+{{cite c-ld-copy logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery/waku/node/waku_node.nim:457-475}}
+{{cite c-ld-mix logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery/waku/node/waku_node.nim:405-429}}
+{{cite c-next-v2-resolve vacp2p/nim-libp2p@8e514807997c541550380736db0e7767570aeef3:libp2p/address_manager.nim:725-734}}
+{{cite c-next-refresh vacp2p/nim-libp2p@8e514807997c541550380736db0e7767570aeef3:libp2p/switch.nim:446-464}}
+{{cite c-next-v1 vacp2p/nim-libp2p@8e514807997c541550380736db0e7767570aeef3:libp2p/protocols/connectivity/autonat/service.nim:165-176}}
+{{cite c-next-invalidate vacp2p/nim-libp2p@8e514807997c541550380736db0e7767570aeef3:libp2p/address_manager.nim:134-142}}
+{{cite c-next-on-change vacp2p/nim-libp2p@8e514807997c541550380736db0e7767570aeef3:libp2p/switch.nim:601-602}}
+{{cite c-next-copy vacp2p/nim-libp2p@8e514807997c541550380736db0e7767570aeef3:libp2p/switch.nim:97-98}}
+{{cite c-next-current vacp2p/nim-libp2p@8e514807997c541550380736db0e7767570aeef3:libp2p/local_peer_info.nim:42-44}}
+{{cite c-next-type vacp2p/nim-libp2p@8e514807997c541550380736db0e7767570aeef3:libp2p/peerinfo.nim:34-43}}
+{{cite c-next-observer vacp2p/nim-libp2p@8e514807997c541550380736db0e7767570aeef3:libp2p/local_peer_info.nim:60-76}}
+{{cite c-next-publish vacp2p/nim-libp2p@8e514807997c541550380736db0e7767570aeef3:libp2p/local_peer_info.nim:111-116}}
+{{cite c-next-field vacp2p/nim-libp2p@8e514807997c541550380736db0e7767570aeef3:libp2p/switch.nim:57-58}}
+{{cite c-test-observer fcecin/fcecin.github.io@65d5bc5650cde5a65ec47acfde48730008562be2:notes/2026-12-23-reachable-comes-before-the-public-address/evidence/test_reachable_before_address.nim:93-99}}
+{{cite c-test-node fcecin/fcecin.github.io@65d5bc5650cde5a65ec47acfde48730008562be2:notes/2026-12-23-reachable-comes-before-the-public-address/evidence/test_reachable_before_address.nim:63-67}}
+{{cite c-dialable vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/service.nim:99-108}}
+{{cite c-derive vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:322-324}}
+{{cite c-identify vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:606-622}}
+{{cite c-test-service fcecin/fcecin.github.io@65d5bc5650cde5a65ec47acfde48730008562be2:notes/2026-12-23-reachable-comes-before-the-public-address/evidence/test_reachable_before_address.nim:47-61}}
+{{cite c-test-peers fcecin/fcecin.github.io@65d5bc5650cde5a65ec47acfde48730008562be2:notes/2026-12-23-reachable-comes-before-the-public-address/evidence/test_reachable_before_address.nim:101-107}}
+{{cite c-test-cases fcecin/fcecin.github.io@65d5bc5650cde5a65ec47acfde48730008562be2:notes/2026-12-23-reachable-comes-before-the-public-address/evidence/test_reachable_before_address.nim:127-133}}
+{{cite c-test-handler fcecin/fcecin.github.io@65d5bc5650cde5a65ec47acfde48730008562be2:notes/2026-12-23-reachable-comes-before-the-public-address/evidence/test_reachable_before_address.nim:74-91}}
+{{cite c-test-times fcecin/fcecin.github.io@65d5bc5650cde5a65ec47acfde48730008562be2:notes/2026-12-23-reachable-comes-before-the-public-address/evidence/test_reachable_before_address.nim:26-30}}
+{{cite c-run fcecin/fcecin.github.io@65d5bc5650cde5a65ec47acfde48730008562be2:notes/2026-12-23-reachable-comes-before-the-public-address/evidence/run.sh:19-34}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

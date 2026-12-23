@@ -17,12 +17,17 @@
     <li>logkv</li>
     <li><a href="#logkv-store">store</a></li>
     <li>logos-delivery</li>
+    <li><a href="#logos-delivery-autonat_service">autonat_service</a></li>
     <li><a href="#logos-delivery-peer_manager">peer_manager</a></li>
     <li><a href="#logos-delivery-send_service">send_service</a></li>
     <li><a href="#logos-delivery-tests">tests</a></li>
     <li><a href="#logos-delivery-waku_kademlia">waku_kademlia</a></li>
     <li><a href="#logos-delivery-waku_lightpush">waku_lightpush</a></li>
     <li><a href="#logos-delivery-waku_metadata">waku_metadata</a></li>
+    <li>nim</li>
+    <li><a href="#nim-compiler">compiler</a></li>
+    <li>nim-libp2p</li>
+    <li><a href="#nim-libp2p-autonat">autonat</a></li>
     <li><a href="#meta">meta</a></li>
   </ul>
 </header>
@@ -41,6 +46,11 @@
   <li><time>2026-12-03</time><a href="notes/2026-12-03-frame-size-is-checked-against-the-file-end/">load() trusts the size in a frame header only up to the end of the file</a></li>
   <li><time>2026-12-03</time><a href="notes/2026-12-03-frame-payload-has-29-bits/">The size of a frame payload has 29 bits</a></li>
   <li><time>2026-12-03</time><a href="notes/2026-12-03-async-clear-thread-outlives-save/">The cleanup thread of asyncClear runs after the save returns</a></li>
+</ul>
+
+<h2 id="logos-delivery-autonat_service">logos-delivery autonat_service</h2>
+<ul class="list">
+  <li><time>2026-12-23</time><a href="notes/2026-12-23-reachable-comes-before-the-public-address/">AutoNAT can report Reachable before peerInfo.addrs has the public address</a></li>
 </ul>
 
 <h2 id="logos-delivery-peer_manager">logos-delivery peer_manager</h2>
@@ -80,6 +90,16 @@
 <h2 id="logos-delivery-waku_metadata">logos-delivery waku_metadata</h2>
 <ul class="list">
   <li><time>2026-12-03</time><a href="notes/2026-12-03-test-passed-without-its-code/">A test passed without the code that it tests</a></li>
+</ul>
+
+<h2 id="nim-compiler">nim compiler</h2>
+<ul class="list">
+  <li><time>2026-12-23</time><a href="notes/2026-12-23-nim-check-hides-warnings-that-its-command-turns-on/">nim check with --verbosity hides most warnings that its command line turns on, when a config.nims runs</a></li>
+</ul>
+
+<h2 id="nim-libp2p-autonat">nim-libp2p autonat</h2>
+<ul class="list">
+  <li><time>2026-12-23</time><a href="notes/2026-12-23-reachable-comes-before-the-public-address/">AutoNAT can report Reachable before peerInfo.addrs has the public address</a></li>
 </ul>
 
 <h2 id="meta">meta</h2>

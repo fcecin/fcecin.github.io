@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nim check with --verbosity hides most warnings that its command line turns on, when a config.nims runs</title>
+<meta name="description" content="With --verbosity on its command line, nim check does not report most warnings that --warning:NAME:on turns on, when a config.nims runs. This includes warnings that are on by default. nim c reports them.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1><code>nim check</code> with <code>--verbosity</code> hides most warnings that its command line turns on, when a <code>config.nims</code> runs</h1>
+  <p class="meta">December 23, 2026. The cited lines of the Nim compiler are at <code>1faa1d25</code>, the head of its branch <code>devel</code> on December 23, 2026, with some lines of Nim 2.2.14 at <code>c5c23375</code> and of Nim 2.4.4 at <code>fb70e19b</code>. The runs used Nim 2.2.14, Nim 2.4.4 and that commit of <code>devel</code>, on Linux and x86-64. <span data-verified-commit="1faa1d2565597857ddda8dcd735fc20b66b20899" data-verified-date="2026-12-23">On December 23, 2026, the statements of this page were compared with <code>1faa1d25</code>, the head of <code>devel</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="read" data-c="c-flag c-foreign c-backends c-verbosity"><code>nim check --verbosity:N</code> hides most warnings that a flag of its command turns on, when a <code>config.nims</code> runs.<sup class="basis"><a href="#c-flag">4</a>, <a href="#c-foreign">13</a>, <a href="#c-backends">15</a>, <a href="#c-verbosity">16</a></sup></span> <span data-b="measured" data-d="d-runs">With Nim 2.2.14 and 2.4.4, this needs no <code>config.nims</code> of the project. <code>nim c</code> reports the warnings.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+
+<p class="result"><span data-b="measured" data-d="d-runs">The runs of this note used a module that has a cause for each of 5 warnings. With Nim 2.2.14 and Nim 2.4.4, <code>nim check --verbosity:0</code> with a flag for each warning reported only <code>User</code>. With none of the five flags, it reported 4. With the flags and no <code>--verbosity</code>, it reported all 5. <code>nim c --verbosity:0</code> with the flags also reported all 5. The <code>devel</code> compiler, with <code>nim check --verbosity:0</code> and the flags, reported only <code>User</code> when the project had a <code>config.nims</code>, and all 5 when it had none.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A script runs <code>nim check</code> with <code>--verbosity</code> and with a flag that turns a warning on. The output has no such warning. Does the code have no cause for that warning?</p>
+<p><span data-b="measured" data-d="d-runs">The code can have a cause. In the runs, such a command did not report 4 warnings that the code has a cause for.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+<p data-b="none">What the next worker does with the answer:</p>
+<ul data-b="none">
+  <li>In a script that reads the warnings of <code>nim check</code>, do not give <code>--verbosity</code> together with <code>--warning:NAME:on</code>.</li>
+  <li>When the command must have <code>--verbosity</code>, turn the warning on in the <code>config.nims</code> of the project. Do not also give the flag on the command line, because <code>nim check</code> can then hide the warning. A flag in a <code>nim.cfg</code> is not sufficient when a <code>config.nims</code> runs after that file.</li>
+  <li>Do not add a flag for a warning that is on by default and that no configuration file turns off. The flag gives nothing more, and it can hide the warning.</li>
+  <li>Before you trust a result of no warnings, put one cause in the code, and see that the script reports it.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">Nim is a programming language. <code>nim c</code> makes a program from its source. <code>nim check</code> only examines the source for errors and warnings. The flag <code>--verbosity:N</code> selects how much text the compiler prints, with N from 0 to 3. The branch <code>devel</code> of the Nim repository has the newest state of the compiler.</p>
+<p data-b="none">Each warning has a name, and the flag <code>--warning:NAME:on</code> turns the warning with that name on. A cause of a warning is a part of the code for which the compiler gives that warning, when the warning is on. The runs of this note use five warnings:</p>
+<ul data-b="none">
+  <li><code>UnusedImport</code>: the code imports a module and does not use it.</li>
+  <li><code>Deprecated</code>: the code uses a thing that its author marked as old, with the text <code>{.deprecated.}</code>.</li>
+  <li><code>CStringConv</code>: the code converts a string of Nim to a string of C with no explicit conversion.</li>
+  <li><code>ResultUsed</code>: the code uses the variable <code>result</code>, which Nim makes for each function.</li>
+  <li><code>User</code>: the code itself gives the warning, with the text <code>{.warning: "…".}</code>.</li>
+</ul>
+<p data-b="none">The page also names <code>UnknownMagic</code>. It is for a function that the code marks as a part of the compiler, when the compiler does not know that function.</p>
+<p data-b="none"><code>nim.cfg</code> and <code>config.nims</code> are configuration files. The first has a list of flags, and the second is a script that Nim runs. Nim looks for them in its installation, in the directory of the user, in the directory of the project and in each directory above it.</p>
+<p data-b="none">In the source of the compiler, a note is a warning or a hint, which is a message of lower importance. The section on the cause of the property uses the word in this sense. The main package is the project that the command names. A foreign package is each other package. The system module has the base functions of Nim, and the compiler adds it to the code that it compiles.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p data-b="none">The compiler has two sets of notes. The set <code>notes</code> has the messages that it prints now. The set <code>mainPackageNotes</code> has the messages for the main package.</p>
+<ol>
+  <li><span data-b="read" data-c="c-order c-first c-load">Nim reads the command line two times, with the configuration files between them.<sup class="basis"><a href="#c-order">1</a>, <a href="#c-first">2</a>, <a href="#c-load">3</a></sup></span></li>
+  <li><span data-b="read" data-c="c-flag">At the first time, <code>--warning:NAME:on</code> adds the warning to the two sets. It also adds it to <code>modifiedyNotes</code> (this is the spelling in the compiler), which has the notes that a flag changed, and to <code>cmdlineNotes</code>, which has the notes that the command line changed. After that, the flag does nothing for a warning that is in <code>cmdlineNotes</code>.<sup class="basis"><a href="#c-flag">4</a></sup></span></li>
+  <li><span data-b="read" data-c="c-configs c-script-system">Then Nim reads the configuration files. For each <code>config.nims</code>, it compiles the system module, and then the script.<sup class="basis"><a href="#c-configs">5</a>, <a href="#c-script-system">6</a></sup></span> <span data-b="read" data-c="c-wrapper c-each-module c-foreign-use">At the start of each module of a foreign package, the compiler replaces <code>notes</code> with the set for foreign packages.<sup class="basis"><a href="#c-wrapper">7</a>, <a href="#c-each-module">8</a>, <a href="#c-foreign-use">9</a></sup></span> <span data-b="read" data-c="c-belongs c-main-package c-check">The compiler learns the main package later, when it starts to compile the project.<sup class="basis"><a href="#c-belongs">10</a>, <a href="#c-main-package">11</a>, <a href="#c-check">12</a></sup></span> <span data-b="inferred">So the script and its system module both count as foreign.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-foreign c-foreign-init">The set for foreign packages has the warnings <code>User</code> and <code>UnknownMagic</code>, and it does not have the other four warnings of the runs.<sup class="basis"><a href="#c-foreign">13</a>, <a href="#c-foreign-init">14</a></sup></span></li>
+  <li><span data-b="read" data-c="c-load c-backends">After the configuration files, Nim puts <code>mainPackageNotes</code> back into <code>notes</code>, but only for the commands of the list <code>cmdBackends</code>. The list has the command of <code>nim c</code>, and it does not have the command of <code>nim check</code>.<sup class="basis"><a href="#c-load">3</a>, <a href="#c-backends">15</a></sup></span></li>
+  <li><span data-b="read" data-c="c-verbosity">Each time that Nim reads the command line, <code>--verbosity</code> makes <code>notes</code> again from the default notes of its level. A note of <code>modifiedyNotes</code> stays if it is in the old <code>notes</code>, and it goes if it is not there. Then <code>mainPackageNotes</code> gets the new set too.<sup class="basis"><a href="#c-verbosity">16</a></sup></span> <span data-b="inferred">After the first time, the warning is in <code>notes</code>, for each order of the flags. For <code>nim check</code>, step 3 then removes it from <code>notes</code> before the second time.<sup class="basis">inferred</sup></span></li>
+</ol>
+<p><span data-b="inferred">So for <code>nim check</code>, step 5 handles the warning as one that a flag turned off, and it removes the warning from the two sets.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-wrapper c-each-module c-foreign-use">At the start of each module of the main package, the compiler puts <code>mainPackageNotes</code> into <code>notes</code>.<sup class="basis"><a href="#c-wrapper">7</a>, <a href="#c-each-module">8</a>, <a href="#c-foreign-use">9</a></sup></span> <span data-b="inferred">With no <code>--verbosity</code>, step 5 does not occur, <code>mainPackageNotes</code> still has the warning, and <code>nim check</code> reports it.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="inferred">With <code>nim check</code> and <code>--verbosity</code>, a warning that a <code>nim.cfg</code> turns on is also hidden when a <code>config.nims</code> runs after that file. A <code>config.nims</code> runs after its system module, so a warning that the last <code>config.nims</code> turns on stays in <code>notes</code>. When the command line also has the flag, the flag in the <code>config.nims</code> does nothing, because of step 2.<sup class="basis">inferred</sup></span> <span data-b="measured" data-d="d-runs">The table has a run for each of these cases, and the results agree.<sup class="basis"><a href="#d-runs">run</a></sup></span></p>
+<p><span data-b="read" data-c="c-old-224 c-version-224 c-old-244 c-version-244">The source of Nim 2.2.14 and of Nim 2.4.4 has a file <code>config/config.nims</code>.<sup class="basis"><a href="#c-old-224">18</a>, <a href="#c-version-224">19</a>, <a href="#c-old-244">20</a>, <a href="#c-version-244">21</a></sup></span> <span data-b="inferred">The installation has it too. So with these versions, a <code>config.nims</code> always runs, unless a flag of the command stops it.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-moved c-moved-lines">The <code>devel</code> branch moved the content of that file into <code>config/nim.cfg</code>.<sup class="basis"><a href="#c-moved">22</a>, <a href="#c-moved-lines">23</a></sup></span> <span data-b="inferred">So with <code>devel</code>, the property needs a <code>config.nims</code> of the project, of the user or of a directory above the project.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-verbosity-old c-version-224">Step 5 has the same code in Nim 2.2.14.<sup class="basis"><a href="#c-verbosity-old">17</a>, <a href="#c-version-224">19</a></sup></span></p>
+</section>
+
+<section>
+<h2>The belief that is wrong</h2>
+<p data-b="none">The belief was that a flag that turns a warning on can only add a warning to the output.</p>
+<p><span data-b="measured" data-d="d-runs">In the runs with the two released versions, the flags removed 3 warnings from the output of <code>nim check --verbosity:0</code>. They are <code>UnusedImport</code>, <code>Deprecated</code> and <code>CStringConv</code>, which are on by default.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+ <span data-b="inferred">So a script can lose a warning because it asks for that warning by its name.<sup class="basis">inferred</sup></span></p>
+</section>
+
+<section>
+<h2>A place where this matters</h2>
+<p><span data-b="read" data-c="c-makefile c-export c-target c-params c-build">The program logos-delivery is in Nim, and its build gives <code>--verbosity</code> to <code>nim c</code>.<sup class="basis"><a href="#c-makefile">24</a>, <a href="#c-export">25</a>, <a href="#c-target">26</a>, <a href="#c-params">27</a>, <a href="#c-build">28</a></sup></span> <span data-b="read" data-c="c-project-config">The project has a <code>config.nims</code>.<sup class="basis"><a href="#c-project-config">29</a></sup></span> <span data-b="read" data-c="c-script c-script-read">A script of the project makes that build and finds the compiler warnings in the output of the build.<sup class="basis"><a href="#c-script">30</a>, <a href="#c-script-read">31</a></sup></span> <span data-b="inferred">The script can find the warnings, because the build uses <code>nim c</code>. The same script with <code>nim check</code> and a flag for a warning would not report most warnings, also with the <code>devel</code> compiler.<sup class="basis">inferred</sup></span></p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p><span data-b="read" data-c="c-probe-causes">The module of the runs has a cause for each of the five warnings.<sup class="basis"><a href="#c-probe-causes">32</a></sup></span> <span data-b="read" data-c="c-probe-places c-probe-run">Each run turns on none of them, or it turns on all of them. The list <code>PLACES</code> has the places of the flags. The runs of <code>nim c</code> have <code>--compileOnly</code>, so they make C code and no program.<sup class="basis"><a href="#c-probe-places">33</a>, <a href="#c-probe-run">34</a></sup></span> <span data-b="measured" data-d="d-runs">Nim 2.2.14 and Nim 2.4.4 gave the same result in each case, so they have one column. Levels 0 and 1 of <code>--verbosity</code> also gave the same result. With no <code>--verbosity</code>, the three compilers gave the same result.<sup class="basis"><a href="#d-runs">run</a></sup></span></p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The warnings that the output has, of the 5 warnings with a cause in the code</caption>
+  <thead><tr><th>Command</th><th>The place that turns the warnings on</th><th>No <code>--verbosity</code></th><th>Level 0 or 1, Nim 2.2.14 and 2.4.4</th><th>Level 0 or 1, <code>devel</code></th></tr></thead>
+  <tbody>
+    <tr><td><code>nim check</code></td><td>no flag turns them on</td><td>4, all but <code>ResultUsed</code></td><td>4, all but <code>ResultUsed</code></td><td>4, all but <code>ResultUsed</code></td></tr>
+    <tr><td><code>nim check</code></td><td>the command line, before <code>--verbosity</code></td><td>all 5</td><td>only <code>User</code></td><td>all 5</td></tr>
+    <tr><td><code>nim check</code></td><td>the command line, after <code>--verbosity</code></td><td>all 5</td><td>only <code>User</code></td><td>all 5</td></tr>
+    <tr><td><code>nim check</code></td><td>the command line. The project has a <code>config.nims</code> with a different flag</td><td>all 5</td><td>only <code>User</code></td><td>only <code>User</code></td></tr>
+    <tr><td><code>nim check</code></td><td>the command line and the <code>config.nims</code> of the project</td><td>all 5</td><td>only <code>User</code></td><td>only <code>User</code></td></tr>
+    <tr><td><code>nim check</code></td><td>the <code>nim.cfg</code> of the project, which has no <code>config.nims</code></td><td>all 5</td><td>all 5</td><td>all 5</td></tr>
+    <tr><td><code>nim check</code></td><td>the <code>nim.cfg</code> of the project. The project also has a <code>config.nims</code> with a different flag</td><td>all 5</td><td>only <code>User</code></td><td>only <code>User</code></td></tr>
+    <tr><td><code>nim check</code></td><td>the <code>config.nims</code> of the project</td><td>all 5</td><td>all 5</td><td>all 5</td></tr>
+    <tr><td><code>nim c</code></td><td>no flag turns them on</td><td>4, all but <code>ResultUsed</code></td><td>4, all but <code>ResultUsed</code></td><td>4, all but <code>ResultUsed</code></td></tr>
+    <tr><td><code>nim c</code></td><td>each of the other places</td><td>all 5</td><td>all 5</td><td>all 5</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p data-b="none">In the column with no <code>--verbosity</code>, the rows for “before” and “after” are the same command. <a href="evidence/results.table.txt">results.table.txt</a> has one line for each run.</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The runs have five warnings. The note did not run <code>UnknownMagic</code>, or a warning that is not in the list.</li>
+  <li>The note did not run levels 2 and 3, hints, or a flag that makes a warning an error.</li>
+  <li>The note did not run <code>nim doc</code> or the tools of an editor.</li>
+  <li>The note did not run a <code>config.nims</code> of the user, or one in a directory above the project.</li>
+  <li>The note did not run a script that uses <code>nim check</code> on logos-delivery.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get Python 3, git, a C compiler, Nim 2.2.14 and Nim 2.4.4. The <a href="https://nim-lang.org/install.html">site of Nim</a> has the two versions of Nim.</li>
+  <li>For the compiler of <code>devel</code>, clone <code>https://github.com/nim-lang/Nim</code> and check out <code>1faa1d2565597857ddda8dcd735fc20b66b20899</code>. In its directory <code>dist</code>, clone <code>https://github.com/nim-lang/checksums</code> at <code>5c132cd332cce5d64a0da9ac3e4c9664313dccb4</code>, and <code>https://github.com/nim-lang/nimony</code> at <code>95afaa04c950bca65dd34054e39aba68956b14ff</code>. The source of the compiler imports files of these two.</li>
+  <li>In the clone of Nim, run <code>nim c -d:release -o:bin/nim compiler/nim.nim</code> with Nim 2.4.4. The new program shows the version 2.4.4, because it gets that text from the compiler that built it.</li>
+  <li>Download <a href="evidence/probe.py">probe.py</a>, and run <code>python3 probe.py 2.2.14=NIM 2.4.4=NIM devel=NIM</code>. Each NIM is the path of a program <code>nim</code>. The script prints one line for each run.</li>
+</ol>
+<p><span data-b="measured" data-d="d-runs">The table is from a run of these steps on December 23, 2026.<sup class="basis"><a href="#d-runs">run</a></sup></span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-order" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/nim.nim#L116-128"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/nim.nim#L116-L128">nim.nim, lines 116 to 128</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>  self.processCmdLineAndProjectPath(conf)
+
+  # `nim ic` driver: ensure the precompiled config exists (produced by a separate
+  # `nim icconfig` process, skipped when nothing changed) BEFORE config loading,
+  # so `loadConfigs` replays it instead of re-parsing the `nim.cfg` chain — the
+  # driver runs on the exact same config its children will. See icconfig.nim.
+  when not defined(nimKochBootstrap):
+    if conf.cmd in {cmdIc, cmdTrack} or isIcDriver(conf):
+      ensureIcConfig(conf)
+
+  var graph = newModuleGraph(cache, conf)
+  if not self.loadConfigsAndProcessCmdLine(cache, conf, graph):
+    return</code></pre></li>
+<li id="c-first" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/cmdlinehelper.nim#L42-43"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/cmdlinehelper.nim#L42-L43">cmdlinehelper.nim, lines 42 to 43</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>proc processCmdLineAndProjectPath*(self: NimProg, conf: ConfigRef) =
+  self.processCmdLine(passCmd1, "", conf)</code></pre></li>
+<li id="c-load" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/cmdlinehelper.nim#L60-93"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/cmdlinehelper.nim#L60-L93">cmdlinehelper.nim, lines 60 to 93</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>proc loadConfigsAndProcessCmdLine*(self: NimProg, cache: IdentCache; conf: ConfigRef;
+                                   graph: ModuleGraph): bool =
+  if self.suggestMode:
+    conf.setCmd cmdCheck
+    conf.ideActive = true
+    # what a config's `getCommand()` returns: left empty, a config's tasks take the
+    # IDE for `nim help` (they print themselves and change the command to "help")
+    if conf.command.len == 0: conf.command = "check"
+  if conf.cmd == cmdNimscript:
+    incl(conf.globalOptions, optWasNimscript)
+  loadConfigs(DefaultConfig, cache, conf, graph.idgen) # load all config files
+  if self.suggestMode and conf.projectFull.string.splitFile.ext == ".nims":
+    # a NimScript project, checked the way `nim check foo.nims` checks it: its
+    # system module has the NimScript API (see `commandCheck`)
+    incl(conf.globalOptions, optWasNimscript)
+    defineSymbol(conf.symbols, "nimscript")
+    defineSymbol(conf.symbols, "nimconfig")
+  # restores `conf.notes` after loading config files
+  # because it has overwrites the notes when compiling the system module which
+  # is a foreign module compared to the project
+  if conf.cmd in cmdBackends:
+    conf.notes = conf.mainPackageNotes
+
+  if not self.suggestMode:
+    let scriptFile = conf.projectFull.changeFileExt("nims")
+    # 'nim foo.nims' means to just run the NimScript file and do nothing more:
+    if fileExists(scriptFile) and scriptFile == conf.projectFull:
+      if conf.cmd == cmdNone: conf.setCmd cmdNimscript
+      if conf.cmd == cmdNimscript: return false
+  # now process command line arguments again, because some options in the
+  # command line can overwrite the config file's settings
+  if conf.backend != backendJs: # bug #19059
+    extccomp.initVars(conf)
+  self.processCmdLine(passCmd2, "", conf)</code></pre></li>
+<li id="c-flag" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/commands.nim#L227-240"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/commands.nim#L227-L240">commands.nim, lines 227 to 240</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>  else:
+    let isOn = val == "on"
+    if isOn and id.normalize == "all":
+      localError(conf, info, "only 'all:off' is supported")
+    for n in notes:
+      if n notin conf.cmdlineNotes or pass == passCmd1:
+        if pass == passCmd1: incl(conf.cmdlineNotes, n)
+        incl(conf.modifiedyNotes, n)
+        if state in {wWarningAsError, wHintAsError}:
+          conf.warningAsErrors[n] = isOn # xxx rename warningAsErrors to noteAsErrors
+        else:
+          conf.notes[n] = isOn
+          conf.mainPackageNotes[n] = isOn
+        if not isOn: excl(conf.foreignPackageNotes, n)</code></pre></li>
+<li id="c-configs" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/nimconf.nim#L276-310"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/nimconf.nim#L276-L310">nimconf.nim, lines 276 to 310</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>      elif conf.projectIsCmd: s = llStreamOpen(conf.cmdInput)
+    if s == nil and fileExists(p): s = llStreamOpen(p, fmRead)
+    if s != nil:
+      conf.configFiles.add(p)
+      runNimScript(cache, p, idgen, freshDefines = false, conf, s)
+
+  if optSkipSystemConfigFile notin conf.globalOptions:
+    readConfigFile(getSystemConfigPath(conf, cfg))
+
+    if cfg == DefaultConfig:
+      runNimScriptIfExists(getSystemConfigPath(conf, DefaultConfigNims))
+
+  if optSkipUserConfigFile notin conf.globalOptions:
+    readConfigFile(getUserConfigPath(cfg))
+
+    if cfg == DefaultConfig:
+      runNimScriptIfExists(getUserConfigPath(DefaultConfigNims))
+
+  # `--compileTime:restricted` reads no configuration from the project or the
+  # directories above it: `nim.cfg` runs commands too (`gcc.exe`, `@putenv`).
+  # Only the system and user configuration and the command line are trusted.
+  let restricted = conf.compileTimeMode == ctmRestricted
+  let pd = if not conf.projectPath.isEmpty: conf.projectPath else: AbsoluteDir(getCurrentDir())
+  if optSkipParentConfigFiles notin conf.globalOptions and not restricted:
+    for dir in parentDirs(pd.string, fromRoot=true, inclusive=false):
+      readConfigFile(AbsoluteDir(dir) / cfg)
+
+      if cfg == DefaultConfig:
+        runNimScriptIfExists(AbsoluteDir(dir) / DefaultConfigNims)
+
+  if optSkipProjConfigFile notin conf.globalOptions and not restricted:
+    readConfigFile(pd / cfg)
+    if cfg == DefaultConfig:
+      runNimScriptIfExists(pd / DefaultConfigNims)
+</code></pre></li>
+<li id="c-script-system" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/scriptconfig.nim#L197-230"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/scriptconfig.nim#L197-L230">scriptconfig.nim, lines 197 to 230</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>proc runNimScript*(cache: IdentCache; scriptName: AbsoluteFile;
+                   idgen: IdGenerator;
+                   freshDefines=true; conf: ConfigRef, stream: PLLStream) =
+  # Scripts can change the working directory and filesystem while the compiler
+  # is running. Their lookups are uncached; discard the preceding snapshot too.
+  defer: conf.resetPathCache()
+  let oldSymbolFiles = conf.symbolFiles
+  conf.symbolFiles = disabledSf
+
+  let graph = newModuleGraph(cache, conf)
+  connectPipelineCallbacks(graph)
+  if freshDefines: initDefines(conf.symbols)
+
+  defineSymbol(conf.symbols, "nimscript")
+  defineSymbol(conf.symbols, "nimconfig")
+
+  conf.searchPaths.add(conf.libpath)
+
+  let oldGlobalOptions = conf.globalOptions
+  let oldSelectedGC = conf.selectedGC
+  unregisterArcOrc(conf)
+  conf.globalOptions.excl optOwnedRefs
+  conf.selectedGC = gcUnselected
+  conf.globalOptions.incl optWithinConfigSystem
+
+  var m = graph.makeModule(scriptName)
+  incl(m, sfMainModule)
+  var vm = setupVM(m, cache, scriptName.string, graph, idgen)
+  graph.vm = vm
+
+  graph.setPipeLinePass(EvalPass)
+  try:
+    graph.compilePipelineSystemModule()
+    discard graph.processPipelineModule(m, vm.idgen, stream)</code></pre></li>
+<li id="c-wrapper" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/pipelines.nim#L594-607"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/pipelines.nim#L594-L607">pipelines.nim, lines 594 to 607</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>proc processPipelineModule*(graph: ModuleGraph; module: PSym; idgen: IdGenerator;
+                    stream: PLLStream): bool =
+  ## `tSemModule` (doc/parallel_compiler.md §1) is a whole module pass: parse,
+  ## header sem, bodies, codegen. `SemBodyms / SemModulems` is then the share of
+  ## a module that the plan proposes to move off the critical path, and
+  ## `Modulems - SemBodyms` is what stays sequential.
+  ##
+  ## Outermost-only because this proc is re-entrant: under a classic build an
+  ## import compiles its module from inside the importer's pass, so the
+  ## outermost activation is the whole frontend and nested modules are folded
+  ## into it. Under `--ic:on` each `nim m` process compiles one module and the
+  ## outermost activation is that module — which is the row §1.2 tabulates.
+  timedOutermost(tSemModule):
+    result = processPipelineModuleImpl(graph, module, idgen, stream)</code></pre></li>
+<li id="c-each-module" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/pipelines.nim#L520-529"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/pipelines.nim#L520-L529">pipelines.nim, lines 520 to 529</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>proc processPipelineModuleImpl(graph: ModuleGraph; module: PSym; idgen: IdGenerator;
+                    stream: PLLStream): bool =
+  if graph.stopCompile(): return true
+  var
+    p: Parser = default(Parser)
+    s: PLLStream
+    fileIdx = module.fileIdx
+
+  prepareConfigNotes(graph, module)
+  let ctx = preparePContext(graph, module, idgen)</code></pre></li>
+<li id="c-foreign-use" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/pipelineutils.nim#L16-22"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/pipelineutils.nim#L16-L22">pipelineutils.nim, lines 16 to 22</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>proc prepareConfigNotes*(graph: ModuleGraph; module: PSym) =
+  # don't be verbose unless the module belongs to the main package:
+  if graph.config.belongsToProjectPackage(module):
+    graph.config.notes = graph.config.mainPackageNotes
+  else:
+    if graph.config.mainPackageNotes == {}: graph.config.mainPackageNotes = graph.config.notes
+    graph.config.notes = graph.config.foreignPackageNotes</code></pre></li>
+<li id="c-belongs" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/packages.nim#L47-52"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/packages.nim#L47-L52">packages.nim, lines 47 to 52</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>proc belongsToProjectPackage*(conf: ConfigRef, sym: PSym): bool =
+  ## Return whether the symbol belongs to the project's package.
+  ##
+  ## See Also:
+  ## * `modulegraphs.belongsToStdlib`
+  conf.mainPackageId == sym.getPackageId</code></pre></li>
+<li id="c-main-package" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/pipelines.nim#L808-826"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/pipelines.nim#L808-L826">pipelines.nim, lines 808 to 826</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>proc compilePipelineProject*(graph: ModuleGraph; projectFileIdx = InvalidFileIdx) =
+  connectPipelineCallbacks(graph)
+  let conf = graph.config
+  wantMainModule(conf)
+  configComplete(graph)
+
+  let systemFileIdx = fileInfoIdx(conf, conf.libpath / RelativeFile"system.nim")
+  let projectFile = if projectFileIdx == InvalidFileIdx: conf.projectMainIdx else: projectFileIdx
+  conf.projectMainIdx2 = projectFile
+
+  var packSym = getPackage(graph, projectFile)
+  if graph.config.cmd in {cmdM, cmdNifC} and graph.config.icProject.len &gt; 0:
+    # per-module IC children: the process' project file is the MODULE being
+    # compiled, which would make its package the "main package" and unfilter
+    # foreign-package diagnostics (a vendored package's hintAsError promotion
+    # then aborts builds the whole-program compilation accepts). Use the
+    # original project, forwarded by deps.nim via --icproject.
+    packSym = getPackage(graph, fileInfoIdx(graph.config, AbsoluteFile graph.config.icProject))
+  graph.config.mainPackageId = packSym.getPackageId</code></pre></li>
+<li id="c-check" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/main.nim#L92-102"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/main.nim#L92-L102">main.nim, lines 92 to 102</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>proc commandCheck(graph: ModuleGraph) =
+  let conf = graph.config
+  conf.setErrorMaxHighMaybe
+  defineSymbol(conf.symbols, "nimcheck")
+  if optWasNimscript in conf.globalOptions:
+    defineSymbol(conf.symbols, "nimscript")
+    defineSymbol(conf.symbols, "nimconfig")
+  elif conf.backend == backendJs:
+    setTarget(conf.target, osJS, cpuJS)
+  setPipeLinePass(graph, SemPass)
+  compilePipelineProject(graph)</code></pre></li>
+<li id="c-foreign" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/options.nim#L735-736"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/options.nim#L735-L736">options.nim, lines 735 to 736</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>const foreignPackageNotesDefault* = {
+  hintProcessing, warnUnknownMagic, hintQuitCalled, hintExecuting, hintUser, warnUser}</code></pre></li>
+<li id="c-foreign-init" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/options.nim#L746-756"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/options.nim#L746-L756">options.nim, lines 746 to 756</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>proc initConfigRefCommon(conf: ConfigRef) =
+  conf.selectedGC = gcUnselected
+  conf.verbosity = 1
+  conf.hintProcessingDots = true
+  conf.options = DefaultOptions
+  conf.globalOptions = DefaultGlobalOptions
+  conf.filenameOption = foAbs
+  conf.msgFormat = mfmStd
+  conf.foreignPackageNotes = foreignPackageNotesDefault
+  conf.notes = NotesVerbosity[1]
+  conf.mainPackageNotes = NotesVerbosity[1]</code></pre></li>
+<li id="c-backends" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/options.nim#L241-242"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/options.nim#L241-L242">options.nim, lines 241 to 242</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>  cmdBackends* = {cmdCompileToC, cmdCompileToCpp, cmdCompileToOC,
+                  cmdCompileToJS, cmdCrun, cmdCompileToNif}</code></pre></li>
+<li id="c-verbosity" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/commands.nim#L1130-1140"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/compiler/commands.nim#L1130-L1140">commands.nim, lines 1130 to 1140</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>  of "verbosity":
+    expectArg(conf, switch, arg, pass, info)
+    let verbosity = parseInt(arg)
+    if verbosity notin 0..3:
+      localError(conf, info, "invalid verbosity level: '$1'" % arg)
+    conf.verbosity = verbosity
+    var verb = NotesVerbosity[conf.verbosity]
+    ## We override the default `verb` by explicitly modified (set/unset) notes.
+    conf.notes = (conf.modifiedyNotes * conf.notes + verb) -
+      (conf.modifiedyNotes * verb - conf.notes)
+    conf.mainPackageNotes = conf.notes</code></pre></li>
+<li id="c-verbosity-old" data-cite="nim-lang/Nim@c5c2337564e347bb8252a510c79a74817a670231:compiler/commands.nim#L967-977" data-history="1"><a href="https://github.com/nim-lang/Nim/blob/c5c2337564e347bb8252a510c79a74817a670231/compiler/commands.nim#L967-L977">commands.nim, lines 967 to 977</a>, at <code>c5c23375</code> of <code>nim-lang/Nim</code><pre><code>  of "verbosity":
+    expectArg(conf, switch, arg, pass, info)
+    let verbosity = parseInt(arg)
+    if verbosity notin 0..3:
+      localError(conf, info, "invalid verbosity level: '$1'" % arg)
+    conf.verbosity = verbosity
+    var verb = NotesVerbosity[conf.verbosity]
+    ## We override the default `verb` by explicitly modified (set/unset) notes.
+    conf.notes = (conf.modifiedyNotes * conf.notes + verb) -
+      (conf.modifiedyNotes * verb - conf.notes)
+    conf.mainPackageNotes = conf.notes</code></pre></li>
+<li id="c-old-224" data-cite="nim-lang/Nim@c5c2337564e347bb8252a510c79a74817a670231:config/config.nims#L1-8" data-history="1"><a href="https://github.com/nim-lang/Nim/blob/c5c2337564e347bb8252a510c79a74817a670231/config/config.nims#L1-L8">config.nims, lines 1 to 8</a>, at <code>c5c23375</code> of <code>nim-lang/Nim</code><pre><code># this config.nims also needs to exist to prevent future regressions, see #9990
+
+cppDefine "errno"
+cppDefine "unix"
+
+# mangle the macro names in nimbase.h
+cppDefine "NAN_INFINITY"
+cppDefine "INF"</code></pre></li>
+<li id="c-version-224" data-cite="nim-lang/Nim@c5c2337564e347bb8252a510c79a74817a670231:lib/system/compilation.nim#L1-14" data-history="1"><a href="https://github.com/nim-lang/Nim/blob/c5c2337564e347bb8252a510c79a74817a670231/lib/system/compilation.nim#L1-L14">compilation.nim, lines 1 to 14</a>, at <code>c5c23375</code> of <code>nim-lang/Nim</code><pre><code>const
+  NimMajor* {.intdefine.}: int = 2
+    ## is the major number of Nim's version. Example:
+    ##   ```nim
+    ##   when (NimMajor, NimMinor, NimPatch) &gt;= (1, 3, 1): discard
+    ##   ```
+    # see also std/private/since
+
+  NimMinor* {.intdefine.}: int = 2
+    ## is the minor number of Nim's version.
+    ## Odd for devel, even for releases.
+
+  NimPatch* {.intdefine.}: int = 14
+    ## is the patch number of Nim's version.</code></pre></li>
+<li id="c-old-244" data-cite="nim-lang/Nim@fb70e19b9ad56e973408e95ddbf90eced9c41ce9:config/config.nims#L1-8" data-history="1"><a href="https://github.com/nim-lang/Nim/blob/fb70e19b9ad56e973408e95ddbf90eced9c41ce9/config/config.nims#L1-L8">config.nims, lines 1 to 8</a>, at <code>fb70e19b</code> of <code>nim-lang/Nim</code><pre><code># this config.nims also needs to exist to prevent future regressions, see #9990
+
+cppDefine "errno"
+cppDefine "unix"
+
+# mangle the macro names in nimbase.h
+cppDefine "NAN_INFINITY"
+cppDefine "INF"</code></pre></li>
+<li id="c-version-244" data-cite="nim-lang/Nim@fb70e19b9ad56e973408e95ddbf90eced9c41ce9:lib/system/compilation.nim#L1-14" data-history="1"><a href="https://github.com/nim-lang/Nim/blob/fb70e19b9ad56e973408e95ddbf90eced9c41ce9/lib/system/compilation.nim#L1-L14">compilation.nim, lines 1 to 14</a>, at <code>fb70e19b</code> of <code>nim-lang/Nim</code><pre><code>const
+  NimMajor* {.intdefine.}: int = 2
+    ## is the major number of Nim's version. Example:
+    ##   ```nim
+    ##   when (NimMajor, NimMinor, NimPatch) &gt;= (1, 3, 1): discard
+    ##   ```
+    # see also std/private/since
+
+  NimMinor* {.intdefine.}: int = 4
+    ## is the minor number of Nim's version.
+    ## Odd for devel, even for releases.
+
+  NimPatch* {.intdefine.}: int = 4
+    ## is the patch number of Nim's version.</code></pre></li>
+<li id="c-moved" data-ref="https://github.com/nim-lang/Nim/commit/ae7e7ae0e82fb1a42574fd023fac05ff9c5d72b2"><a href="https://github.com/nim-lang/Nim/commit/ae7e7ae0e82fb1a42574fd023fac05ff9c5d72b2">commit ae7e7ae0 of nim-lang/Nim</a>: <q>move config/config.nims into config/nim.cfg</q></li>
+<li id="c-moved-lines" data-cite="nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:config/nim.cfg#L386-392"><a href="https://github.com/nim-lang/Nim/blob/1faa1d2565597857ddda8dcd735fc20b66b20899/config/nim.cfg#L386-L392">nim.cfg, lines 386 to 392</a>, at <code>1faa1d25</code> of <code>nim-lang/Nim</code><pre><code>cppdefine:"errno"
+cppdefine:"unix"
+
+# mangle the macro names in nimbase.h
+cppdefine:"NAN_INFINITY"
+cppdefine:"INF"
+cppdefine:"NAN"</code></pre></li>
+<li id="c-makefile" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:Makefile#L80-85"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/Makefile#L80-L85">Makefile, lines 80 to 85</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code># V selects verbosity. Callers pass V=1.
+V := 0
+NIM_PARAMS := $(NIM_PARAMS) --verbosity:$(V)
+ifeq ($(V), 0)
+  NIM_PARAMS := $(NIM_PARAMS) --hints:off
+endif</code></pre></li>
+<li id="c-export" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:Makefile#L255-258"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/Makefile#L255-L258">Makefile, lines 255 to 258</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code>NIM_PARAMS := $(NIM_PARAMS) $(NIMFLAGS)
+
+# Export NIM_PARAMS so nimble can access it
+export NIM_PARAMS</code></pre></li>
+<li id="c-target" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:Makefile#L338-345"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/Makefile#L338-L345">Makefile, lines 338 to 345</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code>logosdeliverynode: | build-deps build deps librln
+ifeq ($(detected_OS),Windows)
+	echo -e $(BUILD_MSG) "build/$@" &amp;&amp; \
+		$(NIM) c --out:build/logosdeliverynode --mm:$(NIM_MM) --cpu:amd64 -d:chronicles_log_level=TRACE $(NIM_PARAMS) apps/logos_delivery_node/logosdeliverynode.nim
+else
+	echo -e $(BUILD_MSG) "build/$@" &amp;&amp; \
+		$(NIMBLE) logosdeliverynode $(NIMBLE_TASK_FLAGS)
+endif</code></pre></li>
+<li id="c-params" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery.nimble#L103-104"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/logos_delivery.nimble#L103-L104">logos_delivery.nimble, lines 103 to 104</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code>proc getNimParams(): string =
+  return " " &amp; getEnv("NIM_PARAMS") &amp; " "</code></pre></li>
+<li id="c-build" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery.nimble#L125-142"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/logos_delivery.nimble#L125-L142">logos_delivery.nimble, lines 125 to 142</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code>proc buildBinary(name: string, srcDir = "./", params = "") =
+  if not dirExists "build":
+    mkDir "build"
+  selfExec "c --out:build/" &amp; name &amp; getMmFlag() &amp; getMyCPU() &amp; " " &amp; params &amp; getNimParams() &amp; " " &amp;
+    srcDir &amp; name &amp; ".nim"
+
+proc test(name: string, params = "-d:chronicles_log_level=INFO") =
+  buildBinary name, "tests/", params
+  exec "build/" &amp; name
+
+### Waku common tasks
+task testcommon, "Build &amp; run common tests":
+  test "all_tests_common"
+
+### Waku tasks
+task logosdeliverynode, "Build Logos Delivery cli node":
+  let name = "logosdeliverynode"
+  buildBinary name, "apps/logos_delivery_node/", " -d:chronicles_log_level=TRACE "</code></pre></li>
+<li id="c-project-config" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:config.nims#L1-6"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/config.nims#L1-L6">config.nims, lines 1 to 6</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code>import os
+
+if defined(release):
+  switch("nimcache", "nimcache/release/$projectName")
+else:
+  switch("nimcache", "nimcache/debug/$projectName")</code></pre></li>
+<li id="c-script" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:scripts/check_compile_warnings.sh#L14-20"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/scripts/check_compile_warnings.sh#L14-L20">check_compile_warnings.sh, lines 14 to 20</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code>if [ $# -eq 0 ]; then
+  mkdir -p build
+  log=build/compile-warnings.log
+  echo "compile warnings: building logosdeliverynode and liblogosdelivery, log in: $log"
+  make -j1 logosdeliverynode liblogosdelivery 2&gt;&amp;1 | tee "$log"
+  set -- "$log"
+fi</code></pre></li>
+<li id="c-script-read" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:scripts/check_compile_warnings.sh#L22-36"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/scripts/check_compile_warnings.sh#L22-L36">check_compile_warnings.sh, lines 22 to 36</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code># A Nim diagnostic reads: &lt;path&gt;(&lt;line&gt;, &lt;col&gt;) Warning: &lt;text&gt; [&lt;Name&gt;]
+found=$(
+  sed $'s/\x1b\\[[0-9;]*m//g' "$@" |
+    awk -v root="$(pwd -P)/" '
+      /^[^ ]+\.nims?\([0-9]+, [0-9]+\) Warning: / {
+        path = substr($0, 1, index($0, "(") - 1)
+        if (substr(path, 1, 1) != "/") path = root path
+        if (index(path, root) != 1) next
+        rel = substr(path, length(root) + 1)
+        if (rel ~ /^(nimbledeps|vendor)\//) next
+        print rel substr($0, index($0, "("))
+      }
+    ' |
+    sort -u
+)</code></pre></li>
+<li id="c-probe-causes" data-cite="fcecin/fcecin.github.io@0ef9a2623468f8ddada6bbe92f1ee63d49b20739:notes/2026-12-23-nim-check-hides-warnings-that-its-command-turns-on/evidence/probe.py#L13-19"><a href="https://github.com/fcecin/fcecin.github.io/blob/0ef9a2623468f8ddada6bbe92f1ee63d49b20739/notes/2026-12-23-nim-check-hides-warnings-that-its-command-turns-on/evidence/probe.py#L13-L19">probe.py, lines 13 to 19</a>, at <code>0ef9a262</code> of <code>fcecin/fcecin.github.io</code><pre><code>WARNINGS = {
+    "UnusedImport": "import std/strutils",
+    "Deprecated": "proc old() {.deprecated.} = discard\nold()",
+    "CStringConv": 'var text = "a"\nlet other: cstring = text\ndiscard other',
+    "ResultUsed": "proc one(): int = result = 1\ndiscard one()",
+    "User": '{.warning: "text".}',
+}</code></pre></li>
+<li id="c-probe-places" data-cite="fcecin/fcecin.github.io@0ef9a2623468f8ddada6bbe92f1ee63d49b20739:notes/2026-12-23-nim-check-hides-warnings-that-its-command-turns-on/evidence/probe.py#L20-31"><a href="https://github.com/fcecin/fcecin.github.io/blob/0ef9a2623468f8ddada6bbe92f1ee63d49b20739/notes/2026-12-23-nim-check-hides-warnings-that-its-command-turns-on/evidence/probe.py#L20-L31">probe.py, lines 20 to 31</a>, at <code>0ef9a262</code> of <code>fcecin/fcecin.github.io</code><pre><code>COMMANDS = {"check": ["check"], "c": ["c", "--compileOnly"]}
+PLACES = [
+    "none",
+    "command-line-before-verbosity",
+    "command-line-after-verbosity",
+    "command-line-beside-config.nims",
+    "nim.cfg",
+    "nim.cfg-beside-config.nims",
+    "config.nims",
+    "command-line-and-config.nims",
+]
+VERBOSITY = [None, 0, 1]</code></pre></li>
+<li id="c-probe-run" data-cite="fcecin/fcecin.github.io@0ef9a2623468f8ddada6bbe92f1ee63d49b20739:notes/2026-12-23-nim-check-hides-warnings-that-its-command-turns-on/evidence/probe.py#L34-55"><a href="https://github.com/fcecin/fcecin.github.io/blob/0ef9a2623468f8ddada6bbe92f1ee63d49b20739/notes/2026-12-23-nim-check-hides-warnings-that-its-command-turns-on/evidence/probe.py#L34-L55">probe.py, lines 34 to 55</a>, at <code>0ef9a262</code> of <code>fcecin/fcecin.github.io</code><pre><code>def reported(nim, command, place, verbosity):
+    with tempfile.TemporaryDirectory() as work:
+        module = pathlib.Path(work, "module.nim")
+        module.write_text("\n".join(WARNINGS.values()) + "\n")
+        flags = [] if verbosity is None else [f"--verbosity:{verbosity}"]
+        warnings = [f"--warning:{name}:on" for name in WARNINGS]
+        if place == "command-line-after-verbosity":
+            flags = flags + warnings
+        elif place.startswith("command-line"):
+            flags = warnings + flags
+        if place.startswith("nim.cfg"):
+            pathlib.Path(work, "nim.cfg").write_text("\n".join(warnings) + "\n")
+        script = pathlib.Path(work, "config.nims")
+        if place.endswith("beside-config.nims"):
+            script.write_text('switch("threads", "on")\n')
+        elif place.endswith("config.nims"):
+            script.write_text("".join(f'switch("warning", "{name}:on")\n' for name in WARNINGS))
+        run = subprocess.run(
+            [nim, *COMMANDS[command], *flags, f"--nimcache:{work}/cache", str(module)],
+            capture_output=True, text=True, cwd=work)
+    assert run.returncode == 0, run.stdout + run.stderr
+    return {name for name in WARNINGS if f"[{name}]" in run.stdout + run.stderr}</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{{r c-v1 c-v2-resolve c-update|Behind a router, with no public address configured, a handler of AutoNAT can get <code>Reachable</code> before <code>peerInfo.addrs</code> has the public address.}} {{r c-v1 c-notify|AutoNAT v1 updates the list after all its handlers return, so a handler must not wait for the address.}}

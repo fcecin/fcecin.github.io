@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nim check with --verbosity hides most warnings that its command line turns on, when a config.nims runs</title>
+<meta name="description" content="With --verbosity on its command line, nim check does not report most warnings that --warning:NAME:on turns on, when a config.nims runs. This includes warnings that are on by default. nim c reports them.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1><code>nim check</code> with <code>--verbosity</code> hides most warnings that its command line turns on, when a <code>config.nims</code> runs</h1>
+  <p class="meta">December 23, 2026. The cited lines of the Nim compiler are at <code>1faa1d25</code>, the head of its branch <code>devel</code> on December 23, 2026, with some lines of Nim 2.2.14 at <code>c5c23375</code> and of Nim 2.4.4 at <code>fb70e19b</code>. The runs used Nim 2.2.14, Nim 2.4.4 and that commit of <code>devel</code>, on Linux and x86-64. <span data-verified-commit="1faa1d2565597857ddda8dcd735fc20b66b20899" data-verified-date="2026-12-23">On December 23, 2026, the statements of this page were compared with <code>1faa1d25</code>, the head of <code>devel</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property">{{include property.html}}</p>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A script runs <code>nim check</code> with <code>--verbosity</code> and with a flag that turns a warning on. The output has no such warning. Does the code have no cause for that warning?</p>
+<p>{{include answer.html}}</p>
+<p data-b="none">What the next worker does with the answer:</p>
+<ul data-b="none">
+  <li>In a script that reads the warnings of <code>nim check</code>, do not give <code>--verbosity</code> together with <code>--warning:NAME:on</code>.</li>
+  <li>When the command must have <code>--verbosity</code>, turn the warning on in the <code>config.nims</code> of the project. Do not also give the flag on the command line, because <code>nim check</code> can then hide the warning. A flag in a <code>nim.cfg</code> is not sufficient when a <code>config.nims</code> runs after that file.</li>
+  <li>Do not add a flag for a warning that is on by default and that no configuration file turns off. The flag gives nothing more, and it can hide the warning.</li>
+  <li>Before you trust a result of no warnings, put one cause in the code, and see that the script reports it.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">Nim is a programming language. <code>nim c</code> makes a program from its source. <code>nim check</code> only examines the source for errors and warnings. The flag <code>--verbosity:N</code> selects how much text the compiler prints, with N from 0 to 3. The branch <code>devel</code> of the Nim repository has the newest state of the compiler.</p>
+<p data-b="none">Each warning has a name, and the flag <code>--warning:NAME:on</code> turns the warning with that name on. A cause of a warning is a part of the code for which the compiler gives that warning, when the warning is on. The runs of this note use five warnings:</p>
+<ul data-b="none">
+  <li><code>UnusedImport</code>: the code imports a module and does not use it.</li>
+  <li><code>Deprecated</code>: the code uses a thing that its author marked as old, with the text <code>{.deprecated.}</code>.</li>
+  <li><code>CStringConv</code>: the code converts a string of Nim to a string of C with no explicit conversion.</li>
+  <li><code>ResultUsed</code>: the code uses the variable <code>result</code>, which Nim makes for each function.</li>
+  <li><code>User</code>: the code itself gives the warning, with the text <code>{.warning: "…".}</code>.</li>
+</ul>
+<p data-b="none">The page also names <code>UnknownMagic</code>. It is for a function that the code marks as a part of the compiler, when the compiler does not know that function.</p>
+<p data-b="none"><code>nim.cfg</code> and <code>config.nims</code> are configuration files. The first has a list of flags, and the second is a script that Nim runs. Nim looks for them in its installation, in the directory of the user, in the directory of the project and in each directory above it.</p>
+<p data-b="none">In the source of the compiler, a note is a warning or a hint, which is a message of lower importance. The section on the cause of the property uses the word in this sense. The main package is the project that the command names. A foreign package is each other package. The system module has the base functions of Nim, and the compiler adds it to the code that it compiles.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p data-b="none">The compiler has two sets of notes. The set <code>notes</code> has the messages that it prints now. The set <code>mainPackageNotes</code> has the messages for the main package.</p>
+<ol>
+  <li>{{r c-order c-first c-load|Nim reads the command line two times, with the configuration files between them.}}</li>
+  <li>{{r c-flag|At the first time, <code>--warning:NAME:on</code> adds the warning to the two sets. It also adds it to <code>modifiedyNotes</code> (this is the spelling in the compiler), which has the notes that a flag changed, and to <code>cmdlineNotes</code>, which has the notes that the command line changed. After that, the flag does nothing for a warning that is in <code>cmdlineNotes</code>.}}</li>
+  <li>{{r c-configs c-script-system|Then Nim reads the configuration files. For each <code>config.nims</code>, it compiles the system module, and then the script.}} {{r c-wrapper c-each-module c-foreign-use|At the start of each module of a foreign package, the compiler replaces <code>notes</code> with the set for foreign packages.}} {{r c-belongs c-main-package c-check|The compiler learns the main package later, when it starts to compile the project.}} {{i|So the script and its system module both count as foreign.}} {{r c-foreign c-foreign-init|The set for foreign packages has the warnings <code>User</code> and <code>UnknownMagic</code>, and it does not have the other four warnings of the runs.}}</li>
+  <li>{{r c-load c-backends|After the configuration files, Nim puts <code>mainPackageNotes</code> back into <code>notes</code>, but only for the commands of the list <code>cmdBackends</code>. The list has the command of <code>nim c</code>, and it does not have the command of <code>nim check</code>.}}</li>
+  <li>{{r c-verbosity|Each time that Nim reads the command line, <code>--verbosity</code> makes <code>notes</code> again from the default notes of its level. A note of <code>modifiedyNotes</code> stays if it is in the old <code>notes</code>, and it goes if it is not there. Then <code>mainPackageNotes</code> gets the new set too.}} {{i|After the first time, the warning is in <code>notes</code>, for each order of the flags. For <code>nim check</code>, step 3 then removes it from <code>notes</code> before the second time.}}</li>
+</ol>
+<p>{{i|So for <code>nim check</code>, step 5 handles the warning as one that a flag turned off, and it removes the warning from the two sets.}} {{r c-wrapper c-each-module c-foreign-use|At the start of each module of the main package, the compiler puts <code>mainPackageNotes</code> into <code>notes</code>.}} {{i|With no <code>--verbosity</code>, step 5 does not occur, <code>mainPackageNotes</code> still has the warning, and <code>nim check</code> reports it.}}</p>
+<p>{{i|With <code>nim check</code> and <code>--verbosity</code>, a warning that a <code>nim.cfg</code> turns on is also hidden when a <code>config.nims</code> runs after that file. A <code>config.nims</code> runs after its system module, so a warning that the last <code>config.nims</code> turns on stays in <code>notes</code>. When the command line also has the flag, the flag in the <code>config.nims</code> does nothing, because of step 2.}} {{m d-runs|The table has a run for each of these cases, and the results agree.}}</p>
+<p>{{r c-old-224 c-version-224 c-old-244 c-version-244|The source of Nim 2.2.14 and of Nim 2.4.4 has a file <code>config/config.nims</code>.}} {{i|The installation has it too. So with these versions, a <code>config.nims</code> always runs, unless a flag of the command stops it.}} {{r c-moved c-moved-lines|The <code>devel</code> branch moved the content of that file into <code>config/nim.cfg</code>.}} {{i|So with <code>devel</code>, the property needs a <code>config.nims</code> of the project, of the user or of a directory above the project.}} {{r c-verbosity-old c-version-224|Step 5 has the same code in Nim 2.2.14.}}</p>
+</section>
+
+<section>
+<h2>The belief that is wrong</h2>
+<p data-b="none">The belief was that a flag that turns a warning on can only add a warning to the output.</p>
+<p>{{include lost.html}} {{i|So a script can lose a warning because it asks for that warning by its name.}}</p>
+</section>
+
+<section>
+<h2>A place where this matters</h2>
+<p>{{r c-makefile c-export c-target c-params c-build|The program logos-delivery is in Nim, and its build gives <code>--verbosity</code> to <code>nim c</code>.}} {{r c-project-config|The project has a <code>config.nims</code>.}} {{r c-script c-script-read|A script of the project makes that build and finds the compiler warnings in the output of the build.}} {{i|The script can find the warnings, because the build uses <code>nim c</code>. The same script with <code>nim check</code> and a flag for a warning would not report most warnings, also with the <code>devel</code> compiler.}}</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{r c-probe-causes|The module of the runs has a cause for each of the five warnings.}} {{r c-probe-places c-probe-run|Each run turns on none of them, or it turns on all of them. The list <code>PLACES</code> has the places of the flags. The runs of <code>nim c</code> have <code>--compileOnly</code>, so they make C code and no program.}} {{m d-runs|Nim 2.2.14 and Nim 2.4.4 gave the same result in each case, so they have one column. Levels 0 and 1 of <code>--verbosity</code> also gave the same result. With no <code>--verbosity</code>, the three compilers gave the same result.}}</p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The warnings that the output has, of the 5 warnings with a cause in the code</caption>
+  <thead><tr><th>Command</th><th>The place that turns the warnings on</th><th>No <code>--verbosity</code></th><th>Level 0 or 1, Nim 2.2.14 and 2.4.4</th><th>Level 0 or 1, <code>devel</code></th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none">In the column with no <code>--verbosity</code>, the rows for “before” and “after” are the same command. <a href="evidence/results.table.txt">results.table.txt</a> has one line for each run.</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The runs have five warnings. The note did not run <code>UnknownMagic</code>, or a warning that is not in the list.</li>
+  <li>The note did not run levels 2 and 3, hints, or a flag that makes a warning an error.</li>
+  <li>The note did not run <code>nim doc</code> or the tools of an editor.</li>
+  <li>The note did not run a <code>config.nims</code> of the user, or one in a directory above the project.</li>
+  <li>The note did not run a script that uses <code>nim check</code> on logos-delivery.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get Python 3, git, a C compiler, Nim 2.2.14 and Nim 2.4.4. The <a href="https://nim-lang.org/install.html">site of Nim</a> has the two versions of Nim.</li>
+  <li>For the compiler of <code>devel</code>, clone <code>https://github.com/nim-lang/Nim</code> and check out <code>1faa1d2565597857ddda8dcd735fc20b66b20899</code>. In its directory <code>dist</code>, clone <code>https://github.com/nim-lang/checksums</code> at <code>5c132cd332cce5d64a0da9ac3e4c9664313dccb4</code>, and <code>https://github.com/nim-lang/nimony</code> at <code>95afaa04c950bca65dd34054e39aba68956b14ff</code>. The source of the compiler imports files of these two.</li>
+  <li>In the clone of Nim, run <code>nim c -d:release -o:bin/nim compiler/nim.nim</code> with Nim 2.4.4. The new program shows the version 2.4.4, because it gets that text from the compiler that built it.</li>
+  <li>Download <a href="evidence/probe.py">probe.py</a>, and run <code>python3 probe.py 2.2.14=NIM 2.4.4=NIM devel=NIM</code>. Each NIM is the path of a program <code>nim</code>. The script prints one line for each run.</li>
+</ol>
+<p>{{m d-runs|The table is from a run of these steps on December 23, 2026.}}</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-order nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/nim.nim:116-128}}
+{{cite c-first nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/cmdlinehelper.nim:42-43}}
+{{cite c-load nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/cmdlinehelper.nim:60-93}}
+{{cite c-flag nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/commands.nim:227-240}}
+{{cite c-configs nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/nimconf.nim:276-310}}
+{{cite c-script-system nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/scriptconfig.nim:197-230}}
+{{cite c-wrapper nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/pipelines.nim:594-607}}
+{{cite c-each-module nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/pipelines.nim:520-529}}
+{{cite c-foreign-use nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/pipelineutils.nim:16-22}}
+{{cite c-belongs nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/packages.nim:47-52}}
+{{cite c-main-package nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/pipelines.nim:808-826}}
+{{cite c-check nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/main.nim:92-102}}
+{{cite c-foreign nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/options.nim:735-736}}
+{{cite c-foreign-init nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/options.nim:746-756}}
+{{cite c-backends nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/options.nim:241-242}}
+{{cite c-verbosity nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:compiler/commands.nim:1130-1140}}
+{{cite c-verbosity-old nim-lang/Nim@c5c2337564e347bb8252a510c79a74817a670231:compiler/commands.nim:967-977 history}}
+{{cite c-old-224 nim-lang/Nim@c5c2337564e347bb8252a510c79a74817a670231:config/config.nims:1-8 history}}
+{{cite c-version-224 nim-lang/Nim@c5c2337564e347bb8252a510c79a74817a670231:lib/system/compilation.nim:1-14 history}}
+{{cite c-old-244 nim-lang/Nim@fb70e19b9ad56e973408e95ddbf90eced9c41ce9:config/config.nims:1-8 history}}
+{{cite c-version-244 nim-lang/Nim@fb70e19b9ad56e973408e95ddbf90eced9c41ce9:lib/system/compilation.nim:1-14 history}}
+{{ref c-moved https://github.com/nim-lang/Nim/commit/ae7e7ae0e82fb1a42574fd023fac05ff9c5d72b2|commit ae7e7ae0 of nim-lang/Nim|move config/config.nims into config/nim.cfg}}
+{{cite c-moved-lines nim-lang/Nim@1faa1d2565597857ddda8dcd735fc20b66b20899:config/nim.cfg:386-392}}
+{{cite c-makefile logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:Makefile:80-85}}
+{{cite c-export logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:Makefile:255-258}}
+{{cite c-target logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:Makefile:338-345}}
+{{cite c-params logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery.nimble:103-104}}
+{{cite c-build logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery.nimble:125-142}}
+{{cite c-project-config logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:config.nims:1-6}}
+{{cite c-script logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:scripts/check_compile_warnings.sh:14-20}}
+{{cite c-script-read logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:scripts/check_compile_warnings.sh:22-36}}
+{{cite c-probe-causes fcecin/fcecin.github.io@0ef9a2623468f8ddada6bbe92f1ee63d49b20739:notes/2026-12-23-nim-check-hides-warnings-that-its-command-turns-on/evidence/probe.py:13-19}}
+{{cite c-probe-places fcecin/fcecin.github.io@0ef9a2623468f8ddada6bbe92f1ee63d49b20739:notes/2026-12-23-nim-check-hides-warnings-that-its-command-turns-on/evidence/probe.py:20-31}}
+{{cite c-probe-run fcecin/fcecin.github.io@0ef9a2623468f8ddada6bbe92f1ee63d49b20739:notes/2026-12-23-nim-check-hides-warnings-that-its-command-turns-on/evidence/probe.py:34-55}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

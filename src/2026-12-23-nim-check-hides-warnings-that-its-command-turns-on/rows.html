@@ -1,0 +1,10 @@
+    <tr><td><code>nim check</code></td><td>no flag turns them on</td><td>4, all but <code>ResultUsed</code></td><td>4, all but <code>ResultUsed</code></td><td>4, all but <code>ResultUsed</code></td></tr>
+    <tr><td><code>nim check</code></td><td>the command line, before <code>--verbosity</code></td><td>all 5</td><td>only <code>User</code></td><td>all 5</td></tr>
+    <tr><td><code>nim check</code></td><td>the command line, after <code>--verbosity</code></td><td>all 5</td><td>only <code>User</code></td><td>all 5</td></tr>
+    <tr><td><code>nim check</code></td><td>the command line. The project has a <code>config.nims</code> with a different flag</td><td>all 5</td><td>only <code>User</code></td><td>only <code>User</code></td></tr>
+    <tr><td><code>nim check</code></td><td>the command line and the <code>config.nims</code> of the project</td><td>all 5</td><td>only <code>User</code></td><td>only <code>User</code></td></tr>
+    <tr><td><code>nim check</code></td><td>the <code>nim.cfg</code> of the project, which has no <code>config.nims</code></td><td>all 5</td><td>all 5</td><td>all 5</td></tr>
+    <tr><td><code>nim check</code></td><td>the <code>nim.cfg</code> of the project. The project also has a <code>config.nims</code> with a different flag</td><td>all 5</td><td>only <code>User</code></td><td>only <code>User</code></td></tr>
+    <tr><td><code>nim check</code></td><td>the <code>config.nims</code> of the project</td><td>all 5</td><td>all 5</td><td>all 5</td></tr>
+    <tr><td><code>nim c</code></td><td>no flag turns them on</td><td>4, all but <code>ResultUsed</code></td><td>4, all but <code>ResultUsed</code></td><td>4, all but <code>ResultUsed</code></td></tr>
+    <tr><td><code>nim c</code></td><td>each of the other places</td><td>all 5</td><td>all 5</td><td>all 5</td></tr>
