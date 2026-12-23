@@ -1,3 +1,4 @@
 # Each line: the date, the commit of the code, the result, and the work that read the note.
 2026-12-23	353432d5	still true	Work on the addresses that a node announces read this note. The peer still dials the addresses in the order of the list, and all of them share one time limit.
 2026-12-23	bf27daa9	still true	Work on the order of the announced addresses read this note. A peer still dials the addresses in the order of the list, with one time limit for all of them.
+2026-12-23	bf27daa9	still true	Work on the order in which a node dials the addresses of a peer read this note. The addresses still share one time limit, so the order keeps only one QUIC address for each host.

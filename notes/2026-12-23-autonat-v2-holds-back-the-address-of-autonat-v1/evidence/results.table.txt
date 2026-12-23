@@ -1,0 +1,16 @@
+[Summary] 1 tests run (93.5s): 1 OK, 0 FAILED, 0 SKIPPED
+BEFORE connect-to-a-v2-peer ms-after-the-report=none list=empty answer=not-reachable
+AFTER connect-to-a-v2-peer ms-after-the-change=395.4 list=/ip4/1.2.3.100/tcp/4001 answer=reachable
+LATER connect-to-a-v2-peer v1-reports=none lists=none
+BEFORE start-autonat-v2 ms-after-the-report=0.6 list=/ip4/1.2.1.100/tcp/4001 answer=reachable
+STARTED start-autonat-v2 list=/ip4/1.2.1.100/tcp/4001
+AFTER start-autonat-v2 ms-after-the-change=none list=empty answer=not-reachable
+LATER start-autonat-v2 v1-reports=Unknown,Reachable,Unknown lists=/ip4/10.0.1.2/tcp/4001,empty,/ip4/10.0.1.2/tcp/4001
+BEFORE start-autonat-v2-with-a-mapper ms-after-the-report=0.6 list=/ip4/1.2.2.100/tcp/4001 answer=reachable
+STARTED start-autonat-v2-with-a-mapper list=/ip4/1.2.2.100/tcp/4001
+AFTER start-autonat-v2-with-a-mapper ms-after-the-change=none list=/ip4/1.2.2.100/tcp/4001 answer=reachable
+LATER start-autonat-v2-with-a-mapper v1-reports=none lists=none
+BEFORE stop-autonat-v2 ms-after-the-report=none list=empty answer=not-reachable
+AFTER stop-autonat-v2 ms-after-the-change=0.8 list=/ip4/1.2.4.100/tcp/4001 answer=reachable
+LATER stop-autonat-v2 v1-reports=none lists=none
+FILES with-autonatv2=0

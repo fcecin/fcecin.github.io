@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>While AutoNAT v2 runs, an address that only AutoNAT v1 found is not announced, and AutoNAT v1 can then get false answers</title>
+<meta name="description" content="A node behind a router runs AutoNAT v1 of libp2p, and then AutoNAT v2 starts. At the next update, the public address that AutoNAT v1 found leaves the list of the announced addresses, until AutoNAT v2 confirms it. AutoNAT v1 then sends no address to its peers, and they answer that they cannot dial the node.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>While AutoNAT v2 runs, an address that only AutoNAT v1 found is not announced, and AutoNAT v1 can then get false answers</h1>
+  <p class="meta">December 23, 2026. The cited lines of logos-delivery are at <code>bf27daa9</code>, the head of <code>master</code> on December 23, 2026. The cited lines of libp2p are at <code>7a92a5b1</code>, the commit of version 2.5.2 that logos-delivery locks, except in the section on the newer code. <span data-verified-commit="bf27daa9acf6790afe204027ec75d60adea8b93b" data-verified-date="2026-12-23">On December 23, 2026, the statements of this page were compared with <code>bf27daa9</code>, the head of <code>master</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="read" data-c="c-announceable c-v2-start">While AutoNAT v2 runs, a public address that only AutoNAT v1 found is not announced until AutoNAT v2 confirms it.<sup class="basis"><a href="#c-announceable">12</a>, <a href="#c-v2-start">13</a></sup></span> <span data-b="measured" data-d="d-reports">If the announced list is then empty, a peer that AutoNAT v1 asks answers that it cannot dial the node.<sup class="basis"><a href="#d-reports">run</a></sup></span>
+</p>
+
+<p class="result"><span data-b="measured" data-d="d-reports">A node had AutoNAT v1 alone, and it announced the public address that AutoNAT v1 found. After a start of AutoNAT v2 and one update of <code>peerInfo</code>, it announced no address, and a peer that AutoNAT v1 asked answered that it cannot dial the node. In the next two checks of AutoNAT v1, its result changed to <code>Unknown</code>, to <code>Reachable</code>, and to <code>Unknown</code> again, and the node did not announce its public address. On a node to which the test also gave this address from a different source, the same start of AutoNAT v2 changed nothing.<sup class="basis"><a href="#d-reports">run</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A node is behind a router, and its configuration has no public address. AutoNAT v1 reports <code>Reachable</code>, and the node announces the public address that AutoNAT v1 found. Then AutoNAT v2 starts, and it has no result yet. Does the node announce the address of AutoNAT v1 until AutoNAT v2 has a result?</p>
+<p><span data-b="measured" data-d="d-reports">It does not. The address goes away at the next update of <code>peerInfo</code>, and then AutoNAT v1 does not keep its result.<sup class="basis"><a href="#d-reports">run</a></sup></span></p>
+<p data-b="none">What the next worker does with the answer:</p>
+<ul data-b="none">
+  <li>When you add AutoNAT v2 to a node that has AutoNAT v1, also add a mapper of your own. It gives the same address as the mapper of AutoNAT v1, but with a source that is not a guess, for example <code>Listen</code>. It starts to give the address when AutoNAT v1 reports <code>Reachable</code>, and it stops only when AutoNAT v1 reports <code>NotReachable</code>. The result <code>Unknown</code> does not stop it, because one answer that is not the same as the others is sufficient for that result. Add the mapper before the service of AutoNAT v1 starts, because an address gets its source from the first mapper that adds it.</li>
+  <li>Start AutoNAT v2 only while the node is connected to a peer that can answer it. Such a peer supports AutoNAT v2, the node dialed it, and no connection from the peer to the node is open.</li>
+  <li>When the result of AutoNAT v1 changes between <code>Reachable</code> and <code>Unknown</code> at each check after a start of AutoNAT v2, do not look for a closed port first. Examine if the public address went out of <code>peerInfo.addrs</code>.</li>
+  <li>In a test of a node with the two versions, also start AutoNAT v2 after AutoNAT v1 has a result. Do not set the list <code>peerInfo.addrs</code> in that test, because the address goes away only when libp2p updates the list.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">logos-delivery is a node program that sends messages through a network of nodes, and libp2p is the library of network protocols that it uses. A peer is another node. To dial an address is to try to open a connection to it.</p>
+<p data-b="none">A NAT is a router that connects a local network to the Internet. The node has a private address, which works only in its local network. When the router has a rule for this, it sends the connections of a public address to the private address of the node.</p>
+<p data-b="none">AutoNAT is a protocol of libp2p with two versions. In each check, the node asks some of its peers to dial it back. The result is <code>Reachable</code> when they can and <code>NotReachable</code> when they cannot. It is <code>Unknown</code> when there are not enough equal answers. AutoNAT v1 gives one result for the node, and AutoNAT v2 gives a result for each address. A report is a call of AutoNAT v1 to a function of the program, with the result. A service is a part of libp2p that runs while the node runs, and each version of AutoNAT has one. The client of AutoNAT v1 is the part that sends one request to one peer. <code>HPService</code> is a different service of libp2p, which has the service of AutoNAT v1 in it.</p>
+<p data-b="none">The object <code>peerInfo</code> of libp2p has the addresses of the node. The list <code>peerInfo.addrs</code> has the addresses that the node announces to its peers, and an update makes that list again. A mapper is a function that changes the list during an update.</p>
+<p data-b="none">The address manager is the part of libp2p that keeps each possible address of the node, which is a candidate. Its state is <code>Confirmed</code> after a peer of AutoNAT v2 reached it, <code>Unreachable</code> after such a peer could not reach it, and <code>Unverified</code> before that. A candidate also has its sources, for example <code>Listen</code> for an address on which the node listens, <code>Autonat</code> for an address from a mapper of AutoNAT, and <code>Identify</code> for an address that the peers saw. A guess is a source that is not sufficient to announce an <code>Unverified</code> candidate. The function <code>isAnnounceable</code> decides if the node can announce a candidate. The verifier is the part of AutoNAT v2 that asks a peer to examine one candidate.</p>
+</section>
+
+<section>
+<h2>Why the address goes away</h2>
+<p><span data-b="read" data-c="c-v1-mapper c-external">While the result of AutoNAT v1 is <code>Reachable</code>, its mapper replaces the private IP address of the node with the IP address that the peers saw most, if a minimum number of observers agree on it.<sup class="basis"><a href="#c-v1-mapper">1</a>, <a href="#c-external">2</a></sup></span> <span data-b="read" data-c="c-v1-default c-v1-install c-resolve">With the default settings, the service adds this mapper with the source <code>Autonat</code>. A new address in the list gets the source of the mapper that adds it, and a later mapper that returns the same address does not add its source.<sup class="basis"><a href="#c-v1-default">3</a>, <a href="#c-v1-install">4</a>, <a href="#c-resolve">10</a></sup></span></p>
+<p><span data-b="read" data-c="c-update c-chain c-manager-first c-manager-new c-manager">An update calls the mapper of the address manager first, and that mapper calls the mappers of the services.<sup class="basis"><a href="#c-update">5</a>, <a href="#c-chain">6</a>, <a href="#c-manager-first">7</a>, <a href="#c-manager-new">8</a>, <a href="#c-manager">9</a></sup></span> <span data-b="read" data-c="c-resolve c-set">Then it takes only the addresses for which <code>isAnnounceable</code> is true. This does not apply to a node with a configured list of announced addresses, because the update returns that list.<sup class="basis"><a href="#c-resolve">10</a>, <a href="#c-set">11</a></sup></span> <span data-b="read" data-c="c-announceable">The node does not announce a candidate with the state <code>Unverified</code> when it has sources and all of them are guesses. Without a verifier, only <code>Identify</code> is a guess. With a verifier, <code>Autonat</code> is a guess too. The node does not announce a public address with the state <code>Unreachable</code>, and its sources do not change that.<sup class="basis"><a href="#c-announceable">12</a></sup></span></p>
+<p><span data-b="read" data-c="c-v2-start">The service of AutoNAT v2 sets the verifier when it starts, after one update of <code>peerInfo</code>.<sup class="basis"><a href="#c-v2-start">13</a></sup></span> <span data-b="measured" data-d="d-reports">So the address was still in the list right after the start, and the next update removed it.<sup class="basis"><a href="#d-reports">run</a></sup></span> <span data-b="read" data-c="c-v1-unreachable">AutoNAT v1 updates <code>peerInfo</code> after each answer of a peer. So the address goes away with the next answer that AutoNAT v1 gets, at the latest.<sup class="basis"><a href="#c-v1-unreachable">28</a></sup></span></p>
+<p><span data-b="read" data-c="c-each c-verdict c-run">A check of AutoNAT v2 asks for one candidate at a time, and it writes the state <code>Confirmed</code> when the peer reached the address. If a state changed, the check updates <code>peerInfo</code> at its end.<sup class="basis"><a href="#c-each">14</a>, <a href="#c-verdict">15</a>, <a href="#c-run">16</a></sup></span> <span data-b="read" data-c="c-select c-verify">The verifier asks only a peer that the node dialed, that supports AutoNAT v2, and that has no open connection of its own to the node. With no such peer, the candidate keeps its state.<sup class="basis"><a href="#c-select">17</a>, <a href="#c-verify">18</a></sup></span> <span data-b="read" data-c="c-ask c-dial-timeout c-verify c-timeouts c-verify-timeout c-each">The verifier waits a maximum of 30 s for one answer. With the default settings, a check makes its requests during a maximum of two minutes.<sup class="basis"><a href="#c-ask">19</a>, <a href="#c-dial-timeout">20</a>, <a href="#c-verify">18</a>, <a href="#c-timeouts">21</a>, <a href="#c-verify-timeout">22</a>, <a href="#c-each">14</a></sup></span></p>
+<p><span data-b="read" data-c="c-v2-stop">When the service of AutoNAT v2 stops, it removes the verifier, and it updates <code>peerInfo</code>.<sup class="basis"><a href="#c-v2-stop">23</a></sup></span> <span data-b="read" data-c="c-announceable c-v1-mapper">Then <code>Autonat</code> is no guess. So the address is announced again, if the mapper of AutoNAT v1 still gives it and its state is not <code>Unreachable</code>.<sup class="basis"><a href="#c-announceable">12</a>, <a href="#c-v1-mapper">1</a></sup></span></p>
+</section>
+
+<section>
+<h2>Why AutoNAT v1 can then get false answers</h2>
+<p><span data-b="read" data-c="c-v1-send">AutoNAT v1 sends the list <code>peerInfo.addrs</code> in each request.<sup class="basis"><a href="#c-v1-send">24</a></sup></span> <span data-b="read" data-c="c-v1-server">The peer makes a set of addresses to dial. The set has the address from which the connection of the node comes. For an address of the request that starts with an IP address or a DNS name, it also has that address with the IP address of the connection, until the set has its maximum size.<sup class="basis"><a href="#c-v1-server">25</a></sup></span> <span data-b="inferred">When the request has no address, only the address of the connection remains. Its port is the port from which the node opened the connection, and normally the node does not listen on that port.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-v1-fail c-v1-status c-v1-unreachable">When no dial opens a connection, the peer sends the error <code>DialError</code>, and AutoNAT v1 takes that answer as <code>NotReachable</code>.<sup class="basis"><a href="#c-v1-fail">26</a>, <a href="#c-v1-status">27</a>, <a href="#c-v1-unreachable">28</a></sup></span></p>
+<p><span data-b="read" data-c="c-v1-answers c-ld-settings">With the settings of logos-delivery, AutoNAT v1 keeps the last three answers, and one different answer is sufficient for the result <code>Unknown</code>.<sup class="basis"><a href="#c-v1-answers">29</a>, <a href="#c-ld-settings">37</a></sup></span> <span data-b="read" data-c="c-v1-mapper">With that result, the mapper of AutoNAT v1 returns the private address with no change.<sup class="basis"><a href="#c-v1-mapper">1</a></sup></span> <span data-b="read" data-c="c-v1-send c-v1-server">The next request then has the private address, and the peer puts the IP address of the connection in it.<sup class="basis"><a href="#c-v1-send">24</a>, <a href="#c-v1-server">25</a></sup></span> <span data-b="inferred">When the router sends the connections of this new address to the node, the peer can dial it, and the next answers are correct. After three correct answers, the result is <code>Reachable</code> again and the list is empty again, so the next answer is false.<sup class="basis">inferred</sup></span> <span data-b="measured" data-d="d-reports">On the first node of the table, the result changed three times in the next two checks, and the public address did not come back.<sup class="basis"><a href="#d-reports">run</a></sup></span></p>
+</section>
+
+<section>
+<h2>The belief that is wrong</h2>
+<p data-b="none">The wrong belief is that the two versions of AutoNAT do not have an effect on each other, so that a start of AutoNAT v2 can only add a result.</p>
+<p><span data-b="read" data-c="c-v1-install c-v2-start">Each version has its own service and its own mapper.<sup class="basis"><a href="#c-v1-install">4</a>, <a href="#c-v2-start">13</a></sup></span> <span data-b="none">A reader of the two services can come to this belief.</span> <span data-b="read" data-c="c-v1-install c-dialable c-v2-start c-announceable">But the two services use the same address manager. There, the verifier of AutoNAT v2 changes which addresses of AutoNAT v1 the node can announce, in a function that names a version of the protocol only in a comment.<sup class="basis"><a href="#c-v1-install">4</a>, <a href="#c-dialable">31</a>, <a href="#c-v2-start">13</a>, <a href="#c-announceable">12</a></sup></span> <span data-b="read" data-c="c-v1-send">And AutoNAT v1 sends the list that results from this in its next request.<sup class="basis"><a href="#c-v1-send">24</a></sup></span></p>
+</section>
+
+<section>
+<h2>In logos-delivery</h2>
+<p><span data-b="read" data-c="c-ld-lock">The lock file of logos-delivery names version 2.5.2 of libp2p, with the commit <code>7a92a5b1</code>.<sup class="basis"><a href="#c-ld-lock">34</a></sup></span> <span data-b="read" data-c="c-ld-service">logos-delivery adds the service of AutoNAT v1 to the node, alone or in <code>HPService</code>.<sup class="basis"><a href="#c-ld-service">35</a></sup></span> <span data-b="measured" data-d="d-files">No Nim file of logos-delivery has the text <code>autonatv2</code>.<sup class="basis"><a href="#d-files">run</a></sup></span> <span data-b="read" data-c="c-v2-start c-select">The code of AutoNAT v2 in libp2p is in a directory with that name.<sup class="basis"><a href="#c-v2-start">13</a>, <a href="#c-select">17</a></sup></span> <span data-b="inferred">So the node at that commit announces the address of AutoNAT v1 while the result is <code>Reachable</code>. After a change that adds AutoNAT v2 beside AutoNAT v1, the node can lose that address at the first update after a start of AutoNAT v2.<sup class="basis">inferred</sup></span></p>
+<div class="scroll">
+<table id="d-files" data-b="measured">
+  <caption>The Nim files of logos-delivery at <code>bf27daa9</code> that have the text</caption>
+  <thead><tr><th>The command</th><th>Files</th></tr></thead>
+  <tbody>
+    <tr><td><code>git grep -il autonatv2 bf27daa9 -- '*.nim'</code></td><td>0</td></tr>
+
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>The newer code of libp2p</h2>
+<p data-b="none">This section is from the code of libp2p at <code>29d0bbdc</code>, the head of <code>master</code> on December 23, 2026. The note did not run it.</p>
+<p><span data-b="read" data-c="c-next-resolve c-next-set c-next-announceable">An update still takes only the addresses for which <code>isAnnounceable</code> is true, and that function has the same rule.<sup class="basis"><a href="#c-next-resolve">38</a>, <a href="#c-next-set">39</a>, <a href="#c-next-announceable">40</a></sup></span> <span data-b="read" data-c="c-next-refresh">There, a program asks for an update with <code>switch.refreshAddresses</code>. That function waits for the update, but it returns at once when the node is not fully started or when the node stops.<sup class="basis"><a href="#c-next-refresh">42</a></sup></span> <span data-b="read" data-c="c-next-v2">The service of AutoNAT v2 still sets the verifier when it starts, and removes it when it stops.<sup class="basis"><a href="#c-next-v2">41</a></sup></span> <span data-b="read" data-c="c-next-mapper c-next-install">The mapper of AutoNAT v1 is the same, and it still has the source <code>Autonat</code>.<sup class="basis"><a href="#c-next-mapper">43</a>, <a href="#c-next-install">44</a></sup></span> <span data-b="read" data-c="c-next-send c-next-server">AutoNAT v1 still sends <code>peerInfo.addrs</code>. For a request with no address, the peer still has only the address of the connection to dial.<sup class="basis"><a href="#c-next-send">45</a>, <a href="#c-next-server">46</a></sup></span> <span data-b="inferred">So while AutoNAT v2 runs, that code also does not announce an address that only AutoNAT v1 found, until AutoNAT v2 confirms it.<sup class="basis">inferred</sup></span></p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p><span data-b="read" data-c="c-test-cases c-test-node c-test-services c-test-constants">The test makes four nodes at the same time, each with AutoNAT v1, a private address and its own peers. Two of them have AutoNAT v2 from the start.<sup class="basis"><a href="#c-test-cases">60</a>, <a href="#c-test-node">53</a>, <a href="#c-test-services">54</a>, <a href="#c-test-constants">47</a></sup></span> <span data-b="read" data-c="c-test-node c-ld-settings">AutoNAT v1 has the settings of logos-delivery.<sup class="basis"><a href="#c-test-node">53</a>, <a href="#c-ld-settings">37</a></sup></span> <span data-b="read" data-c="c-test-v2">AutoNAT v2 has its default settings, with <code>enableDialableCandidates</code> turned on.<sup class="basis"><a href="#c-test-v2">49</a></sup></span> <span data-b="read" data-c="c-dialable c-derive c-identify">With this option, the addresses that the peers saw are candidates too.<sup class="basis"><a href="#c-dialable">31</a>, <a href="#c-derive">32</a>, <a href="#c-identify">33</a></sup></span> <span data-b="read" data-c="c-test-constants c-test-switch c-test-peers">The test connects each node to four peers that support only AutoNAT v1.<sup class="basis"><a href="#c-test-constants">47</a>, <a href="#c-test-switch">48</a>, <a href="#c-test-peers">55</a></sup></span> <span data-b="read" data-c="c-run-script">The script makes one network for the run, apart from the network of the computer. In it, firewall rules do the work of the router of each node. They send a connection that goes to a public address to the private address of the node.<sup class="basis"><a href="#c-run-script">62</a></sup></span></p>
+<p><span data-b="read" data-c="c-test-constants c-test-reports c-test-before c-test-ask">After the first report <code>Reachable</code>, the test waits a maximum of 6 s for the public address. Then it updates <code>peerInfo</code>, and it asks one peer with the client of AutoNAT v1.<sup class="basis"><a href="#c-test-constants">47</a>, <a href="#c-test-reports">51</a>, <a href="#c-test-before">56</a>, <a href="#c-test-ask">50</a></sup></span> <span data-b="read" data-c="c-test-change c-test-after">After that, it makes one change on each node, and it asks the peer again.<sup class="basis"><a href="#c-test-change">57</a>, <a href="#c-test-after">58</a></sup></span> <span data-b="read" data-c="c-v1-install c-v1-schedule c-ld-interval c-test-constants c-test-reports c-test-later">AutoNAT v1 starts a check each 30 s. The test observes the reports of AutoNAT v1 and the lists until 63 s after the first report, so during the next two checks.<sup class="basis"><a href="#c-v1-install">4</a>, <a href="#c-v1-schedule">30</a>, <a href="#c-ld-interval">36</a>, <a href="#c-test-constants">47</a>, <a href="#c-test-reports">51</a>, <a href="#c-test-later">59</a></sup></span> <span data-b="read" data-c="c-test-mapper">The additional mapper of the second node gives the same address as the mapper of AutoNAT v1, but with the source <code>Listen</code>.<sup class="basis"><a href="#c-test-mapper">52</a></sup></span></p>
+<p data-b="none">In the table, “public” and “private” are the address in the list <code>peerInfo.addrs</code>. “can dial” and “cannot dial” are the answers of the peer.</p>
+<div class="scroll">
+<table id="d-reports" data-b="measured">
+  <caption>The announced address and the answer of a peer, at <code>bf27daa9</code></caption>
+  <thead><tr><th>The node</th><th>The change</th><th>Before the change</th><th>After the change</th><th>Reports of AutoNAT v1 in its next two checks</th><th>Lists in that time</th></tr></thead>
+  <tbody>
+    <tr><td>AutoNAT v1</td><td>a start of AutoNAT v2, and one update</td><td>public, can dial</td><td>public until the update, then empty, cannot dial</td><td><code>Unknown</code>, <code>Reachable</code>, <code>Unknown</code></td><td>private, empty, private</td></tr>
+    <tr><td>AutoNAT v1, and one more mapper</td><td>a start of AutoNAT v2, and one update</td><td>public, can dial</td><td>public, can dial</td><td>none</td><td>no change</td></tr>
+    <tr><td>AutoNAT v1 and v2</td><td>a connection to a peer that supports AutoNAT v2</td><td>empty, cannot dial</td><td>public, can dial</td><td>none</td><td>no change</td></tr>
+    <tr><td>AutoNAT v1 and v2</td><td>a stop of AutoNAT v2</td><td>empty, cannot dial</td><td>public, can dial</td><td>none</td><td>no change</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p data-b="none"><a href="evidence/results.table.txt">results.table.txt</a> has the lines of the run.</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The run uses TCP and IPv4 only, and each node listens on one address. A node with more addresses can have a list that is not empty.</li>
+  <li>The note did not run a node with a public address in its configuration, or a node with a different source for the address, for example UPnP.</li>
+  <li>The note did not run a peer that answers AutoNAT v2 with a failure.</li>
+  <li>The note did not run a start of AutoNAT v2 on a node that is connected to a peer that can answer it. In the run, the connection came after the start.</li>
+  <li>The program of the run uses libp2p and the AutoNAT v1 settings of logos-delivery. The note did not run the full node.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Use Linux with the program <code>unshare</code> from util-linux, <code>ip</code> from iproute2, and <code>nft</code> from nftables. The script runs the test in a network namespace, and it needs no root account.</li>
+  <li>Get the programs that the readme of logos-delivery names as prerequisites, and the library <code>libpq</code> of PostgreSQL.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/test_address_held_back.nim">test_address_held_back.nim</a> to one directory, and make the script executable.</li>
+  <li>Run <code>./run.sh DIR</code>, with the name of a new directory as DIR.</li>
+</ol>
+<p><span data-b="read" data-c="c-run-steps c-run-script">The script clones logos-delivery at <code>bf27daa9</code>, builds the test and runs it one time.<sup class="basis"><a href="#c-run-steps">61</a>, <a href="#c-run-script">62</a></sup></span> <span data-b="measured" data-d="d-reports">The table is from a run of these steps in a new clone, on December 23, 2026.<sup class="basis"><a href="#d-reports">run</a></sup></span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-v1-mapper" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim#L216-233"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonat/service.nim#L216-L233">service.nim, lines 216 to 233</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc addressMapper(
+    self: AutonatService, addressManager: AddressManager, listenAddrs: seq[MultiAddress]
+): Future[seq[MultiAddress]] {.async: (raises: [CancelledError]).} =
+  if self.networkReachability != NetworkReachability.Reachable:
+    return listenAddrs
+
+  var addrs = newSeq[MultiAddress]()
+  for listenAddr in listenAddrs:
+    var processedMA = listenAddr
+    try:
+      if not listenAddr.isPublicMA() and
+          self.networkReachability == NetworkReachability.Reachable:
+        processedMA = addressManager.externalAddrFor(listenAddr)
+          # handle manual port forwarding
+    except CatchableError as exc:
+      debug "Error while handling address mapper", err = exc.msg
+    addrs.add(processedMA)
+  return addrs</code></pre></li>
+<li id="c-external" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim#L230-244"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/address_manager.nim#L230-L244">address_manager.nim, lines 230 to 244</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>func externalAddrFor*(self: AddressManager, listenAddr: MultiAddress): MultiAddress =
+  ## Replaces the IP of a local listen address by the most observed IP of the
+  ## same protocol, keeping the rest. Returns `listenAddr` while no IP of that
+  ## protocol reaches `minCount`.
+  let
+    rest = listenAddr[1 ..^ 1].valueOr:
+      return listenAddr
+    code = listenAddr.firstProtoCode().valueOr:
+      return listenAddr
+
+  let observed = self.mostObservedIp(code).valueOr:
+    return listenAddr
+
+  concat(observed, rest).valueOr:
+    listenAddr</code></pre></li>
+<li id="c-v1-default" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim#L55-66"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonat/service.nim#L55-L66">service.nim, lines 55 to 66</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc new*(
+    T: typedesc[AutonatService],
+    autonatClient: AutonatClient,
+    rng: Rng,
+    scheduleInterval: Opt[Duration] = Opt.none(Duration),
+    askNewConnectedPeers = true,
+    numPeersToAsk: int = 5,
+    maxQueueSize: int = 10,
+    minConfidence: float = 0.3,
+    dialTimeout = 30.seconds,
+    enableAddressMapper = true,
+): T =</code></pre></li>
+<li id="c-v1-install" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim#L258-264"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonat/service.nim#L258-L264">service.nim, lines 258 to 264</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>  if self.enableAddressMapper:
+    switch.addressManager.addMapper(self.addressMapper, AddrSource.Autonat)
+    await switch.peerInfo.update()
+
+  self.scheduleInterval.ifValue(interval):
+    if self.scheduleHandle.isNil:
+      self.scheduleHandle = schedule(self, switch, interval)</code></pre></li>
+<li id="c-update" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/peerinfo.nim#L142-156"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/peerinfo.nim#L142-L156">peerinfo.nim, lines 142 to 156</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc expandAddrs*(
+    p: PeerInfo
+): Future[seq[MultiAddress]] {.async: (raises: [CancelledError]).} =
+  await p.expandAddrs(p.listenAddrs)
+
+proc update*(p: PeerInfo) {.async: (raises: [CancelledError]).} =
+  var hasChanged: bool
+  defer:
+    if hasChanged:
+      p.notifyObservers()
+
+  let newAddrs = await p.expandAddrs()
+
+  hasChanged = p.addrs.sorted() != newAddrs.sorted()
+  p.addrs = newAddrs</code></pre></li>
+<li id="c-chain" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/peerinfo.nim#L115-140"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/peerinfo.nim#L115-L140">peerinfo.nim, lines 115 to 140</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>    let snapshot = p.addressMappers
+    while true:
+      var
+        addrs = listenAddrs
+        applied: seq[AddressMapper]
+        restart = false
+
+      for mapper in snapshot:
+        if mapper notin p.addressMappers:
+          continue
+        let mapped = await mapper(addrs)
+        applied.add(mapper)
+        if applied.anyIt(it notin p.addressMappers):
+          restart = true
+          break
+        addrs = mapped
+
+      if restart:
+        continue
+
+      # a port mapper maps the bound ports even when the operator picks
+      # what is announced, so the chain runs first
+      if p.announcedAddrs.len &gt; 0:
+        addrs = p.announcedAddrs
+
+      return p.addressPolicy.filterAddrs(addrs)</code></pre></li>
+<li id="c-manager-first" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim#L755-762"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/address_manager.nim#L755-L762">address_manager.nim, lines 755 to 762</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc setPeerInfo*(self: AddressManager, peerInfo: PeerInfo) =
+  ## Installs the manager's mapper as the first one `peerInfo` runs. The caller
+  ## must run `peerInfo.update()` afterwards; Switch.start does so after all
+  ## services and transports have started.
+  inc self.lifecycleId
+  self.peerInfo = peerInfo
+  peerInfo.addressMappers.keepItIf(it != self.addressMapper)
+  peerInfo.addressMappers.insert(self.addressMapper, 0)</code></pre></li>
+<li id="c-manager-new" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim#L802-809"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/address_manager.nim#L802-L809">address_manager.nim, lines 802 to 809</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>  let manager = T(
+    maxSize: max(config.maxSize, 1),
+    minCount: max(config.minCount, 1),
+    verifyInterval: max(config.verifyInterval, 1.milliseconds),
+    verifyTimeout: max(config.verifyTimeout, 1.milliseconds),
+  )
+  manager.addressMapper = manager.resolveMapper()
+  manager</code></pre></li>
+<li id="c-manager" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim#L597-604"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/address_manager.nim#L597-L604">address_manager.nim, lines 597 to 604</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc resolveMapper(self: AddressManager): AddressMapper =
+  ## Built here, not inside `new`: `new` is generic over its `typedesc`, so an
+  ## async closure in its body is re-expanded at every instantiation site and
+  ## fails in modules which lack the chronos internals.
+  proc(
+      listenAddrs: seq[MultiAddress]
+  ): Future[seq[MultiAddress]] {.async: (raises: [CancelledError]).} =
+    await self.resolve(listenAddrs)</code></pre></li>
+<li id="c-resolve" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim#L564-595"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/address_manager.nim#L564-L595">address_manager.nim, lines 564 to 595</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>    for address in addrs:
+      produced.mgetOrPut(address, {}).incl(AddrSource.Listen)
+
+    for sourced in snapshot:
+      if not self.hasMapper(sourced.mapper):
+        continue
+      let mapped = await sourced.mapper(addrs)
+      if not self.started or self.lifecycleId != lifecycleId:
+        return inputAddrs
+      applied.add(sourced.mapper)
+      if applied.anyIt(not self.hasMapper(it)):
+        restart = true
+        break
+      for address in mapped.filterIt(it notin addrs):
+        produced.mgetOrPut(address, {}).incl(sourced.source)
+      addrs = mapped
+
+    if restart:
+      continue
+
+    for address in announced:
+      produced.mgetOrPut(address, {}).incl(AddrSource.Announced)
+
+    self.track(produced, addrs &amp; announced)
+    # a withdrawal changes the summary without a verdict: tell the observers now
+    self.notifyReachabilitySoon()
+
+    # the operator picks what is announced; no mapper rewrites that choice
+    if announced.len &gt; 0:
+      return announced
+
+    return self.announceSet(addrs)</code></pre></li>
+<li id="c-set" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim#L482-493"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/address_manager.nim#L482-L493">address_manager.nim, lines 482 to 493</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>func announceSet(
+    self: AddressManager, mappedAddrs: seq[MultiAddress]
+): seq[MultiAddress] =
+  ## Every confirmed or unverified candidate; unreachable and redundant ones stay out.
+  let confirmed = self.confirmedFamilies()
+  var res: seq[MultiAddress]
+  for address in mappedAddrs &amp; self.fedAddrs():
+    if address in res or not self.isAnnounceable(address) or
+        self.isRedundantRelay(address, confirmed):
+      continue
+    res.add(address)
+  res</code></pre></li>
+<li id="c-announceable" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim#L437-455"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/address_manager.nim#L437-L455">address_manager.nim, lines 437 to 455</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>func isAnnounceable(self: AddressManager, address: MultiAddress): bool =
+  ## An observation-derived guess is remote input: it announces only once confirmed.
+  let candidate = self.candidates.getOrDefault(address)
+  case candidate.state
+  of AddrState.Unreachable:
+    # a remote peer proves nothing about a LAN address it was never going to reach
+    not address.isPublicMA()
+  of AddrState.Confirmed:
+    true
+  of AddrState.Unverified:
+    # The AutoNAT mappers rewrite listen addresses to the most observed IP, a
+    # guess from observations like Identify. With a verifier it waits for the
+    # verdict; without one (AutoNAT v1) nothing would confirm it, so the vote does.
+    let guesses =
+      if self.verifier.isNil():
+        {AddrSource.Identify}
+      else:
+        {AddrSource.Identify, AddrSource.Autonat}
+    candidate.sources.len == 0 or (candidate.sources - guesses).len &gt; 0</code></pre></li>
+<li id="c-v2-start" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/service.nim#L114-119"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonatv2/service.nim#L114-L119">service.nim, lines 114 to 119</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>  if self.config.enableAddressMapper:
+    manager.addMapper(self.addressMapper, AddrSource.Autonat)
+
+  # resolve the candidates first: registering the verifier restarts the heartbeat
+  await switch.peerInfo.update()
+  manager.verifier = self.verifier</code></pre></li>
+<li id="c-each" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim#L674-699"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/address_manager.nim#L674-L699">address_manager.nim, lines 674 to 699</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>
+  let deadline = Moment.now() + self.verifyTimeout
+  for address in addresses:
+    let left = deadline - Moment.now()
+    if left &lt;= ZeroDuration:
+      trace "Address verification timed out", timeout = self.verifyTimeout
+      break
+
+    attempted.inc()
+    let state =
+      try:
+        await self.verifier.verify(address).wait(left)
+      except AsyncTimeoutError:
+        trace "Address verification timed out", address, timeout = self.verifyTimeout
+        break
+
+    verified.inc()
+    state.ifValue(verdict):
+      if self.applyVerdict(address, verdict):
+        changed = true
+      if verdict == AddrState.Confirmed:
+        reachable.inc()
+      elif verdict == AddrState.Unreachable:
+        unreachable.inc()
+  outcome = if verified == addresses.len: "completed" else: "timedOut"
+  changed</code></pre></li>
+<li id="c-verdict" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim#L635-650"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/address_manager.nim#L635-L650">address_manager.nim, lines 635 to 650</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc applyVerdict(self: AddressManager, address: MultiAddress, state: AddrState): bool =
+  ## True when the state changed. One random peer decides a verdict; later runs heal it.
+  if address notin self.candidates:
+    return false
+
+  let candidate = self.candidates.getOrDefault(address)
+  # a refuted guess is dropped, or an attacker could grow the table without cap
+  if state == AddrState.Unreachable and candidate.sources == {AddrSource.Identify}:
+    self.remove(address)
+    self.rememberRefuted(address)
+    return true
+
+  if candidate.state == state:
+    return false
+  self.update(address, state)
+  true</code></pre></li>
+<li id="c-run" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim#L701-717"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/address_manager.nim#L701-L717">address_manager.nim, lines 701 to 717</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc runVerifier(self: AddressManager) {.async: (raises: [CancelledError]).} =
+  if self.verifier.isNil():
+    return
+  self.expireRefuted()
+  self.addIdentifyCandidates()
+
+  # a relayed candidate stays unverified: no AutoNAT peer dials a circuit address back
+  let addresses = toSeq(self.candidates.keys).filterIt(
+      not it.isRelayed() and self.allowedByPolicy(it)
+    )
+  if addresses.len == 0:
+    return
+
+  if not await self.verifyEach(addresses):
+    return
+  if not self.peerInfo.isNil():
+    await self.peerInfo.update()</code></pre></li>
+<li id="c-select" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/verifier.nim#L40-47"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonatv2/verifier.nim#L40-L47">verifier.nim, lines 40 to 47</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc selectPeer(self: AutonatV2Verifier): Opt[PeerId] =
+  ## A peer which dialed us proves nothing. It has a path to us already.
+  self.rng.pickOne(
+    self.switch.connectedPeers(Direction.Out).filterIt(
+      $AutonatV2Codec.DialRequest in self.switch.peerStore[ProtoBook][it] and
+        not self.switch.hasIncomingConn(it)
+    )
+  )</code></pre></li>
+<li id="c-verify" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/verifier.nim#L49-84"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonatv2/verifier.nim#L49-L84">verifier.nim, lines 49 to 84</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc askPeer(
+    self: AutonatV2Verifier, peerId: PeerId, address: MultiAddress
+): Future[Opt[AddrState]] {.async: (raises: [CancelledError]).} =
+  let reachability =
+    try:
+      (await self.client.sendDialRequest(peerId, @[address]).wait(AskTimeout)).reachability
+    except CancelledError as e:
+      raise e
+    except AsyncTimeoutError:
+      trace "DialRequest timed out", peerId, address
+      return Opt.none(AddrState)
+    except LPError as e:
+      trace "DialRequest failed", peerId, err = e.msg, address
+      return Opt.none(AddrState)
+
+  case reachability
+  of Reachable:
+    Opt.some(AddrState.Confirmed)
+  of NotReachable:
+    Opt.some(AddrState.Unreachable)
+  of Unknown:
+    Opt.none(AddrState)
+
+method verify*(
+    self: AutonatV2Verifier, address: MultiAddress
+): Future[Opt[AddrState]] {.async: (raises: [CancelledError]).} =
+  ## One request carrying that one address, to a random peer.
+  if not self.switch.hasEnoughIncomingSlots():
+    trace "No incoming slots left, skipping verification", address
+    return Opt.none(AddrState)
+
+  let peerId = self.selectPeer().valueOr:
+    trace "No peer to ask", address
+    return Opt.none(AddrState)
+
+  await self.askPeer(peerId, address)</code></pre></li>
+<li id="c-ask" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/verifier.nim#L26-26"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonatv2/verifier.nim#L26">verifier.nim, line 26</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>const AskTimeout = 2 * DefaultDialTimeout ## Twice the time a server has to dial back.</code></pre></li>
+<li id="c-dial-timeout" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/types.nim#L19-19"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonatv2/types.nim#L19">types.nim, line 19</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>  DefaultDialTimeout*: Duration = 15.seconds</code></pre></li>
+<li id="c-timeouts" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim#L21-25"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/address_manager.nim#L21-L25">address_manager.nim, lines 21 to 25</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>const
+  DefaultObservedAddrMaxSize* = 10
+  DefaultObservedAddrMinCount* = 4
+  DefaultVerifyInterval* = 5.minutes
+  DefaultVerifyTimeout* = 2.minutes</code></pre></li>
+<li id="c-verify-timeout" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim#L61-65"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/address_manager.nim#L61-L65">address_manager.nim, lines 61 to 65</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>  AddressManagerConfig* = object
+    maxSize*: int = DefaultObservedAddrMaxSize
+    minCount*: int = DefaultObservedAddrMinCount ## The observer IPs which must agree.
+    verifyInterval*: Duration = DefaultVerifyInterval ## The time between two runs.
+    verifyTimeout*: Duration = DefaultVerifyTimeout</code></pre></li>
+<li id="c-v2-stop" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/service.nim#L131-143"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonatv2/service.nim#L131-L143">service.nim, lines 131 to 143</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>method stop*(
+    self: AutonatV2Service, switch: Switch
+) {.async: (raises: [CancelledError]).} =
+  info "Stopping AutonatV2Service"
+
+  let manager = switch.addressManager
+  switch.removePeerEventHandler(self.peerHandler, PeerEventKind.Identified)
+  manager.verifier = nil
+  manager.onReachabilityChange = nil
+  manager.deriveIdentifyCandidates = false
+  if self.config.enableAddressMapper:
+    manager.removeMapper(self.addressMapper)
+  await switch.peerInfo.update()</code></pre></li>
+<li id="c-v1-send" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/client.nim#L91-95"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonat/client.nim#L91-L95">client.nim, lines 91 to 95</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>  try:
+    trace "sending Dial", addresses = switch.peerInfo.addrs
+    await stream.sendDial(switch.peerInfo.peerId, switch.peerInfo.addrs)
+  except LPStreamError as e:
+    return err(AutonatError.new("Sending dial failed", e))</code></pre></li>
+<li id="c-v1-server" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/server.nim#L119-161"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonat/server.nim#L119-L161">server.nim, lines 119 to 161</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>  let observedAddr = stream.observedAddr.valueOr:
+    return stream.sendResponseError(BadRequest, "Missing observed address")
+
+  var isRelayed = observedAddr.contains(multiCodec("p2p-circuit")).valueOr:
+    return stream.sendResponseError(DialRefused, "Invalid observed address")
+  if isRelayed:
+    return stream.sendResponseError(
+      DialRefused, "Refused to dial a relayed observed address"
+    )
+  let hostIp = observedAddr[0].valueOr:
+    return stream.sendResponseError(InternalError, "Wrong observed address")
+  if not IP.match(hostIp):
+    return stream.sendResponseError(InternalError, "Expected an IP address")
+  var addrs = initHashSet[MultiAddress]()
+  addrs.incl(observedAddr)
+  trace "addrs received", addresses = peerInfo.addrs
+  for ma in peerInfo.addrs:
+    isRelayed = ma.contains(multiCodec("p2p-circuit")).valueOr:
+      continue
+    let maFirst = ma[0].valueOr:
+      continue
+    if not DNS_OR_IP.match(maFirst):
+      continue
+
+    try:
+      addrs.incl(
+        if maFirst == hostIp:
+          ma
+        else:
+          let maEnd = ma[1 ..^ 1].valueOr:
+            continue
+          hostIp &amp; maEnd
+      )
+    except LPError:
+      continue
+    if len(addrs) &gt;= AddressLimit:
+      break
+
+  if len(addrs) == 0:
+    return stream.sendResponseError(DialRefused, "No dialable address")
+  let addrsSeq = toSeq(addrs)
+  trace "trying to dial", addresses = addrsSeq
+  return autonat.tryDial(stream, addrsSeq)</code></pre></li>
+<li id="c-v1-fail" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/server.nim#L87-102"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonat/server.nim#L87-L102">server.nim, lines 87 to 102</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>    # tryDial is to bypass the global max connections limit
+    futs = addrs.mapIt(autonat.switch.dialer.tryDial(stream.peerId, @[it]))
+    let fut = await anyCompleted(futs).wait(autonat.dialTimeout)
+    let ma = await fut
+    ma.ifValue(maddr):
+      await stream.sendResponseOk(maddr)
+    else:
+      await stream.sendResponseError(DialError, "Missing observed address")
+  except CancelledError as exc:
+    raise exc
+  except AllFuturesFailedError as exc:
+    debug "All dial attempts failed", err = exc.msg, addresses = addrs
+    await stream.sendResponseError(DialError, "All dial attempts failed")
+  except AsyncTimeoutError as exc:
+    debug "Dial timeout", err = exc.msg, addresses = addrs
+    await stream.sendResponseError(DialError, "Dial timeout")</code></pre></li>
+<li id="c-v1-status" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/client.nim#L42-52"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonat/client.nim#L42-L52">client.nim, lines 42 to 52</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>  case response.status.get(Ok)
+  of ResponseStatus.Ok:
+    let dialed = response.ma.valueOr:
+      return err(AutonatError.new("Unexpected response"))
+    ok(dialed)
+  of ResponseStatus.DialError:
+    err(
+      newException(
+        AutonatUnreachableError, "Peer could not dial us back: " &amp; response.text.get("")
+      )
+    )</code></pre></li>
+<li id="c-v1-unreachable" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim#L145-168"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonat/service.nim#L145-L168">service.nim, lines 145 to 168</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>  trace "Asking peer for reachability"
+  let ans =
+    try:
+      discard await self.autonatClient.dialMe(switch, peerId).wait(self.dialTimeout)
+      trace "dialMe answer is reachable"
+      Reachable
+    except AutonatUnreachableError as error:
+      trace "dialMe answer is not reachable", err = error.msg
+      NotReachable
+    except AsyncTimeoutError as error:
+      trace "dialMe timed out", err = error.msg
+      Unknown
+    except CancelledError as error:
+      raise error
+    except CatchableError as error:
+      trace "dialMe unexpected error", err = error.msg
+      Unknown
+  let hasReachabilityOrConfidenceChanged = await self.handleAnswer(ans)
+  # A probe cancelled mid-notify leaves the flag set, so the next answer re-notifies.
+  if hasReachabilityOrConfidenceChanged or self.notifyPending:
+    self.notifyPending = true
+    await self.reachabilityObservers.notify(self.networkReachability, self.confidence)
+    self.notifyPending = false
+  await switch.peerInfo.update()</code></pre></li>
+<li id="c-v1-answers" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim#L99-113"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonat/service.nim#L99-L113">service.nim, lines 99 to 113</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>  if self.answers.len == self.maxQueueSize:
+    self.answers.popFirst()
+  self.answers.addLast(ans)
+
+  self.networkReachability = Unknown
+  self.confidence = Opt.none(float)
+  const reachabilityPriority = [Reachable, NotReachable]
+  for reachability in reachabilityPriority:
+    let confidence = self.answers.countIt(it == reachability) / self.maxQueueSize
+    libp2p_autonat_reachability_confidence.set(
+      value = confidence, labelValues = [$reachability]
+    )
+    if self.confidence.isNone and confidence &gt;= self.minConfidence:
+      self.networkReachability = reachability
+      self.confidence = Opt.some(confidence)</code></pre></li>
+<li id="c-v1-schedule" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim#L210-214"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonat/service.nim#L210-L214">service.nim, lines 210 to 214</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc schedule(
+    service: AutonatService, switch: Switch, interval: Duration
+) {.async: (raises: [CancelledError]).} =
+  heartbeat "Scheduling AutonatService run", interval:
+    await service.askConnectedPeers(switch)</code></pre></li>
+<li id="c-dialable" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/service.nim#L99-108"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/protocols/connectivity/autonatv2/service.nim#L99-L108">service.nim, lines 99 to 108</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>method start*(
+    self: AutonatV2Service, switch: Switch
+) {.async: (raises: [CancelledError, LPError]).} =
+  if not self.configured:
+    self.configure(switch)
+    self.configured = true
+  let manager = switch.addressManager
+  self.config.scheduleInterval.ifValue(interval):
+    manager.verifyInterval = interval
+  manager.deriveIdentifyCandidates = self.config.enableDialableCandidates</code></pre></li>
+<li id="c-derive" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim#L322-324"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/address_manager.nim#L322-L324">address_manager.nim, lines 322 to 324</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc `deriveIdentifyCandidates=`*(self: AddressManager, enabled: bool) =
+  ## Each verification run then turns the identify observations into `Identify` candidates.
+  self.deriveIdentify = enabled</code></pre></li>
+<li id="c-identify" data-cite="vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim#L606-622"><a href="https://github.com/vacp2p/nim-libp2p/blob/7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf/libp2p/address_manager.nim#L606-L622">address_manager.nim, lines 606 to 622</a>, at <code>7a92a5b1</code> of <code>vacp2p/nim-libp2p</code><pre><code>func identifyGuesses(self: AddressManager): seq[MultiAddress] =
+  ## Listen addresses with the most observed IP, and the most observed proto/ports.
+  var guesses: seq[MultiAddress]
+  for listenAddr in self.peerInfo.listenAddrs:
+    let guessed = self.externalAddrFor(listenAddr)
+    if guessed != listenAddr:
+      guesses.add(guessed)
+  guesses &amp; self.mostObservedProtosAndPorts()
+
+func isRefuted(self: AddressManager, address: MultiAddress): bool =
+  self.refutedGuesses.anyIt(it.address == address)
+
+proc addIdentifyCandidates(self: AddressManager) =
+  if not self.deriveIdentify or self.peerInfo.isNil():
+    return
+  for guess in self.identifyGuesses().filterIt(not self.isRefuted(it)):
+    self.add(guess, AddrSource.Identify)</code></pre></li>
+<li id="c-ld-lock" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:nimble.lock#L582-586"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/nimble.lock#L582-L586">nimble.lock, lines 582 to 586</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code>    "libp2p": {
+      "version": "2.5.2",
+      "vcsRevision": "7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf",
+      "url": "https://github.com/vacp2p/nim-libp2p",
+      "downloadMethod": "git",</code></pre></li>
+<li id="c-ld-service" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery/waku/waku.nim#L122-142"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/logos_delivery/waku/waku.nim#L122-L142">waku.nim, lines 122 to 142</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code>  # AutoNAT's verdict decides whether this node advertises its mix key.
+  let autonatService = getAutonatService(
+    rng,
+    proc(reachability: NetworkReachability) {.gcsafe, raises: [].} =
+      node.setMixReachability(reachability),
+  )
+  let newService =
+    if conf.nodeConf.transport.circuitRelayClient:
+      ## The node assumes it is behind NAT.
+      ## It requests circuit-relay reservations to stay reachable.
+      const MaxNumRelayServers = 2
+      let autoRelayService = AutoRelayService.new(
+        MaxNumRelayServers, RelayClient(circuitRelay), onReservation, rng
+      )
+      Service(HPService.new(autonatService, autoRelayService))
+    else:
+      Service(autonatService)
+
+  # Switch.start configures and starts every service that is in this list, so
+  # the service must be added before the node starts.
+  node.switch.services.add(newService)</code></pre></li>
+<li id="c-ld-interval" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery/waku/discovery/autonat_service.nim#L9-9"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/logos_delivery/waku/discovery/autonat_service.nim#L9">autonat_service.nim, line 9</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code>const AutonatCheckInterval = Opt.some(chronos.seconds(30))</code></pre></li>
+<li id="c-ld-settings" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery/waku/discovery/autonat_service.nim#L15-46"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/logos_delivery/waku/discovery/autonat_service.nim#L15-L46">autonat_service.nim, lines 15 to 46</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code>proc getAutonatService*(
+    rng: crypto.Rng, onReachability: ReachabilityHandler = nil
+): AutonatService =
+  ## AutonatService request other peers to dial us back
+  ## flagging us as Reachable or NotReachable.
+  ## minConfidence is used as threshold to determine the state.
+  ## If maxQueueSize &gt; numPeersToAsk past samples are considered
+  ## in the calculation.
+  let autonatService = AutonatService.new(
+    autonatClient = AutonatClient.new(),
+    rng = rng,
+    scheduleInterval = AutonatCheckInterval,
+    askNewConnectedPeers = false,
+    numPeersToAsk = 3,
+    maxQueueSize = 3,
+    minConfidence = 0.7,
+  )
+
+  proc reachabilityHandler(
+      networkReachability: NetworkReachability,
+      confidence: Opt[float],
+      dialBackAddr: Opt[MultiAddress],
+  ): Future[void] {.gcsafe, async: (raises: [CancelledError]).} =
+    if confidence.isSome():
+      debug "Peer reachability status",
+        networkReachability = networkReachability, confidence = confidence.get()
+      if not onReachability.isNil():
+        onReachability(networkReachability)
+
+  discard autonatService.reachabilityObservers.add(reachabilityHandler)
+
+  return autonatService</code></pre></li>
+<li id="c-next-resolve" data-cite="vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/address_manager.nim#L709-729"><a href="https://github.com/vacp2p/nim-libp2p/blob/29d0bbdcbfb9c4543fe950a926e7a2b308040b27/libp2p/address_manager.nim#L709-L729">address_manager.nim, lines 709 to 729</a>, at <code>29d0bbdc</code> of <code>vacp2p/nim-libp2p</code><pre><code>      addrs = self.expandWildcards(inputAddrs)
+      produced: Table[MultiAddress, set[AddrSource]]
+    for address in addrs:
+      produced.mgetOrPut(address, {}).incl(AddrSource.Listen)
+    for sourced in snapshot:
+      let mapped = await sourced.mapper(addrs)
+      if invalidated():
+        return AddressResolution(revision: revision, stale: true)
+      for address in mapped.filterIt(it notin addrs):
+        produced.mgetOrPut(address, {}).incl(sourced.source)
+      addrs = mapped
+    for address in announced:
+      produced.mgetOrPut(address, {}).incl(AddrSource.Announced)
+    if invalidated():
+      return AddressResolution(revision: revision, stale: true)
+    self.track(produced, addrs &amp; announced)
+    let resolved =
+      if announced.len &gt; 0:
+        announced
+      else:
+        self.announceSet(addrs)</code></pre></li>
+<li id="c-next-set" data-cite="vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/address_manager.nim#L622-637"><a href="https://github.com/vacp2p/nim-libp2p/blob/29d0bbdcbfb9c4543fe950a926e7a2b308040b27/libp2p/address_manager.nim#L622-L637">address_manager.nim, lines 622 to 637</a>, at <code>29d0bbdc</code> of <code>vacp2p/nim-libp2p</code><pre><code>func announceSet(
+    self: AddressManager, mappedAddrs: seq[MultiAddress]
+): seq[MultiAddress] =
+  ## Every confirmed or unverified candidate; unreachable and redundant ones stay out.
+  let confirmed = self.confirmedFamilies()
+  var res: seq[MultiAddress]
+  template addIfAnnounceable(address: MultiAddress) =
+    if address notin res and self.isAnnounceable(address) and
+        not self.isRedundantRelay(address, confirmed):
+      res.add(address)
+
+  for address in mappedAddrs:
+    addIfAnnounceable(address)
+  for address in self.fedAddrs():
+    addIfAnnounceable(address)
+  res</code></pre></li>
+<li id="c-next-announceable" data-cite="vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/address_manager.nim#L575-593"><a href="https://github.com/vacp2p/nim-libp2p/blob/29d0bbdcbfb9c4543fe950a926e7a2b308040b27/libp2p/address_manager.nim#L575-L593">address_manager.nim, lines 575 to 593</a>, at <code>29d0bbdc</code> of <code>vacp2p/nim-libp2p</code><pre><code>func isAnnounceable(self: AddressManager, address: MultiAddress): bool =
+  ## An observation-derived guess is remote input: it announces only once confirmed.
+  let candidate = self.candidates.getOrDefault(address)
+  case candidate.state
+  of AddrState.Unreachable:
+    # a remote peer proves nothing about a LAN address it was never going to reach
+    not address.isPublicMA()
+  of AddrState.Confirmed:
+    true
+  of AddrState.Unverified:
+    # The AutoNAT mappers rewrite listen addresses to the most observed IP, a
+    # guess from observations like Identify. With a verifier it waits for the
+    # verdict; without one (AutoNAT v1) nothing would confirm it, so the vote does.
+    let guesses =
+      if self.verifier.isNil():
+        {AddrSource.Identify}
+      else:
+        {AddrSource.Identify, AddrSource.Autonat}
+    candidate.sources.len == 0 or (candidate.sources - guesses).len &gt; 0</code></pre></li>
+<li id="c-next-v2" data-cite="vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/protocols/connectivity/autonatv2/service.nim#L112-141"><a href="https://github.com/vacp2p/nim-libp2p/blob/29d0bbdcbfb9c4543fe950a926e7a2b308040b27/libp2p/protocols/connectivity/autonatv2/service.nim#L112-L141">service.nim, lines 112 to 141</a>, at <code>29d0bbdc</code> of <code>vacp2p/nim-libp2p</code><pre><code>  if self.config.enableAddressMapper:
+    manager.addMapper(self.addressMapper, AddrSource.Autonat)
+
+  # resolve the candidates first: registering the verifier restarts the heartbeat
+  await switch.refreshAddresses()
+  manager.verifier = self.verifier
+
+  # the first runs find no peer to ask; a new peer ends the Unknown state now
+  self.peerHandler = proc(
+      peerId: PeerId, event: PeerEvent
+  ) {.async: (raises: [CancelledError]).} =
+    if manager.reachability() == NetworkReachability.Unknown:
+      manager.triggerVerification()
+  switch.addPeerEventHandler(self.peerHandler, PeerEventKind.Identified)
+
+  info "AutoNAT v2 service started"
+
+method stop*(
+    self: AutonatV2Service, switch: Switch
+) {.async: (raises: [CancelledError]).} =
+  info "Stopping AutonatV2Service"
+
+  let manager = switch.addressManager
+  switch.removePeerEventHandler(self.peerHandler, PeerEventKind.Identified)
+  manager.verifier = nil
+  manager.onReachabilityChange = nil
+  manager.deriveIdentifyCandidates = false
+  if self.config.enableAddressMapper:
+    manager.removeMapper(self.addressMapper)
+  await switch.refreshAddresses()</code></pre></li>
+<li id="c-next-refresh" data-cite="vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/switch.nim#L446-473"><a href="https://github.com/vacp2p/nim-libp2p/blob/29d0bbdcbfb9c4543fe950a926e7a2b308040b27/libp2p/switch.nim#L446-L473">switch.nim, lines 446 to 473</a>, at <code>29d0bbdc</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc requestAddressRefresh(s: Switch) =
+  if not s.addressRefreshFut.isNil and not s.addressRefreshFut.finished:
+    return
+
+  proc refresh() {.async: (raises: [CancelledError]).} =
+    # Do not run mappers inside a synchronous manager setter.
+    await sleepAsync(0.milliseconds)
+    while not s.stopping and s.addressManager.isRunning and
+        s.localPeerInfo.addressRevision &lt; s.addressManager.revision:
+      let resolution = await s.addressManager.resolve()
+      if s.stopping or not s.addressManager.isRunning:
+        return
+      if resolution.stale:
+        continue
+      discard s.localPeerInfo.publishAddresses(resolution).valueOr:
+        error "Publishing addresses failed", error = error
+        return
+
+  s.addressRefreshFut = refresh()
+
+proc refreshAddresses*(s: Switch) {.async: (raises: [CancelledError]).} =
+  ## Refresh even when mapper inputs changed without a manager setter.
+  if s.stopping or s.startingAddresses or not s.addressManager.isRunning:
+    return
+  s.addressManager.invalidate()
+  s.requestAddressRefresh()
+  # Each caller can cancel its wait independently of the shared worker.
+  discard await race(s.addressRefreshFut)</code></pre></li>
+<li id="c-next-mapper" data-cite="vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/protocols/connectivity/autonat/service.nim#L224-241"><a href="https://github.com/vacp2p/nim-libp2p/blob/29d0bbdcbfb9c4543fe950a926e7a2b308040b27/libp2p/protocols/connectivity/autonat/service.nim#L224-L241">service.nim, lines 224 to 241</a>, at <code>29d0bbdc</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc addressMapper(
+    self: AutonatService, addressManager: AddressManager, listenAddrs: seq[MultiAddress]
+): Future[seq[MultiAddress]] {.async: (raises: [CancelledError]).} =
+  if self.networkReachability != NetworkReachability.Reachable:
+    return listenAddrs
+
+  var addrs = newSeq[MultiAddress]()
+  for listenAddr in listenAddrs:
+    var processedMA = listenAddr
+    try:
+      if not listenAddr.isPublicMA() and
+          self.networkReachability == NetworkReachability.Reachable:
+        processedMA = addressManager.externalAddrFor(listenAddr)
+          # handle manual port forwarding
+    except CatchableError as exc:
+      debug "Error while handling address mapper", err = exc.msg
+    addrs.add(processedMA)
+  return addrs</code></pre></li>
+<li id="c-next-install" data-cite="vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/protocols/connectivity/autonat/service.nim#L266-268"><a href="https://github.com/vacp2p/nim-libp2p/blob/29d0bbdcbfb9c4543fe950a926e7a2b308040b27/libp2p/protocols/connectivity/autonat/service.nim#L266-L268">service.nim, lines 266 to 268</a>, at <code>29d0bbdc</code> of <code>vacp2p/nim-libp2p</code><pre><code>  if self.enableAddressMapper:
+    switch.addressManager.addMapper(self.addressMapper, AddrSource.Autonat)
+    await switch.refreshAddresses()</code></pre></li>
+<li id="c-next-send" data-cite="vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/protocols/connectivity/autonat/client.nim#L91-95"><a href="https://github.com/vacp2p/nim-libp2p/blob/29d0bbdcbfb9c4543fe950a926e7a2b308040b27/libp2p/protocols/connectivity/autonat/client.nim#L91-L95">client.nim, lines 91 to 95</a>, at <code>29d0bbdc</code> of <code>vacp2p/nim-libp2p</code><pre><code>  try:
+    trace "sending Dial", addresses = switch.peerInfo.addrs
+    await stream.sendDial(switch.peerInfo.peerId, switch.peerInfo.addrs)
+  except LPStreamError as e:
+    return err(AutonatError.new("Sending dial failed", e))</code></pre></li>
+<li id="c-next-server" data-cite="vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/protocols/connectivity/autonat/server.nim#L124-168"><a href="https://github.com/vacp2p/nim-libp2p/blob/29d0bbdcbfb9c4543fe950a926e7a2b308040b27/libp2p/protocols/connectivity/autonat/server.nim#L124-L168">server.nim, lines 124 to 168</a>, at <code>29d0bbdc</code> of <code>vacp2p/nim-libp2p</code><pre><code>  let observedAddr = stream.observedAddr.valueOr:
+    return stream.sendResponseError(BadRequest, "Missing observed address")
+
+  let isRelayed = observedAddr.contains(CircuitCodec).valueOr:
+    return stream.sendResponseError(DialRefused, "Invalid observed address")
+  if isRelayed:
+    return stream.sendResponseError(
+      DialRefused, "Refused to dial a relayed observed address"
+    )
+  let hostIp = observedAddr[0].valueOr:
+    return stream.sendResponseError(InternalError, "Wrong observed address")
+  if not IP.match(hostIp):
+    return stream.sendResponseError(InternalError, "Expected an IP address")
+  var addrs = initHashSet[MultiAddress]()
+  addrs.incl(observedAddr)
+  trace "addrs received", addresses = peerInfo.addrs
+  for ma in peerInfo.addrs:
+    let isRelayedAddr = ma.contains(CircuitCodec).valueOr:
+      continue
+    if isRelayedAddr:
+      continue
+    let maFirst = ma[0].valueOr:
+      continue
+    if not DNS_OR_IP.match(maFirst):
+      continue
+
+    try:
+      addrs.incl(
+        if maFirst == hostIp:
+          ma
+        else:
+          let maEnd = ma[1 ..^ 1].valueOr:
+            continue
+          hostIp &amp; maEnd
+      )
+    except LPError:
+      continue
+    if len(addrs) &gt;= AddressLimit:
+      break
+
+  if len(addrs) == 0:
+    return stream.sendResponseError(DialRefused, "No dialable address")
+  let addrsSeq = toSeq(addrs)
+  trace "trying to dial", addresses = addrsSeq
+  return autonat.tryDial(stream, addrsSeq)</code></pre></li>
+<li id="c-test-constants" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L28-38"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L28-L38">test_address_held_back.nim, lines 28 to 38</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code>const
+  ## AutoNAT v2 runs on these nodes from their start.
+  HasV2 = {Change.AddV2Peer, Change.StopV2}
+  ## The peers that serve only AutoNAT v1. Four of them agree on the public address.
+  V1Peers = 4
+  ## The test looks for the public address during this time after the report.
+  TestTime = chronos.seconds(6)
+  ## The test looks for the public address during this time after the change.
+  ChangeTime = chronos.seconds(20)
+  ## AutoNAT v1 starts a check each 30 s, so two more are complete after this time.
+  NextChecksTime = chronos.seconds(63)</code></pre></li>
+<li id="c-test-switch" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L43-54"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L43-L54">test_address_held_back.nim, lines 43 to 54</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code>proc newSwitch(listen: MultiAddress, servesV2 = false): Switch =
+  let builder = SwitchBuilder
+    .new()
+    .withRng(newRng())
+    .withAddress(listen)
+    .withTcpTransport()
+    .withMplex()
+    .withNoise()
+    .withAutonat()
+  if servesV2:
+    return builder.withAutonatV2Server().build()
+  return builder.build()</code></pre></li>
+<li id="c-test-v2" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L56-61"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L56-L61">test_address_held_back.nim, lines 56 to 61</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code>proc newAutonatV2(node: Switch): AutonatV2Service =
+  let
+    client = AutonatV2Client.new(newRng())
+    config = AutonatV2ServiceConfig.new(enableDialableCandidates = true)
+  node.mount(client)
+  return AutonatV2Service.new(newRng(), client, config)</code></pre></li>
+<li id="c-test-ask" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L71-77"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L71-L77">test_address_held_back.nim, lines 71 to 77</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code>proc askWithV1(node, peer: Switch): Future[string] {.async.} =
+  ## Asks one peer to dial the node, as the service of AutoNAT v1 does.
+  try:
+    discard await AutonatClient.new().dialMe(node, peer.peerInfo.peerId)
+    return "reachable"
+  except AutonatUnreachableError:
+    return "not-reachable"</code></pre></li>
+<li id="c-test-reports" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L97-118"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L97-L118">test_address_held_back.nim, lines 97 to 118</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code>  var
+    reportTime, addressTime: Moment
+    lastV1Result = NetworkReachability.Unknown
+    v1Reports, lists: seq[string]
+
+  proc onReachability(
+      reachability: NetworkReachability,
+      confidence: Opt[float],
+      dialBackAddr: Opt[MultiAddress],
+  ) {.async: (raises: [CancelledError]).} =
+    v1Reports.add($reachability)
+    if reachability != NetworkReachability.Unknown:
+      lastV1Result = reachability
+    if reachability == NetworkReachability.Reachable and not reported.finished():
+      reportTime = Moment.now()
+      reported.complete()
+
+  proc onPeerInfo(peerInfo: PeerInfo) {.gcsafe, raises: [].} =
+    lists.add(peerInfo.announced())
+    if public in peerInfo.addrs and not hasPublic.finished():
+      addressTime = Moment.now()
+      hasPublic.complete()</code></pre></li>
+<li id="c-test-mapper" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L120-138"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L120-L138">test_address_held_back.nim, lines 120 to 138</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code>  proc keepAddressOfV1(
+      addrs: seq[MultiAddress]
+  ): Future[seq[MultiAddress]] {.async: (raises: [CancelledError]).} =
+    ## This mapper gives the same address as the mapper of AutoNAT v1.
+    ## It does this while the last result of AutoNAT v1 is `Reachable`.
+    ## A result that is `Unknown` does not count.
+    if lastV1Result != NetworkReachability.Reachable:
+      return addrs
+    return addrs.mapIt(
+      if it.isPublicMA():
+        it
+      else:
+        node.addressManager.externalAddrFor(it)
+    )
+
+  if change == Change.StartV2WithMapper:
+    # The source `Listen` is not a guess.
+    # The service of AutoNAT v1 adds its own mapper later, when the node starts.
+    node.addressManager.addMapper(keepAddressOfV1, AddrSource.Listen)</code></pre></li>
+<li id="c-test-node" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L89-94"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L89-L94">test_address_held_back.nim, lines 89 to 94</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code>proc report(network: int, change: Change) {.async.} =
+  let
+    node = newSwitch(address(&amp;"/ip4/10.0.{network}.2/tcp/4001"))
+    public = address(&amp;"/ip4/1.2.{network}.100/tcp/4001")
+    v1 = getAutonatService(newRng())
+    v2 = node.newAutonatV2()</code></pre></li>
+<li id="c-test-services" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L139-143"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L139-L143">test_address_held_back.nim, lines 139 to 143</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code>  node.services.add(v1)
+  check v1.reachabilityObservers.add(onReachability)
+  if change in HasV2:
+    node.services.add(v2)
+  node.peerInfo.addObserver(onPeerInfo)</code></pre></li>
+<li id="c-test-peers" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L145-151"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L145-L151">test_address_held_back.nim, lines 145 to 151</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code>  var peers: seq[Switch]
+  for i in 1 .. V1Peers:
+    peers.add(newSwitch(address(&amp;"/ip4/1.2.{network}.{i}/tcp/4001")))
+  let v2Peer = newSwitch(address(&amp;"/ip4/1.2.{network}.50/tcp/4001"), servesV2 = true)
+  await allFutures((@[node, v2Peer] &amp; peers).mapIt(it.start()))
+  for peer in peers:
+    await node.connect(peer.peerInfo.peerId, peer.peerInfo.addrs)</code></pre></li>
+<li id="c-test-before" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L153-161"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L153-L161">test_address_held_back.nim, lines 153 to 161</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code>  check await reported.withTimeout(chronos.seconds(60))
+  var afterReport = "none"
+  if await allFutures(hasPublic).withTimeout(TestTime):
+    afterReport = milliseconds(addressTime - reportTime)
+  # A new update does not wait for a new result.
+  await node.peerInfo.update()
+  let listBefore = node.peerInfo.announced()
+  echo &amp;"BEFORE {change} ms-after-the-report={afterReport} list={listBefore}",
+    " answer=", await node.askWithV1(peers[0])</code></pre></li>
+<li id="c-test-change" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L163-177"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L163-L177">test_address_held_back.nim, lines 163 to 177</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code>  let changeStart = Moment.now()
+  var afterChange = "none"
+  case change
+  of Change.StartV2, Change.StartV2WithMapper:
+    await v2.start(node)
+    node.services.add(v2)
+    echo &amp;"STARTED {change} list={node.peerInfo.announced()}"
+    await node.peerInfo.update()
+  of Change.AddV2Peer:
+    await node.connect(v2Peer.peerInfo.peerId, v2Peer.peerInfo.addrs)
+  of Change.StopV2:
+    await v2.stop(node)
+    node.services.keepItIf(it != Service(v2))
+  if change in HasV2 and await allFutures(hasPublic).withTimeout(ChangeTime):
+    afterChange = milliseconds(addressTime - changeStart)</code></pre></li>
+<li id="c-test-after" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L178-180"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L178-L180">test_address_held_back.nim, lines 178 to 180</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code>  let listAfter = node.peerInfo.announced()
+  echo &amp;"AFTER {change} ms-after-the-change={afterChange} list={listAfter}",
+    " answer=", await node.askWithV1(peers[0])</code></pre></li>
+<li id="c-test-later" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L182-186"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L182-L186">test_address_held_back.nim, lines 182 to 186</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code>  # The observers add each later report of AutoNAT v1, and each later list.
+  v1Reports.setLen(0)
+  lists.setLen(0)
+  await sleepAsync(reportTime + NextChecksTime - Moment.now())
+  echo &amp;"LATER {change} v1-reports={v1Reports.orNone()} lists={lists.orNone()}"</code></pre></li>
+<li id="c-test-cases" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L190-200"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim#L190-L200">test_address_held_back.nim, lines 190 to 200</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code>suite "The address that AutoNAT v1 found":
+  asyncTest "print the announced addresses before and after a change":
+    if getEnv("ADDRESS_RUN") != "1":
+      skip()
+      return
+    var reports: seq[Future[void]]
+    for change in Change:
+      reports.add(report(change.ord + 1, change))
+    await allFutures(reports)
+    for done in reports:
+      check done.completed()</code></pre></li>
+<li id="c-run-steps" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/run.sh#L6-17"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/run.sh#L6-L17">run.sh, lines 6 to 17</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code>commit=bf27daa9acf6790afe204027ec75d60adea8b93b
+file=tests/test_address_held_back.nim
+
+if [ "${RUN:-0}" != 1 ]; then
+  git clone https://github.com/logos-messaging/logos-delivery "$1"
+  git -C "$1" checkout "$commit"
+fi
+cd "$1"
+cp "$here/test_address_held_back.nim" "$file"
+
+# This command builds the program. The test does nothing without ADDRESS_RUN.
+make POSTGRES=1 test "$file"</code></pre></li>
+<li id="c-run-script" data-cite="fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/run.sh#L19-34"><a href="https://github.com/fcecin/fcecin.github.io/blob/4384c49bdc1b0b338059039f64883f7309366f6e/notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/run.sh#L19-L34">run.sh, lines 19 to 34</a>, at <code>4384c49b</code> of <code>fcecin/fcecin.github.io</code><pre><code># The run has a network of its own, with four nodes that have a private address.
+# For each node, the rules are its router. They send the public address to the node.
+# The peers of the node see each connection of the node as from that public address.
+ADDRESS_RUN=1 unshare -rn bash -c '
+  set -e
+  ip link set lo up
+  nft add table ip nat
+  nft "add chain ip nat output { type nat hook output priority -100; }"
+  nft "add chain ip nat postrouting { type nat hook postrouting priority 100; }"
+  for n in 1 2 3 4; do
+    ip addr add 10.0.$n.2/32 dev lo
+    ip route add local 1.2.$n.0/24 dev lo src 10.0.$n.2
+    nft "add rule ip nat output ip daddr 1.2.$n.100 tcp dport 4001 dnat to 10.0.$n.2:4001"
+    nft "add rule ip nat postrouting ip saddr 10.0.$n.2 snat to 1.2.$n.100"
+  done
+  exec "$0"' "build/$file.bin" |</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

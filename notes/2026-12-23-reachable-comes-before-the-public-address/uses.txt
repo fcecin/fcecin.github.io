@@ -1,2 +1,3 @@
 # Each line: the date, the commit of the code, the result, and the work that read the note.
 2026-12-23	bf27daa9	still true	Work on the start of a circuit relay server read this note. AutoNAT can still report Reachable before peerInfo.addrs has the public address.
+2026-12-23	bf27daa9	still true	Work on the notices of a circuit relay server read this note. The server gets Reachable before the public address, so its notice about a missing address waits one minute.

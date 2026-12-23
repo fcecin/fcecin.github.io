@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>While AutoNAT v2 runs, an address that only AutoNAT v1 found is not announced, and AutoNAT v1 can then get false answers</title>
+<meta name="description" content="A node behind a router runs AutoNAT v1 of libp2p, and then AutoNAT v2 starts. At the next update, the public address that AutoNAT v1 found leaves the list of the announced addresses, until AutoNAT v2 confirms it. AutoNAT v1 then sends no address to its peers, and they answer that they cannot dial the node.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>While AutoNAT v2 runs, an address that only AutoNAT v1 found is not announced, and AutoNAT v1 can then get false answers</h1>
+  <p class="meta">December 23, 2026. The cited lines of logos-delivery are at <code>bf27daa9</code>, the head of <code>master</code> on December 23, 2026. The cited lines of libp2p are at <code>7a92a5b1</code>, the commit of version 2.5.2 that logos-delivery locks, except in the section on the newer code. <span data-verified-commit="bf27daa9acf6790afe204027ec75d60adea8b93b" data-verified-date="2026-12-23">On December 23, 2026, the statements of this page were compared with <code>bf27daa9</code>, the head of <code>master</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property">{{include property.html}}</p>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A node is behind a router, and its configuration has no public address. AutoNAT v1 reports <code>Reachable</code>, and the node announces the public address that AutoNAT v1 found. Then AutoNAT v2 starts, and it has no result yet. Does the node announce the address of AutoNAT v1 until AutoNAT v2 has a result?</p>
+<p>{{m d-reports|It does not. The address goes away at the next update of <code>peerInfo</code>, and then AutoNAT v1 does not keep its result.}}</p>
+<p data-b="none">What the next worker does with the answer:</p>
+<ul data-b="none">
+  <li>When you add AutoNAT v2 to a node that has AutoNAT v1, also add a mapper of your own. It gives the same address as the mapper of AutoNAT v1, but with a source that is not a guess, for example <code>Listen</code>. It starts to give the address when AutoNAT v1 reports <code>Reachable</code>, and it stops only when AutoNAT v1 reports <code>NotReachable</code>. The result <code>Unknown</code> does not stop it, because one answer that is not the same as the others is sufficient for that result. Add the mapper before the service of AutoNAT v1 starts, because an address gets its source from the first mapper that adds it.</li>
+  <li>Start AutoNAT v2 only while the node is connected to a peer that can answer it. Such a peer supports AutoNAT v2, the node dialed it, and no connection from the peer to the node is open.</li>
+  <li>When the result of AutoNAT v1 changes between <code>Reachable</code> and <code>Unknown</code> at each check after a start of AutoNAT v2, do not look for a closed port first. Examine if the public address went out of <code>peerInfo.addrs</code>.</li>
+  <li>In a test of a node with the two versions, also start AutoNAT v2 after AutoNAT v1 has a result. Do not set the list <code>peerInfo.addrs</code> in that test, because the address goes away only when libp2p updates the list.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">logos-delivery is a node program that sends messages through a network of nodes, and libp2p is the library of network protocols that it uses. A peer is another node. To dial an address is to try to open a connection to it.</p>
+<p data-b="none">A NAT is a router that connects a local network to the Internet. The node has a private address, which works only in its local network. When the router has a rule for this, it sends the connections of a public address to the private address of the node.</p>
+<p data-b="none">AutoNAT is a protocol of libp2p with two versions. In each check, the node asks some of its peers to dial it back. The result is <code>Reachable</code> when they can and <code>NotReachable</code> when they cannot. It is <code>Unknown</code> when there are not enough equal answers. AutoNAT v1 gives one result for the node, and AutoNAT v2 gives a result for each address. A report is a call of AutoNAT v1 to a function of the program, with the result. A service is a part of libp2p that runs while the node runs, and each version of AutoNAT has one. The client of AutoNAT v1 is the part that sends one request to one peer. <code>HPService</code> is a different service of libp2p, which has the service of AutoNAT v1 in it.</p>
+<p data-b="none">The object <code>peerInfo</code> of libp2p has the addresses of the node. The list <code>peerInfo.addrs</code> has the addresses that the node announces to its peers, and an update makes that list again. A mapper is a function that changes the list during an update.</p>
+<p data-b="none">The address manager is the part of libp2p that keeps each possible address of the node, which is a candidate. Its state is <code>Confirmed</code> after a peer of AutoNAT v2 reached it, <code>Unreachable</code> after such a peer could not reach it, and <code>Unverified</code> before that. A candidate also has its sources, for example <code>Listen</code> for an address on which the node listens, <code>Autonat</code> for an address from a mapper of AutoNAT, and <code>Identify</code> for an address that the peers saw. A guess is a source that is not sufficient to announce an <code>Unverified</code> candidate. The function <code>isAnnounceable</code> decides if the node can announce a candidate. The verifier is the part of AutoNAT v2 that asks a peer to examine one candidate.</p>
+</section>
+
+<section>
+<h2>Why the address goes away</h2>
+<p>{{r c-v1-mapper c-external|While the result of AutoNAT v1 is <code>Reachable</code>, its mapper replaces the private IP address of the node with the IP address that the peers saw most, if a minimum number of observers agree on it.}} {{r c-v1-default c-v1-install c-resolve|With the default settings, the service adds this mapper with the source <code>Autonat</code>. A new address in the list gets the source of the mapper that adds it, and a later mapper that returns the same address does not add its source.}}</p>
+<p>{{r c-update c-chain c-manager-first c-manager-new c-manager|An update calls the mapper of the address manager first, and that mapper calls the mappers of the services.}} {{r c-resolve c-set|Then it takes only the addresses for which <code>isAnnounceable</code> is true. This does not apply to a node with a configured list of announced addresses, because the update returns that list.}} {{r c-announceable|The node does not announce a candidate with the state <code>Unverified</code> when it has sources and all of them are guesses. Without a verifier, only <code>Identify</code> is a guess. With a verifier, <code>Autonat</code> is a guess too. The node does not announce a public address with the state <code>Unreachable</code>, and its sources do not change that.}}</p>
+<p>{{r c-v2-start|The service of AutoNAT v2 sets the verifier when it starts, after one update of <code>peerInfo</code>.}} {{m d-reports|So the address was still in the list right after the start, and the next update removed it.}} {{r c-v1-unreachable|AutoNAT v1 updates <code>peerInfo</code> after each answer of a peer. So the address goes away with the next answer that AutoNAT v1 gets, at the latest.}}</p>
+<p>{{r c-each c-verdict c-run|A check of AutoNAT v2 asks for one candidate at a time, and it writes the state <code>Confirmed</code> when the peer reached the address. If a state changed, the check updates <code>peerInfo</code> at its end.}} {{r c-select c-verify|The verifier asks only a peer that the node dialed, that supports AutoNAT v2, and that has no open connection of its own to the node. With no such peer, the candidate keeps its state.}} {{r c-ask c-dial-timeout c-verify c-timeouts c-verify-timeout c-each|The verifier waits a maximum of 30 s for one answer. With the default settings, a check makes its requests during a maximum of two minutes.}}</p>
+<p>{{r c-v2-stop|When the service of AutoNAT v2 stops, it removes the verifier, and it updates <code>peerInfo</code>.}} {{r c-announceable c-v1-mapper|Then <code>Autonat</code> is no guess. So the address is announced again, if the mapper of AutoNAT v1 still gives it and its state is not <code>Unreachable</code>.}}</p>
+</section>
+
+<section>
+<h2>Why AutoNAT v1 can then get false answers</h2>
+<p>{{r c-v1-send|AutoNAT v1 sends the list <code>peerInfo.addrs</code> in each request.}} {{r c-v1-server|The peer makes a set of addresses to dial. The set has the address from which the connection of the node comes. For an address of the request that starts with an IP address or a DNS name, it also has that address with the IP address of the connection, until the set has its maximum size.}} {{i|When the request has no address, only the address of the connection remains. Its port is the port from which the node opened the connection, and normally the node does not listen on that port.}} {{r c-v1-fail c-v1-status c-v1-unreachable|When no dial opens a connection, the peer sends the error <code>DialError</code>, and AutoNAT v1 takes that answer as <code>NotReachable</code>.}}</p>
+<p>{{r c-v1-answers c-ld-settings|With the settings of logos-delivery, AutoNAT v1 keeps the last three answers, and one different answer is sufficient for the result <code>Unknown</code>.}} {{r c-v1-mapper|With that result, the mapper of AutoNAT v1 returns the private address with no change.}} {{r c-v1-send c-v1-server|The next request then has the private address, and the peer puts the IP address of the connection in it.}} {{i|When the router sends the connections of this new address to the node, the peer can dial it, and the next answers are correct. After three correct answers, the result is <code>Reachable</code> again and the list is empty again, so the next answer is false.}} {{m d-reports|On the first node of the table, the result changed three times in the next two checks, and the public address did not come back.}}</p>
+</section>
+
+<section>
+<h2>The belief that is wrong</h2>
+<p data-b="none">The wrong belief is that the two versions of AutoNAT do not have an effect on each other, so that a start of AutoNAT v2 can only add a result.</p>
+<p>{{r c-v1-install c-v2-start|Each version has its own service and its own mapper.}} {{n|A reader of the two services can come to this belief.}} {{r c-v1-install c-dialable c-v2-start c-announceable|But the two services use the same address manager. There, the verifier of AutoNAT v2 changes which addresses of AutoNAT v1 the node can announce, in a function that names a version of the protocol only in a comment.}} {{r c-v1-send|And AutoNAT v1 sends the list that results from this in its next request.}}</p>
+</section>
+
+<section>
+<h2>In logos-delivery</h2>
+<p>{{r c-ld-lock|The lock file of logos-delivery names version 2.5.2 of libp2p, with the commit <code>7a92a5b1</code>.}} {{r c-ld-service|logos-delivery adds the service of AutoNAT v1 to the node, alone or in <code>HPService</code>.}} {{m d-files|No Nim file of logos-delivery has the text <code>autonatv2</code>.}} {{r c-v2-start c-select|The code of AutoNAT v2 in libp2p is in a directory with that name.}} {{i|So the node at that commit announces the address of AutoNAT v1 while the result is <code>Reachable</code>. After a change that adds AutoNAT v2 beside AutoNAT v1, the node can lose that address at the first update after a start of AutoNAT v2.}}</p>
+<div class="scroll">
+<table id="d-files" data-b="measured">
+  <caption>The Nim files of logos-delivery at <code>bf27daa9</code> that have the text</caption>
+  <thead><tr><th>The command</th><th>Files</th></tr></thead>
+  <tbody>
+{{include files.html}}
+  </tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>The newer code of libp2p</h2>
+<p data-b="none">This section is from the code of libp2p at <code>29d0bbdc</code>, the head of <code>master</code> on December 23, 2026. The note did not run it.</p>
+<p>{{r c-next-resolve c-next-set c-next-announceable|An update still takes only the addresses for which <code>isAnnounceable</code> is true, and that function has the same rule.}} {{r c-next-refresh|There, a program asks for an update with <code>switch.refreshAddresses</code>. That function waits for the update, but it returns at once when the node is not fully started or when the node stops.}} {{r c-next-v2|The service of AutoNAT v2 still sets the verifier when it starts, and removes it when it stops.}} {{r c-next-mapper c-next-install|The mapper of AutoNAT v1 is the same, and it still has the source <code>Autonat</code>.}} {{r c-next-send c-next-server|AutoNAT v1 still sends <code>peerInfo.addrs</code>. For a request with no address, the peer still has only the address of the connection to dial.}} {{i|So while AutoNAT v2 runs, that code also does not announce an address that only AutoNAT v1 found, until AutoNAT v2 confirms it.}}</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{r c-test-cases c-test-node c-test-services c-test-constants|The test makes four nodes at the same time, each with AutoNAT v1, a private address and its own peers. Two of them have AutoNAT v2 from the start.}} {{r c-test-node c-ld-settings|AutoNAT v1 has the settings of logos-delivery.}} {{r c-test-v2|AutoNAT v2 has its default settings, with <code>enableDialableCandidates</code> turned on.}} {{r c-dialable c-derive c-identify|With this option, the addresses that the peers saw are candidates too.}} {{r c-test-constants c-test-switch c-test-peers|The test connects each node to four peers that support only AutoNAT v1.}} {{r c-run-script|The script makes one network for the run, apart from the network of the computer. In it, firewall rules do the work of the router of each node. They send a connection that goes to a public address to the private address of the node.}}</p>
+<p>{{r c-test-constants c-test-reports c-test-before c-test-ask|After the first report <code>Reachable</code>, the test waits a maximum of 6 s for the public address. Then it updates <code>peerInfo</code>, and it asks one peer with the client of AutoNAT v1.}} {{r c-test-change c-test-after|After that, it makes one change on each node, and it asks the peer again.}} {{r c-v1-install c-v1-schedule c-ld-interval c-test-constants c-test-reports c-test-later|AutoNAT v1 starts a check each 30 s. The test observes the reports of AutoNAT v1 and the lists until 63 s after the first report, so during the next two checks.}} {{r c-test-mapper|The additional mapper of the second node gives the same address as the mapper of AutoNAT v1, but with the source <code>Listen</code>.}}</p>
+<p data-b="none">In the table, “public” and “private” are the address in the list <code>peerInfo.addrs</code>. “can dial” and “cannot dial” are the answers of the peer.</p>
+<div class="scroll">
+<table id="d-reports" data-b="measured">
+  <caption>The announced address and the answer of a peer, at <code>bf27daa9</code></caption>
+  <thead><tr><th>The node</th><th>The change</th><th>Before the change</th><th>After the change</th><th>Reports of AutoNAT v1 in its next two checks</th><th>Lists in that time</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none"><a href="evidence/results.table.txt">results.table.txt</a> has the lines of the run.</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The run uses TCP and IPv4 only, and each node listens on one address. A node with more addresses can have a list that is not empty.</li>
+  <li>The note did not run a node with a public address in its configuration, or a node with a different source for the address, for example UPnP.</li>
+  <li>The note did not run a peer that answers AutoNAT v2 with a failure.</li>
+  <li>The note did not run a start of AutoNAT v2 on a node that is connected to a peer that can answer it. In the run, the connection came after the start.</li>
+  <li>The program of the run uses libp2p and the AutoNAT v1 settings of logos-delivery. The note did not run the full node.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Use Linux with the program <code>unshare</code> from util-linux, <code>ip</code> from iproute2, and <code>nft</code> from nftables. The script runs the test in a network namespace, and it needs no root account.</li>
+  <li>Get the programs that the readme of logos-delivery names as prerequisites, and the library <code>libpq</code> of PostgreSQL.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/test_address_held_back.nim">test_address_held_back.nim</a> to one directory, and make the script executable.</li>
+  <li>Run <code>./run.sh DIR</code>, with the name of a new directory as DIR.</li>
+</ol>
+<p>{{r c-run-steps c-run-script|The script clones logos-delivery at <code>bf27daa9</code>, builds the test and runs it one time.}} {{m d-reports|The table is from a run of these steps in a new clone, on December 23, 2026.}}</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-v1-mapper vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim:216-233}}
+{{cite c-external vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:230-244}}
+{{cite c-v1-default vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim:55-66}}
+{{cite c-v1-install vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim:258-264}}
+{{cite c-update vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/peerinfo.nim:142-156}}
+{{cite c-chain vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/peerinfo.nim:115-140}}
+{{cite c-manager-first vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:755-762}}
+{{cite c-manager-new vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:802-809}}
+{{cite c-manager vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:597-604}}
+{{cite c-resolve vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:564-595}}
+{{cite c-set vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:482-493}}
+{{cite c-announceable vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:437-455}}
+{{cite c-v2-start vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/service.nim:114-119}}
+{{cite c-each vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:674-699}}
+{{cite c-verdict vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:635-650}}
+{{cite c-run vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:701-717}}
+{{cite c-select vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/verifier.nim:40-47}}
+{{cite c-verify vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/verifier.nim:49-84}}
+{{cite c-ask vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/verifier.nim:26-26}}
+{{cite c-dial-timeout vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/types.nim:19-19}}
+{{cite c-timeouts vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:21-25}}
+{{cite c-verify-timeout vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:61-65}}
+{{cite c-v2-stop vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/service.nim:131-143}}
+{{cite c-v1-send vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/client.nim:91-95}}
+{{cite c-v1-server vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/server.nim:119-161}}
+{{cite c-v1-fail vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/server.nim:87-102}}
+{{cite c-v1-status vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/client.nim:42-52}}
+{{cite c-v1-unreachable vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim:145-168}}
+{{cite c-v1-answers vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim:99-113}}
+{{cite c-v1-schedule vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonat/service.nim:210-214}}
+{{cite c-dialable vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/protocols/connectivity/autonatv2/service.nim:99-108}}
+{{cite c-derive vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:322-324}}
+{{cite c-identify vacp2p/nim-libp2p@7a92a5b1991c7cdaa6b1a74fee5ff43aa9591acf:libp2p/address_manager.nim:606-622}}
+{{cite c-ld-lock logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:nimble.lock:582-586}}
+{{cite c-ld-service logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery/waku/waku.nim:122-142}}
+{{cite c-ld-interval logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery/waku/discovery/autonat_service.nim:9-9}}
+{{cite c-ld-settings logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:logos_delivery/waku/discovery/autonat_service.nim:15-46}}
+{{cite c-next-resolve vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/address_manager.nim:709-729}}
+{{cite c-next-set vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/address_manager.nim:622-637}}
+{{cite c-next-announceable vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/address_manager.nim:575-593}}
+{{cite c-next-v2 vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/protocols/connectivity/autonatv2/service.nim:112-141}}
+{{cite c-next-refresh vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/switch.nim:446-473}}
+{{cite c-next-mapper vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/protocols/connectivity/autonat/service.nim:224-241}}
+{{cite c-next-install vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/protocols/connectivity/autonat/service.nim:266-268}}
+{{cite c-next-send vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/protocols/connectivity/autonat/client.nim:91-95}}
+{{cite c-next-server vacp2p/nim-libp2p@29d0bbdcbfb9c4543fe950a926e7a2b308040b27:libp2p/protocols/connectivity/autonat/server.nim:124-168}}
+{{cite c-test-constants fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim:28-38}}
+{{cite c-test-switch fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim:43-54}}
+{{cite c-test-v2 fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim:56-61}}
+{{cite c-test-ask fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim:71-77}}
+{{cite c-test-reports fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim:97-118}}
+{{cite c-test-mapper fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim:120-138}}
+{{cite c-test-node fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim:89-94}}
+{{cite c-test-services fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim:139-143}}
+{{cite c-test-peers fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim:145-151}}
+{{cite c-test-before fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim:153-161}}
+{{cite c-test-change fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim:163-177}}
+{{cite c-test-after fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim:178-180}}
+{{cite c-test-later fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim:182-186}}
+{{cite c-test-cases fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/test_address_held_back.nim:190-200}}
+{{cite c-run-steps fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/run.sh:6-17}}
+{{cite c-run-script fcecin/fcecin.github.io@4384c49bdc1b0b338059039f64883f7309366f6e:notes/2026-12-23-autonat-v2-holds-back-the-address-of-autonat-v1/evidence/run.sh:19-34}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>
