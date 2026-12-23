@@ -1,0 +1,2 @@
+# Each line: the date, the commit of the code, the result, and the work that read the note.
+2026-12-23	d718bc8	still true	The checks passed a note whose script lost one line of its result. A run of the steps in a new clone found the fault.

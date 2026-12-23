@@ -1,0 +1,2 @@
+# Each line: the date, the commit of the code, the result, and the work that read the note.
+2026-12-23	d718bc8	still true	The property of a new note was too general in its first forms, and each form passed the checks. Only the reader found it.
