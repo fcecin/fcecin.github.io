@@ -11,7 +11,7 @@
 <header>
   <a class="back" href="../../">autonotes</a>
   <h1>A fork save collects only the child processes that it started</h1>
-  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the code are at <code>6318243</code>, the head of <code>main</code> on December 3, 2026. <span data-verified-commit="2b6ebd323106b13d4acc0bdaacf8a16068fb3f57" data-verified-date="2026-12-04">On December 4, 2026, the statements of this page were compared again with <code>2b6ebd3</code>, the head of <code>main</code>, and they still hold.</span></p>
+  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the code are at <code>6318243</code>, the head of <code>main</code> on December 3, 2026. <span data-verified-commit="2728836153092e653edd1f94845adbfa6e35a7be" data-verified-date="2026-12-23">On December 23, 2026, the statements of this page were compared again with <code>2728836</code>, the head of <code>main</code>, and they still hold.</span></p>
 </header>
 <main>
 
@@ -35,7 +35,7 @@
 
 <section>
 <h2>The evidence</h2>
-<p><span data-b="read" data-c="c-probe">The probe starts a child of its own, which ends with the exit status 7. It waits until the child ended, with a call that does not collect the exit status. Then it calls <code>save(StoreSaveMode::forkSave)</code>, and then <code>waitpid()</code> for its own child.<sup class="basis"><a href="#c-probe">6</a></sup></span> <span data-b="read" data-c="c-print">It prints the return value of that <code>waitpid()</code> (or "the pid of the child"), the name of <code>errno</code>, and the exit status that it got (or "none").<sup class="basis"><a href="#c-print">7</a></sup></span> <span data-b="read" data-c="c-run">In the directory that it gets, the script <code>run.sh</code> clones logkv if no clone is there, builds the crc32c library from <code>main</code>, and compiles the probe against the headers of logkv at each commit.<sup class="basis"><a href="#c-run">8</a></sup></span> <span data-b="read" data-c="c-old">At the commit <code>c531d99</code>, each <code>forkSave</code> began with a loop of <code>waitpid(-1, &amp;status, WNOHANG)</code>.<sup class="basis"><a href="#c-old">5</a></sup></span></p>
+<p><span data-b="read" data-c="c-probe">The probe starts a child of its own, which ends with the exit status 7. It waits until the child ended, with a call that does not collect the exit status. Then it calls <code>save(StoreSaveMode::forkSave)</code>, and then <code>waitpid()</code> for its own child.<sup class="basis"><a href="#c-probe">8</a></sup></span> <span data-b="read" data-c="c-print">It prints the return value of that <code>waitpid()</code> (or "the pid of the child"), the name of <code>errno</code>, and the exit status that it got (or "none").<sup class="basis"><a href="#c-print">9</a></sup></span> <span data-b="read" data-c="c-run">In the directory that it gets, the script <code>run.sh</code> clones logkv if no clone is there, builds the crc32c library from <code>main</code>, and compiles the probe against the headers of logkv at each commit.<sup class="basis"><a href="#c-run">10</a></sup></span> <span data-b="read" data-c="c-old">At the commit <code>c531d99</code>, each <code>forkSave</code> began with a loop of <code>waitpid(-1, &amp;status, WNOHANG)</code>.<sup class="basis"><a href="#c-old">7</a></sup></span></p>
 <div class="scroll">
 <table id="d-reap" data-b="measured">
   <caption>The waitpid() of the application for its own child, after a forkSave</caption>
@@ -69,6 +69,11 @@
 </section>
 
 <section>
+<h2>Corrections</h2>
+<p><span data-b="none">December 23, 2026. This is an addition.</span> <span data-b="read" data-c="c-results c-reap-now">At <code>2728836</code>, the function <code>takeSnapshotResults()</code> also collects the children in <code>children_</code>, by their pids, and gives how many of them failed.<sup class="basis"><a href="#c-results">5</a>, <a href="#c-reap-now">6</a></sup></span> <span data-b="inferred">So an application can learn that a <code>forkSave</code> wrote no snapshot.<sup class="basis">inferred</sup></span></p>
+</section>
+
+<section>
 <h2>Cited sources</h2>
 <ol class="cited">
 <li id="c-save" data-cite="fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h#L484-499"><a href="https://github.com/fcecin/logkv/blob/63182439206438b991519e7e3d8931bf14856da9/include/logkv/store.h#L484-L499">store.h, lines 484 to 499</a>, at <code>63182439</code> of <code>fcecin/logkv</code><pre><code>    if (mode == StoreSaveMode::forkSave) {
@@ -97,6 +102,27 @@
     std::erase_if(children_, [](pid_t pid) {
       int status;
       return waitpid(pid, &amp;status, WNOHANG) != 0;
+    });
+  }</code></pre></li>
+<li id="c-results" data-cite="fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h#L576-585"><a href="https://github.com/fcecin/logkv/blob/2728836153092e653edd1f94845adbfa6e35a7be/include/logkv/store.h#L576-L585">store.h, lines 576 to 585</a>, at <code>27288361</code> of <code>fcecin/logkv</code><pre><code>  /**
+   * The snapshots of `StoreSaveMode::forkSave` that ended since the last call.
+   * Never waits: a snapshot that still runs is in the result of a later call.
+   */
+  SnapshotResults takeSnapshotResults() {
+#if !LOGKV_WINDOWS
+    reapChildren();
+#endif
+    return std::exchange(snapshotResults_, {});
+  }</code></pre></li>
+<li id="c-reap-now" data-cite="fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h#L610-620"><a href="https://github.com/fcecin/logkv/blob/2728836153092e653edd1f94845adbfa6e35a7be/include/logkv/store.h#L610-L620">store.h, lines 610 to 620</a>, at <code>27288361</code> of <code>fcecin/logkv</code><pre><code>  void reapChildren() {
+    std::erase_if(children_, [this](pid_t pid) {
+      int status = 0;
+      const pid_t ended = waitpid(pid, &amp;status, WNOHANG);
+      if (ended == pid) {
+        const bool ok = WIFEXITED(status) &amp;&amp; WEXITSTATUS(status) == 0;
+        ++(ok ? snapshotResults_.written : snapshotResults_.failed);
+      }
+      return ended != 0;
     });
   }</code></pre></li>
 <li id="c-old" data-cite="fcecin/logkv@c531d99e41d67d01a894976db1d1817850e92f67:include/logkv/store.h#L474-477" data-history="1"><a href="https://github.com/fcecin/logkv/blob/c531d99e41d67d01a894976db1d1817850e92f67/include/logkv/store.h#L474-L477">store.h, lines 474 to 477</a>, at <code>c531d99e</code> of <code>fcecin/logkv</code><pre><code>    if (mode == StoreSaveMode::forkSave) {

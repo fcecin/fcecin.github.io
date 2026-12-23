@@ -1,0 +1,4 @@
+RATE|d0c2eac|none|no limit|no limit|2621440000
+RATE|d0c2eac|rate|10000|no limit|2621440000
+RATE|d0c2eac|burst|no limit|2000|2621440000
+RATE|d0c2eac|both|10000|2000|23040

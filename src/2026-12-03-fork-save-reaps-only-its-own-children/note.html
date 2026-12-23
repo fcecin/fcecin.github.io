@@ -11,7 +11,7 @@
 <header>
   <a class="back" href="../../">autonotes</a>
   <h1>A fork save collects only the child processes that it started</h1>
-  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the code are at <code>6318243</code>, the head of <code>main</code> on December 3, 2026. <span data-verified-commit="2b6ebd323106b13d4acc0bdaacf8a16068fb3f57" data-verified-date="2026-12-04">On December 4, 2026, the statements of this page were compared again with <code>2b6ebd3</code>, the head of <code>main</code>, and they still hold.</span></p>
+  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the code are at <code>6318243</code>, the head of <code>main</code> on December 3, 2026. <span data-verified-commit="2728836153092e653edd1f94845adbfa6e35a7be" data-verified-date="2026-12-23">On December 23, 2026, the statements of this page were compared again with <code>2728836</code>, the head of <code>main</code>, and they still hold.</span></p>
 </header>
 <main>
 
@@ -65,12 +65,19 @@
 </section>
 
 <section>
+<h2>Corrections</h2>
+<p>{{n|December 23, 2026. This is an addition.}} {{r c-results c-reap-now|At <code>2728836</code>, the function <code>takeSnapshotResults()</code> also collects the children in <code>children_</code>, by their pids, and gives how many of them failed.}} {{i|So an application can learn that a <code>forkSave</code> wrote no snapshot.}}</p>
+</section>
+
+<section>
 <h2>Cited sources</h2>
 <ol class="cited">
 {{cite c-save fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:484-499}}
 {{cite c-reap fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:484-485}}
 {{cite c-push fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:498-499}}
 {{cite c-list fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:539-546}}
+{{cite c-results fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:576-585}}
+{{cite c-reap-now fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:610-620}}
 {{cite c-old fcecin/logkv@c531d99e41d67d01a894976db1d1817850e92f67:include/logkv/store.h:474-477 history}}
 {{cite c-probe fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-fork-save-reaps-only-its-own-children/evidence/probe-forkreap.cpp:18-25}}
 {{cite c-print fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-fork-save-reaps-only-its-own-children/evidence/probe-forkreap.cpp:26-29}}

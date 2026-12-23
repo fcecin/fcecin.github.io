@@ -11,7 +11,7 @@
 <header>
   <a class="back" href="../../">autonotes</a>
   <h1>The size of a frame payload has 29 bits</h1>
-  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the code are at <code>6318243</code>, the head of <code>main</code> on December 3, 2026. <span data-verified-commit="2b6ebd323106b13d4acc0bdaacf8a16068fb3f57" data-verified-date="2026-12-04">On December 4, 2026, the statements of this page were compared again with <code>2b6ebd3</code>, the head of <code>main</code>, and they still hold.</span></p>
+  <p class="meta">December 3, 2026. The code is logkv, a key-value store for C++20. It keeps a map in memory, writes each change as an event to an events file, and writes snapshots of the map. The cited lines of the code are at <code>6318243</code>, the head of <code>main</code> on December 3, 2026. <span data-verified-commit="2728836153092e653edd1f94845adbfa6e35a7be" data-verified-date="2026-12-23">On December 23, 2026, the statements of this page were compared again with <code>2728836</code>, the head of <code>main</code>. The corrections at the end give what changed. The lines of the new statements are cited at that commit.</span></p>
 </header>
 <main>
 
@@ -30,7 +30,7 @@
 <section>
 <h2>Why the property holds</h2>
 <p>{{r c-header|The writer of a frame puts the low 5 bits of the payload size in the control byte, and the other bits in at most 3 extra bytes. For 3 extra bytes, it copies 3 bytes of a 4-byte value.}} {{i|So the header holds 29 bits of size. For a payload of 2<sup>29</sup> bytes or more, the bits above them are not in the header, and the header gives a wrong size, with no error.}}</p>
-<p>{{r c-remove c-resave|When <code>load()</code> cannot replay an events file, it deletes that file, and it writes a new snapshot of what it applied.}} {{i|A wrong size makes that frame and the frames after it unreadable. So with no limit, the large value and each later event of that file are lost at the next load, and the earlier events stay in the new snapshot.}}</p>
+<p>{{r c-damaged c-resave-now c-delete-now|When <code>load()</code> cannot replay an events file, it writes a new snapshot of what it applied, and the save then deletes that file.}} {{i|A wrong size makes that frame and the frames after it unreadable. So with no limit, the large value and each later event of that file are lost at the next load, and the earlier events stay in the new snapshot.}}</p>
 </section>
 
 <section>
@@ -66,6 +66,11 @@
 </section>
 
 <section>
+<h2>Corrections</h2>
+<p>{{n|December 23, 2026. The first form of this page gave the two steps in the other order.}} {{r c-remove c-resave|At <code>6318243</code>, <code>load()</code> deleted an events file that it could not replay, and then it wrote the new snapshot.}} {{r c-keepdamaged|Since <code>354f12d</code>, the file stays until the new snapshot is on the disk.}}</p>
+</section>
+
+<section>
 <h2>Cited sources</h2>
 <ol class="cited">
 {{cite c-header fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:704-726}}
@@ -76,6 +81,10 @@
 {{cite c-set fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:163-164}}
 {{cite c-remove fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:450-454}}
 {{cite c-resave fcecin/logkv@63182439206438b991519e7e3d8931bf14856da9:include/logkv/store.h:464-466}}
+{{ref c-keepdamaged https://github.com/fcecin/logkv/commit/354f12d|The commit 354f12d|keep a damaged events file until its new snapshot is on the disk}}
+{{cite c-damaged fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:493-497}}
+{{cite c-resave-now fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:505-507}}
+{{cite c-delete-now fcecin/logkv@2728836153092e653edd1f94845adbfa6e35a7be:include/logkv/store.h:552-555}}
 {{cite c-grow-old fcecin/logkv@d039666ab14e9b8112c3355525e6970148b48571:include/logkv/store.h:816-830 history}}
 {{cite c-probe fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-frame-payload-has-29-bits/evidence/probe-bigvalue.cpp:15-33}}
 {{cite c-run fcecin/fcecin.github.io@05c9205b71a49935d612e0b43cd3a5eb4331af3e:notes/2026-12-03-frame-payload-has-29-bits/evidence/run.sh:9-26}}
