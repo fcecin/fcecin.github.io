@@ -1,0 +1,2 @@
+# Each line: the date, the commit of the code, the result, and the work that read the note.
+2026-12-23	bf27daa9	still true	Work that looked for unused imports in nine commits used the command of this note.

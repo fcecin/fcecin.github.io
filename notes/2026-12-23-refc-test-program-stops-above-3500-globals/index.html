@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A refc test program of logos-delivery stops above 3500 traced globals, and each test of a suite adds three</title>
+<meta name="description" content="With the memory manager refc, a Nim program stops when it has more than 3500 traced globals. Each test in a suite adds three of them, and a test in a procSuite adds none. One test program of logos-delivery is near the limit, and the checks of most pull requests do not run it with refc.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A refc test program of logos-delivery stops above 3500 traced globals, and each test of a <code>suite</code> adds three</h1>
+  <p class="meta">December 23, 2026. The cited lines of logos-delivery are at <code>bf27daa9</code>, the head of <code>master</code> on December 23, 2026. The cited lines of the Nim library, unittest2 and testutils are at the versions that logos-delivery locks. <span data-verified-commit="bf27daa9acf6790afe204027ec75d60adea8b93b" data-verified-date="2026-12-23">On December 23, 2026, the statements of this page were compared with <code>bf27daa9</code>, the head of <code>master</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="measured" data-d="d-programs">With refc, a test program of logos-delivery stops when it has more than 3500 traced globals, and its later tests do not run.<sup class="basis"><a href="#d-programs">run</a></sup></span> <span data-b="measured" data-d="d-files">Each <code>test</code> in a <code>suite</code> adds 3 of them, and a <code>test</code> in a <code>procSuite</code> adds none.<sup class="basis"><a href="#d-files">run</a></sup></span>
+</p>
+
+<p class="result"><span data-b="measured" data-d="d-bundles">At <code>bf27daa9</code>, the test program <code>all_tests_waku_ext</code> has 3435 traced globals with refc, so 65 are left.<sup class="basis"><a href="#d-bundles">run</a></sup></span> <span data-b="measured" data-d="d-files">A <code>suite</code> uses three for each test, and a <code>procSuite</code> uses none.<sup class="basis"><a href="#d-files">run</a></sup></span> <span data-b="measured" data-d="d-programs">A program above the limit ran 1100 of its 1200 tests and ended with the status 1. The same tests ran to the end when the last file used a <code>procSuite</code>.<sup class="basis"><a href="#d-programs">run</a></sup></span> <span data-b="read" data-c="c-ci">The checks of a normal pull request do not use refc.<sup class="basis"><a href="#c-ci">12</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">How many tests can a change add to a test program of logos-delivery before the refc run of CI fails?</p>
+<p><span data-b="measured" data-d="d-bundles">For <code>all_tests_waku_ext</code>, the answer is about 21 tests at <code>bf27daa9</code>, when they are in a <code>suite</code>.<sup class="basis"><a href="#d-bundles">run</a></sup></span> <span data-b="measured" data-d="d-files">Tests in a <code>procSuite</code> add nothing to the count.<sup class="basis"><a href="#d-files">run</a></sup></span>
+</p>
+<p data-b="none">What the next worker does with the answer:</p>
+<ul data-b="none">
+  <li>In a new test file, use <code>procSuite</code> for the suite with the most tests. One file can have only one <code>procSuite</code>.</li>
+  <li>To add tests to a large <code>suite</code>, change it to a <code>procSuite</code> when its file has none. That also gives back the globals of its older tests.</li>
+  <li>Before you merge a change that adds many tests, count the globals of that change with the script of this note. Do not wait for the checks of the pull request, because most pull requests do not run refc.</li>
+  <li>When a refc run ends with <code>too many global variables</code>, do not look for a fault in the last test. Count the globals.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">logos-delivery is a node program in the language Nim. Nim has more than one memory manager. The default of logos-delivery is <code>orc</code>. The other one is <code>refc</code>, which some programs that use logos-delivery as a library still need.</p>
+<p data-b="none">A global is a variable of a module, outside each function. A traced global is one that can hold memory of the memory manager, for example a string, a <code>seq</code> or a <code>ref</code>. With <code>refc</code>, the program has a list of functions, one for each traced global, so that the collector finds the memory that the global holds.</p>
+<p data-b="none">A test program is one program with the tests of many files, and logos-delivery has five. <code>all_tests_waku_ext</code> has the tests of the node, the discovery and the configuration. <code>suite</code> and <code>test</code> are from the library unittest2. <code>procSuite</code> and <code>asyncTest</code> are from the library testutils. CI is the automatic run of the checks on GitHub.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p><span data-b="read" data-c="c-lock-nim c-lock-unittest c-lock-testutils">At <code>bf27daa9</code>, logos-delivery locks Nim 2.2.14, unittest2 0.3.0 and testutils 0.8.1.<sup class="basis"><a href="#c-lock-nim">1</a>, <a href="#c-lock-unittest">2</a>, <a href="#c-lock-testutils">3</a></sup></span></p>
+<p><span data-b="read" data-c="c-limit">The list of the refc runtime has a fixed size of 3500 entries. When the program registers one more traced global, the runtime writes a message and ends the program with the status 1.<sup class="basis"><a href="#c-limit">4</a></sup></span> <span data-b="read" data-c="c-run-direct c-compat">With the default settings of unittest2, a test runs at the point of its declaration, and not at the end of the program.<sup class="basis"><a href="#c-run-direct">5</a>, <a href="#c-compat">6</a></sup></span> <span data-b="inferred">A module registers its globals when it starts, before its first test. So the module that goes above the limit runs none of its tests, and the program ends there.<sup class="basis">inferred</sup></span> <span data-b="measured" data-d="d-programs">In the run, the program above the limit ran the 1100 tests of its first eleven files and no test of the last one.<sup class="basis"><a href="#d-programs">run</a></sup></span>
+</p>
+<p><span data-b="read" data-c="c-test c-test-vars">A <code>test</code> declares three variables at the level where it is written: the name of the suite, the name of the test, and the object of the test.<sup class="basis"><a href="#c-test">7</a>, <a href="#c-test-vars">8</a></sup></span> <span data-b="read" data-c="c-suite">A <code>suite</code> is a <code>block</code>.<sup class="basis"><a href="#c-suite">9</a></sup></span> <span data-b="inferred">So in a <code>suite</code> at the top level of a file, these variables are globals.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-procsuite">A <code>procSuite</code> puts the same <code>suite</code> in a function, so the variables are local.<sup class="basis"><a href="#c-procsuite">10</a></sup></span> <span data-b="read" data-c="c-asynctest">An <code>asyncTest</code> is a <code>test</code> with an async function as its body.<sup class="basis"><a href="#c-asynctest">11</a></sup></span> <span data-b="measured" data-d="d-files">The run gives the same numbers: 3 globals for each test of a <code>suite</code>, and 0 for each test of a <code>procSuite</code>.<sup class="basis"><a href="#d-files">run</a></sup></span>
+ <span data-b="inferred">The remaining two of the 302 are one for the program and one for the suite.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-procsuite">The function of a <code>procSuite</code> has a fixed name.<sup class="basis"><a href="#c-procsuite">10</a></sup></span> <span data-b="measured" data-d="d-two">With two <code>procSuite</code> in one file, the compiler gives the error <code>redefinition of 'suitePayload'</code>.<sup class="basis"><a href="#d-two">run</a></sup></span>
+</p>
+<p><span data-b="inferred">A traced variable that a <code>suite</code> declares outside its tests is also a global, and it counts one time for the suite.<sup class="basis">inferred</sup></span></p>
+</section>
+
+<section>
+<h2>Who sees the limit, and when</h2>
+<p><span data-b="read" data-c="c-ci">CI selects the refc configuration for a push to <code>master</code>, for a full run, and for a pull request that changes a file of the toolchain. The other pull requests run only the default configuration.<sup class="basis"><a href="#c-ci">12</a></sup></span> <span data-b="inferred">So a pull request that adds too many tests passes its checks, and the run of <code>master</code> after the merge fails.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-makefile">The makefile of logos-delivery says that two test programs were split out of <code>testwaku</code> for this limit.<sup class="basis"><a href="#c-makefile">13</a></sup></span> <span data-b="inferred">One more split is possible, but a <code>procSuite</code> is a smaller change.<sup class="basis">inferred</sup></span></p>
+<div class="scroll">
+<table id="d-bundles" data-b="measured">
+  <caption>Traced globals of the test programs with refc, at <code>bf27daa9</code></caption>
+  <thead><tr><th>Test program</th><th>Traced globals</th><th>Left below the limit of 3500</th><th>Tests of a <code>suite</code> that fit</th></tr></thead>
+  <tbody>
+    <tr><td><code>all_tests_waku_ext</code></td><td>3435</td><td>65</td><td>21</td></tr>
+    <tr><td><code>all_tests_waku</code></td><td>2348</td><td>1152</td><td>384</td></tr>
+    <tr><td><code>all_tests_logos_delivery</code></td><td>2024</td><td>1476</td><td>492</td></tr>
+    <tr><td><code>all_tests_app</code></td><td>540</td><td>2960</td><td>986</td></tr>
+    <tr><td><code>all_tests_common</code></td><td>406</td><td>3094</td><td>1031</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p data-b="none">The last column divides the number that is left by three. It does not count the other variables of a new test file and the globals of the modules that only this file imports.</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p><span data-b="read" data-c="c-count">The script compiles each program with refc to C code only, and it counts the calls of the function that registers a traced global.<sup class="basis"><a href="#c-count">14</a></sup></span> <span data-b="read" data-c="c-files c-runs">It also makes small test files, with 100 and with 200 tests that only print a line.<sup class="basis"><a href="#c-files">15</a>, <a href="#c-runs">18</a></sup></span></p>
+<div class="scroll">
+<table id="d-files" data-b="measured">
+  <caption>Traced globals of small test programs</caption>
+  <thead><tr><th>Suite</th><th>Test</th><th>With 100 tests</th><th>With 200 tests</th><th>For each test</th></tr></thead>
+  <tbody>
+    <tr><td><code>suite</code></td><td><code>test</code></td><td>302</td><td>602</td><td>3</td></tr>
+    <tr><td><code>suite</code></td><td><code>asyncTest</code></td><td>302</td><td>602</td><td>3</td></tr>
+    <tr><td><code>procSuite</code></td><td><code>test</code></td><td>1</td><td>1</td><td>0</td></tr>
+    <tr><td><code>procSuite</code></td><td><code>asyncTest</code></td><td>1</td><td>1</td><td>0</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p><span data-b="read" data-c="c-programs">It also runs two programs with 1200 tests in twelve files. Each of the first eleven files has 100 tests in a <code>suite</code>. The last file has 100 tests, in a <code>suite</code> or in a <code>procSuite</code>.<sup class="basis"><a href="#c-programs">16</a></sup></span></p>
+<div class="scroll">
+<table id="d-programs" data-b="measured">
+  <caption>Two programs with 1200 tests, with refc</caption>
+  <thead><tr><th>Suite of the last file</th><th>Traced globals</th><th>Tests that ran</th><th>Exit status</th><th>Message at the end</th></tr></thead>
+  <tbody>
+    <tr><td><code>suite</code></td><td>3613</td><td>1100 of 1200</td><td>1</td><td><code>[GC] cannot register global variable; too many global variables</code></td></tr>
+    <tr><td><code>procSuite</code></td><td>3312</td><td>1200 of 1200</td><td>0</td><td>none</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p><span data-b="read" data-c="c-two">The script also gives the compiler a file with two <code>procSuite</code>.<sup class="basis"><a href="#c-two">17</a></sup></span></p>
+<div class="scroll">
+<table id="d-two" data-b="measured">
+  <caption>The result of the compiler for one file with two <code>procSuite</code></caption>
+  <thead><tr><th>File</th><th>Error of the compiler</th></tr></thead>
+  <tbody>
+    <tr><td>two <code>procSuite</code>, with one test in each</td><td><code>redefinition of 'suitePayload'</code></td></tr>
+
+  </tbody>
+</table>
+</div>
+<p data-b="none"><a href="evidence/results.table.txt">results.table.txt</a> has the lines of the run.</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The note did not run the five test programs. It counted their globals in the C code.</li>
+  <li>The run used Nim 2.2.14 on Linux and x86-64. The number of globals can be different with another version or system.</li>
+  <li>The note did not measure the limit of the variables of a thread, which has a list of its own.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get the programs that the readme of logos-delivery names as prerequisites.</li>
+  <li>Download <a href="evidence/count.sh">count.sh</a>, and make it executable.</li>
+  <li>Run <code>./count.sh DIR</code>, with the name of a new directory as DIR. The script clones logos-delivery at <code>bf27daa9</code>, gets its locked packages, and counts. It compiles two programs at the same time. When the computer has 4 GB of free memory for each program, put <code>JOBS=N</code> in front of the command to compile N of them at the same time.</li>
+  <li>To count a different commit, check it out in DIR. Then run <code>RUN=1 ./count.sh DIR</code>, which only counts again.</li>
+</ol>
+<p><span data-b="measured" data-d="d-bundles">The tables are from a run of these steps in a new clone, on December 23, 2026.<sup class="basis"><a href="#d-bundles">run</a></sup></span></p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-lock-nim" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:nimble.lock#L4-6"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/nimble.lock#L4-L6">nimble.lock, lines 4 to 6</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code>    "nim": {
+      "version": "2.2.14",
+      "vcsRevision": "44b94bcab08cc3c61c942f91d8a7d2cd3ac222b6",</code></pre></li>
+<li id="c-lock-unittest" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:nimble.lock#L101-103"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/nimble.lock#L101-L103">nimble.lock, lines 101 to 103</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code>    "unittest2": {
+      "version": "0.3.0",
+      "vcsRevision": "19701632b4f287b3012a5e435a9d829b0f66c605",</code></pre></li>
+<li id="c-lock-testutils" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:nimble.lock#L113-115"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/nimble.lock#L113-L115">nimble.lock, lines 113 to 115</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code>    "testutils": {
+      "version": "0.8.1",
+      "vcsRevision": "6ce5e5e2301ccbc04b09d27ff78741ff4d352b4d",</code></pre></li>
+<li id="c-limit" data-cite="nim-lang/Nim@c5c2337564e347bb8252a510c79a74817a670231:lib/system/gc_common.nim#L461-474"><a href="https://github.com/nim-lang/Nim/blob/c5c2337564e347bb8252a510c79a74817a670231/lib/system/gc_common.nim#L461-L474">gc_common.nim, lines 461 to 474</a>, at <code>c5c23375</code> of <code>nim-lang/Nim</code><pre><code>var
+  globalMarkersLen {.exportc.}: int
+  globalMarkers {.exportc.}: array[0..3499, GlobalMarkerProc]
+  threadLocalMarkersLen {.exportc.}: int
+  threadLocalMarkers {.exportc.}: array[0..3499, GlobalMarkerProc]
+  gHeapidGenerator: int
+
+proc nimRegisterGlobalMarker(markerProc: GlobalMarkerProc) {.compilerproc.} =
+  if globalMarkersLen &lt;= high(globalMarkers):
+    globalMarkers[globalMarkersLen] = markerProc
+    inc globalMarkersLen
+  else:
+    cstderr.rawWrite("[GC] cannot register global variable; too many global variables")
+    rawQuit 1</code></pre></li>
+<li id="c-run-direct" data-cite="status-im/nim-unittest2@19701632b4f287b3012a5e435a9d829b0f66c605:unittest2.nim#L1129-1142"><a href="https://github.com/status-im/nim-unittest2/blob/19701632b4f287b3012a5e435a9d829b0f66c605/unittest2.nim#L1129-L1142">unittest2.nim, lines 1129 to 1142</a>, at <code>19701632</code> of <code>status-im/nim-unittest2</code><pre><code>  if shouldRun(localSuiteName, localTestName):
+    let
+      instance =
+        Test(
+          testName: localTestName,
+          suiteName: localSuiteName,
+          impl: runTest,
+          lineInfo: instantiationInfo().line,
+          filename: instantiationInfo().filename
+        )
+    when collect:
+      tests.mgetOrPut(localSuiteName, default(seq[Test])).add(instance)
+    else:
+      runDirect(instance)</code></pre></li>
+<li id="c-compat" data-cite="status-im/nim-unittest2@19701632b4f287b3012a5e435a9d829b0f66c605:unittest2.nim#L50-78"><a href="https://github.com/status-im/nim-unittest2/blob/19701632b4f287b3012a5e435a9d829b0f66c605/unittest2.nim#L50-L78">unittest2.nim, lines 50 to 78</a>, at <code>19701632</code> of <code>status-im/nim-unittest2</code><pre><code>  unittest2Compat {.booldefine.} = true # This will be disabled in the future
+    ## Compatibility mode for `unittest` for easier porting and improved
+    ## backwards compatibility - no stability guarantees.
+    ## Set with `-d:unittest2Compat=false` to disable.
+  unittest2NoCollect {.booldefine.} = false
+    ## Disable test collection mode where tests are enumerated before they are
+    ## run - in particular, this affects the order in which tests and suites
+    ## have their bodies evaluated and disables several features that require
+    ## knowing how many tests will be executed - experimental feature.
+    ## Set with `-d:unittest2NoCollect=true`.
+  unittest2PreviewIsolate {.booldefine.} = false
+    ## Preview isolation mode where each test is run in a separate process - may
+    ## be removed in the future.
+    ## Set with `-d:unittest2PreviewIsolate=true`.
+  unittest2Static* {.booldefine.} = false
+    ## Run tests at compile time as well - only a subset of functionality is
+    ## enabled at compile-time meaning that tests must be written
+    ## conservatively. `suite` features (`setup` etc) in particular are not
+    ## supported.
+    ## Set with `-d:unittest2Static=true`.
+  unittest2ListTests* {.booldefine.} = false
+    ## List tests at runtime without actually running them (useful for test runners).
+    ## Set with `-d:unittest2ListTests=true`.
+
+when useTerminal:
+  import std/terminal
+
+const
+  collect = (not unittest2NoCollect and not unittest2Compat) or unittest2PreviewIsolate or unittest2ListTests</code></pre></li>
+<li id="c-test" data-cite="status-im/nim-unittest2@19701632b4f287b3012a5e435a9d829b0f66c605:unittest2.nim#L1166-1187"><a href="https://github.com/status-im/nim-unittest2/blob/19701632b4f287b3012a5e435a9d829b0f66c605/unittest2.nim#L1166-L1187">unittest2.nim, lines 1166 to 1187</a>, at <code>19701632</code> of <code>status-im/nim-unittest2</code><pre><code>template test*(nameParam: string, body: untyped) =
+  ## Define a single test case identified by `name`.
+  ##
+  ## .. code-block:: nim
+  ##
+  ##  test "roses are red":
+  ##    let roses = "red"
+  ##    check(roses == "red")
+  ##
+  ## The above code outputs:
+  ##
+  ## .. code-block::
+  ##
+  ##  [OK] roses are red
+  when nimvm:
+    when unittest2Static:
+      staticTest nameParam:
+        when not unittest2ListTests:
+          body
+  runtimeTest nameParam:
+    when not unittest2ListTests:
+      body</code></pre></li>
+<li id="c-test-vars" data-cite="status-im/nim-unittest2@19701632b4f287b3012a5e435a9d829b0f66c605:unittest2.nim#L1119-1138"><a href="https://github.com/status-im/nim-unittest2/blob/19701632b4f287b3012a5e435a9d829b0f66c605/unittest2.nim#L1119-L1138">unittest2.nim, lines 1119 to 1138</a>, at <code>19701632</code> of <code>status-im/nim-unittest2</code><pre><code>  let
+    localSuiteName =
+      when declared(suiteName):
+        suiteName
+      else:
+        if currentSuite.len &gt; 0:
+          currentSuite
+        else:
+          instantiationInfo().filename
+    localTestName = nameParam
+  if shouldRun(localSuiteName, localTestName):
+    let
+      instance =
+        Test(
+          testName: localTestName,
+          suiteName: localSuiteName,
+          impl: runTest,
+          lineInfo: instantiationInfo().line,
+          filename: instantiationInfo().filename
+        )</code></pre></li>
+<li id="c-suite" data-cite="status-im/nim-unittest2@19701632b4f287b3012a5e435a9d829b0f66c605:unittest2.nim#L895-939"><a href="https://github.com/status-im/nim-unittest2/blob/19701632b4f287b3012a5e435a9d829b0f66c605/unittest2.nim#L895-L939">unittest2.nim, lines 895 to 939</a>, at <code>19701632</code> of <code>status-im/nim-unittest2</code><pre><code>template suite*(nameParam: string, body: untyped) {.dirty.} =
+  ## Declare a test suite identified by `name` with optional ``setup``
+  ## and/or ``teardown`` section.
+  ##
+  ## A test suite is a series of one or more related tests sharing a
+  ## common fixture (``setup``, ``teardown``). The fixture is executed
+  ## for EACH test.
+  ##
+  ## .. code-block:: nim
+  ##  suite "test suite for addition":
+  ##    setup:
+  ##      let result = 4
+  ##
+  ##    test "2 + 2 = 4":
+  ##      check(2+2 == result)
+  ##
+  ##    test "(2 + -2) != 4":
+  ##      check(2 + -2 != result)
+  ##
+  ##    # No teardown needed
+  ##
+  ## The suite will run the individual test cases in the order in which
+  ## they were listed. With default global settings the above code prints:
+  ##
+  ## .. code-block::
+  ##
+  ##  [Suite] test suite for addition
+  ##    [OK] 2 + 2 = 4
+  ##    [OK] (2 + -2) != 4
+  bind collect, currentSuite, suiteStarted, suiteEnded
+
+  block:
+    template setup(setupBody: untyped) {.dirty, used.} =
+      var testSetupIMPLFlag {.used.} = true
+      template testSetupIMPL: untyped {.dirty.} = setupBody
+
+    template teardown(teardownBody: untyped) {.dirty, used.} =
+      var testTeardownIMPLFlag {.used.} = true
+      template testTeardownIMPL: untyped {.dirty.} = teardownBody
+
+    template suiteTeardown(suiteTeardownBody: untyped) {.dirty, used.} =
+      var testSuiteTeardownIMPLFlag {.used.} = true
+      template testSuiteTeardownIMPL: untyped {.dirty.} = suiteTeardownBody
+
+    let suiteName {.inject.} = nameParam</code></pre></li>
+<li id="c-procsuite" data-cite="status-im/nim-testutils@6ce5e5e2301ccbc04b09d27ff78741ff4d352b4d:testutils/unittests.nim#L7-11"><a href="https://github.com/status-im/nim-testutils/blob/6ce5e5e2301ccbc04b09d27ff78741ff4d352b4d/testutils/unittests.nim#L7-L11">unittests.nim, lines 7 to 11</a>, at <code>6ce5e5e2</code> of <code>status-im/nim-testutils</code><pre><code>template procSuite*(name: string, body: untyped) =
+  proc suitePayload =
+    suite name, body
+
+  suitePayload()</code></pre></li>
+<li id="c-asynctest" data-cite="status-im/nim-testutils@6ce5e5e2301ccbc04b09d27ff78741ff4d352b4d:testutils/unittests.nim#L13-16"><a href="https://github.com/status-im/nim-testutils/blob/6ce5e5e2301ccbc04b09d27ff78741ff4d352b4d/testutils/unittests.nim#L13-L16">unittests.nim, lines 13 to 16</a>, at <code>6ce5e5e2</code> of <code>status-im/nim-testutils</code><pre><code>template asyncTest*(name, body: untyped) =
+  test name:
+    proc scenario {.async.} = body
+    waitFor scenario()</code></pre></li>
+<li id="c-ci" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:.github/workflows/ci.yml#L81-109"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/.github/workflows/ci.yml#L81-L109">ci.yml, lines 81 to 109</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code>          # What can break one Nim or memory manager and not another.
+          toolchain:
+          - 'Makefile'
+          - 'nimble.lock'
+          - '*.nimble'
+          - 'config.nims'
+          - 'library/config.nims'
+          - '.github/actions/nim-config/**'
+          - '.github/actions/nimble-deps/**'
+          - '.github/actions/ccache-setup/**'
+          - '.github/actions/ccache-save/**'
+          - '.github/workflows/ci.yml'
+          - '.github/workflows/tests.yml'
+
+    outputs:
+      # A push to master runs everything so every master commit keeps a full CI record.
+      all: ${{ inputs.full || github.event_name == 'push' || steps.filter.outputs.all == 'true' }}
+      tests: ${{ steps.filter.outputs.tests }}
+      e2e: ${{ steps.filter.outputs.e2e }}
+      examples: ${{ steps.filter.outputs.examples }}
+      docker: ${{ steps.filter.outputs.docker }}
+      nix: ${{ steps.filter.outputs.nix }}
+      manifest: ${{ steps.filter.outputs.manifest }}
+      # The Nim and memory manager pairs of .github/actions/nim-config that the
+      # build and tests jobs run. A PR that touches no toolchain file runs the
+      # default one only.
+      configs: &gt;-
+        ${{ (inputs.full || github.event_name == 'push' || steps.filter.outputs.toolchain == 'true')
+        &amp;&amp; '["default","refc","nim-latest","nim-latest-refc"]' || '["default"]' }}</code></pre></li>
+<li id="c-makefile" data-cite="logos-messaging/logos-delivery@bf27daa9acf6790afe204027ec75d60adea8b93b:Makefile#L324-331"><a href="https://github.com/logos-messaging/logos-delivery/blob/bf27daa9acf6790afe204027ec75d60adea8b93b/Makefile#L324-L331">Makefile, lines 324 to 331</a>, at <code>bf27daa9</code> of <code>logos-messaging/logos-delivery</code><pre><code># Split out of testwaku for the same refc cap as testlogosdelivery below. See
+# tests/all_tests_waku_ext.nim.
+testwakuext: | build-deps build rln-deps librln
+	echo -e $(BUILD_MSG) "build/$@" &amp;&amp; \
+		$(NIMBLE) testwakuext $(NIMBLE_TASK_FLAGS)
+
+# Split out of testwaku: refc caps a binary at 3500 GC-traced globals and the
+# combined suite had reached it. See tests/all_tests_logos_delivery.nim.</code></pre></li>
+<li id="c-count" data-cite="fcecin/fcecin.github.io@9f2cbbb0fdbf21a8bb2a0801ff43d79b602ee1e9:notes/2026-12-23-refc-test-program-stops-above-3500-globals/evidence/count.sh#L18-27"><a href="https://github.com/fcecin/fcecin.github.io/blob/9f2cbbb0fdbf21a8bb2a0801ff43d79b602ee1e9/notes/2026-12-23-refc-test-program-stops-above-3500-globals/evidence/count.sh#L18-L27">count.sh, lines 18 to 27</a>, at <code>9f2cbbb0</code> of <code>fcecin/fcecin.github.io</code><pre><code># The C code of a refc program has one call of `nimRegisterGlobalMarker` for each traced global.
+# The flags are those of the test task of `logos_delivery.nimble`. CI turns `postgres` on only for `all_tests_waku`.
+count() { # FILE
+  local cache flags=(); cache=$out/$(basename "$1" .nim)
+  [ "$1" != tests/all_tests_waku.nim ] || flags=(-d:postgres -d:nimDebugDlOpen)
+  "$nim" c --compileOnly --mm:refc -d:chronicles_log_level=INFO -d:debug -d:disable_libbacktrace "${flags[@]}" \
+    --verbosity:0 --hints:off --nimcache:"$cache" "$1" &gt; "$cache.log" 2&gt;&amp;1 || { cat "$cache.log" &gt;&amp;2; return 1; }
+  grep -aoh 'nimRegisterGlobalMarker(T' "$cache"/*.c | wc -l
+  rm -rf "$cache"
+}</code></pre></li>
+<li id="c-files" data-cite="fcecin/fcecin.github.io@9f2cbbb0fdbf21a8bb2a0801ff43d79b602ee1e9:notes/2026-12-23-refc-test-program-stops-above-3500-globals/evidence/count.sh#L29-35"><a href="https://github.com/fcecin/fcecin.github.io/blob/9f2cbbb0fdbf21a8bb2a0801ff43d79b602ee1e9/notes/2026-12-23-refc-test-program-stops-above-3500-globals/evidence/count.sh#L29-L35">count.sh, lines 29 to 35</a>, at <code>9f2cbbb0</code> of <code>fcecin/fcecin.github.io</code><pre><code># A test file with one suite. KIND is `suite` or `procSuite`, and TEST is `test` or `asyncTest`.
+# Each test only prints a line.
+make_file() { # NAME KIND TEST NUMBER
+  { echo "{.used.}"; echo "import testutils/unittests, chronos"
+    echo "$2 \"$1\":"
+    for n in $(seq "$4"); do printf '  %s "%s %d":\n    echo "a test ran"\n' "$3" "$1" "$n"; done; } &gt; "$work/$1.nim"
+}</code></pre></li>
+<li id="c-programs" data-cite="fcecin/fcecin.github.io@9f2cbbb0fdbf21a8bb2a0801ff43d79b602ee1e9:notes/2026-12-23-refc-test-program-stops-above-3500-globals/evidence/count.sh#L43-55"><a href="https://github.com/fcecin/fcecin.github.io/blob/9f2cbbb0fdbf21a8bb2a0801ff43d79b602ee1e9/notes/2026-12-23-refc-test-program-stops-above-3500-globals/evidence/count.sh#L43-L55">count.sh, lines 43 to 55</a>, at <code>9f2cbbb0</code> of <code>fcecin/fcecin.github.io</code><pre><code># A program with 1200 tests in twelve files. The first eleven files have 100 tests each in a `suite`.
+# KIND is the suite of the last file.
+program() { # KIND
+  local name=program_${1,,} n globals status=0 ran message
+  for n in {1..11}; do make_file "${name}_$n" suite test 100; done
+  make_file "${name}_12" "$1" test 100
+  for n in {1..12}; do echo "import ./${name}_$n"; done &gt; "$work/$name.nim"
+  globals=$(count "$work/$name.nim")
+  "$nim" c --mm:refc --verbosity:0 --hints:off --nimcache:"$out/run_$name" --out:"$out/$name.bin" "$work/$name.nim" &gt; "$out/run_$name.log" 2&gt;&amp;1
+  "$out/$name.bin" &gt; "$out/$name.txt" 2&gt; "$out/$name.err" || status=$?
+  ran=$(grep -c 'a test ran' "$out/$name.txt" || true); message=$(tr -d '\n' &lt; "$out/$name.err")
+  echo "PROGRAM last=$1 globals=$globals status=$status ran=$ran message=${message:-none}"
+}</code></pre></li>
+<li id="c-two" data-cite="fcecin/fcecin.github.io@9f2cbbb0fdbf21a8bb2a0801ff43d79b602ee1e9:notes/2026-12-23-refc-test-program-stops-above-3500-globals/evidence/count.sh#L57-64"><a href="https://github.com/fcecin/fcecin.github.io/blob/9f2cbbb0fdbf21a8bb2a0801ff43d79b602ee1e9/notes/2026-12-23-refc-test-program-stops-above-3500-globals/evidence/count.sh#L57-L64">count.sh, lines 57 to 64</a>, at <code>9f2cbbb0</code> of <code>fcecin/fcecin.github.io</code><pre><code># One file can have only one `procSuite`.
+two() {
+  make_file t_two procSuite test 1
+  sed -n '3,$p' "$work/t_two.nim" | sed 's/t_two/again/' &gt; "$work/again.txt"
+  cat "$work/again.txt" &gt;&gt; "$work/t_two.nim"
+  "$nim" check --hints:off "$work/t_two.nim" &gt; "$out/two.log" 2&gt;&amp;1 &amp;&amp; { echo "TWO error=none"; return; }
+  echo "TWO error=$(grep -a 'Error:' "$out/two.log" | head -1 | sed 's/.*Error: //; s/;.*//')"
+}</code></pre></li>
+<li id="c-runs" data-cite="fcecin/fcecin.github.io@9f2cbbb0fdbf21a8bb2a0801ff43d79b602ee1e9:notes/2026-12-23-refc-test-program-stops-above-3500-globals/evidence/count.sh#L72-75"><a href="https://github.com/fcecin/fcecin.github.io/blob/9f2cbbb0fdbf21a8bb2a0801ff43d79b602ee1e9/notes/2026-12-23-refc-test-program-stops-above-3500-globals/evidence/count.sh#L72-L75">count.sh, lines 72 to 75</a>, at <code>9f2cbbb0</code> of <code>fcecin/fcecin.github.io</code><pre><code>  printf 'bundle %s\n' all_tests_waku_ext all_tests_waku all_tests_logos_delivery all_tests_app all_tests_common
+  printf 'program %s\n' suite procSuite
+  for kind in suite procSuite; do for test in test asyncTest; do printf "small $kind $test %s\n" 100 200; done; done
+  echo two</code></pre></li>
+
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

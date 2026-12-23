@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A refc test program of logos-delivery stops above 3500 traced globals, and each test of a suite adds three</title>
+<meta name="description" content="With the memory manager refc, a Nim program stops when it has more than 3500 traced globals. Each test in a suite adds three of them, and a test in a procSuite adds none. One test program of logos-delivery is near the limit, and the checks of most pull requests do not run it with refc.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>A refc test program of logos-delivery stops above 3500 traced globals, and each test of a <code>suite</code> adds three</h1>
+  <p class="meta">December 23, 2026. The cited lines of logos-delivery are at <code>bf27daa9</code>, the head of <code>master</code> on December 23, 2026. The cited lines of the Nim library, unittest2 and testutils are at the versions that logos-delivery locks. <span data-verified-commit="bf27daa9acf6790afe204027ec75d60adea8b93b" data-verified-date="2026-12-23">On December 23, 2026, the statements of this page were compared with <code>bf27daa9</code>, the head of <code>master</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property">{{include property.html}}</p>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">How many tests can a change add to a test program of logos-delivery before the refc run of CI fails?</p>
+<p>{{include answer.html}}</p>
+<p data-b="none">What the next worker does with the answer:</p>
+<ul data-b="none">
+  <li>In a new test file, use <code>procSuite</code> for the suite with the most tests. One file can have only one <code>procSuite</code>.</li>
+  <li>To add tests to a large <code>suite</code>, change it to a <code>procSuite</code> when its file has none. That also gives back the globals of its older tests.</li>
+  <li>Before you merge a change that adds many tests, count the globals of that change with the script of this note. Do not wait for the checks of the pull request, because most pull requests do not run refc.</li>
+  <li>When a refc run ends with <code>too many global variables</code>, do not look for a fault in the last test. Count the globals.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">logos-delivery is a node program in the language Nim. Nim has more than one memory manager. The default of logos-delivery is <code>orc</code>. The other one is <code>refc</code>, which some programs that use logos-delivery as a library still need.</p>
+<p data-b="none">A global is a variable of a module, outside each function. A traced global is one that can hold memory of the memory manager, for example a string, a <code>seq</code> or a <code>ref</code>. With <code>refc</code>, the program has a list of functions, one for each traced global, so that the collector finds the memory that the global holds.</p>
+<p data-b="none">A test program is one program with the tests of many files, and logos-delivery has five. <code>all_tests_waku_ext</code> has the tests of the node, the discovery and the configuration. <code>suite</code> and <code>test</code> are from the library unittest2. <code>procSuite</code> and <code>asyncTest</code> are from the library testutils. CI is the automatic run of the checks on GitHub.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p>{{r c-lock-nim c-lock-unittest c-lock-testutils|At <code>bf27daa9</code>, logos-delivery locks Nim 2.2.14, unittest2 0.3.0 and testutils 0.8.1.}}</p>
+<p>{{r c-limit|The list of the refc runtime has a fixed size of 3500 entries. When the program registers one more traced global, the runtime writes a message and ends the program with the status 1.}} {{r c-run-direct c-compat|With the default settings of unittest2, a test runs at the point of its declaration, and not at the end of the program.}} {{i|A module registers its globals when it starts, before its first test. So the module that goes above the limit runs none of its tests, and the program ends there.}} {{include stop.html}}</p>
+<p>{{r c-test c-test-vars|A <code>test</code> declares three variables at the level where it is written: the name of the suite, the name of the test, and the object of the test.}} {{r c-suite|A <code>suite</code> is a <code>block</code>.}} {{i|So in a <code>suite</code> at the top level of a file, these variables are globals.}} {{r c-procsuite|A <code>procSuite</code> puts the same <code>suite</code> in a function, so the variables are local.}} {{r c-asynctest|An <code>asyncTest</code> is a <code>test</code> with an async function as its body.}} {{include cost.html}} {{i|The remaining two of the 302 are one for the program and one for the suite.}}</p>
+<p>{{r c-procsuite|The function of a <code>procSuite</code> has a fixed name.}} {{include two.html}}</p>
+<p>{{i|A traced variable that a <code>suite</code> declares outside its tests is also a global, and it counts one time for the suite.}}</p>
+</section>
+
+<section>
+<h2>Who sees the limit, and when</h2>
+<p>{{r c-ci|CI selects the refc configuration for a push to <code>master</code>, for a full run, and for a pull request that changes a file of the toolchain. The other pull requests run only the default configuration.}} {{i|So a pull request that adds too many tests passes its checks, and the run of <code>master</code> after the merge fails.}}</p>
+<p>{{r c-makefile|The makefile of logos-delivery says that two test programs were split out of <code>testwaku</code> for this limit.}} {{i|One more split is possible, but a <code>procSuite</code> is a smaller change.}}</p>
+<div class="scroll">
+<table id="d-bundles" data-b="measured">
+  <caption>Traced globals of the test programs with refc, at <code>bf27daa9</code></caption>
+  <thead><tr><th>Test program</th><th>Traced globals</th><th>Left below the limit of 3500</th><th>Tests of a <code>suite</code> that fit</th></tr></thead>
+  <tbody>
+{{include bundles.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none">The last column divides the number that is left by three. It does not count the other variables of a new test file and the globals of the modules that only this file imports.</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{r c-count|The script compiles each program with refc to C code only, and it counts the calls of the function that registers a traced global.}} {{r c-files c-runs|It also makes small test files, with 100 and with 200 tests that only print a line.}}</p>
+<div class="scroll">
+<table id="d-files" data-b="measured">
+  <caption>Traced globals of small test programs</caption>
+  <thead><tr><th>Suite</th><th>Test</th><th>With 100 tests</th><th>With 200 tests</th><th>For each test</th></tr></thead>
+  <tbody>
+{{include files.html}}
+  </tbody>
+</table>
+</div>
+<p>{{r c-programs|It also runs two programs with 1200 tests in twelve files. Each of the first eleven files has 100 tests in a <code>suite</code>. The last file has 100 tests, in a <code>suite</code> or in a <code>procSuite</code>.}}</p>
+<div class="scroll">
+<table id="d-programs" data-b="measured">
+  <caption>Two programs with 1200 tests, with refc</caption>
+  <thead><tr><th>Suite of the last file</th><th>Traced globals</th><th>Tests that ran</th><th>Exit status</th><th>Message at the end</th></tr></thead>
+  <tbody>
+{{include programs.html}}
+  </tbody>
+</table>
+</div>
+<p>{{r c-two|The script also gives the compiler a file with two <code>procSuite</code>.}}</p>
+<div class="scroll">
+<table id="d-two" data-b="measured">
+  <caption>The result of the compiler for one file with two <code>procSuite</code></caption>
+  <thead><tr><th>File</th><th>Error of the compiler</th></tr></thead>
+  <tbody>
+{{include two-rows.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none"><a href="evidence/results.table.txt">results.table.txt</a> has the lines of the run.</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The note did not run the five test programs. It counted their globals in the C code.</li>
+  <li>The run used Nim 2.2.14 on Linux and x86-64. The number of globals can be different with another version or system.</li>
+  <li>The note did not measure the limit of the variables of a thread, which has a list of its own.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Get the programs that the readme of logos-delivery names as prerequisites.</li>
+  <li>Download <a href="evidence/count.sh">count.sh</a>, and make it executable.</li>
+  <li>Run <code>./count.sh DIR</code>, with the name of a new directory as DIR. The script clones logos-delivery at <code>bf27daa9</code>, gets its locked packages, and counts. It compiles two programs at the same time. When the computer has 4 GB of free memory for each program, put <code>JOBS=N</code> in front of the command to compile N of them at the same time.</li>
+  <li>To count a different commit, check it out in DIR. Then run <code>RUN=1 ./count.sh DIR</code>, which only counts again.</li>
+</ol>
+<p>{{m d-bundles|The tables are from a run of these steps in a new clone, on December 23, 2026.}}</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{include cited.html}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

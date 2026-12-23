@@ -1,2 +1,3 @@
 # Each line: the date, the commit of the code, the result, and the work that read the note.
 2026-12-23	353432d5	still true	Work on the discovery of nodes that offer circuit relay read this note. The record under the peer ID is still the advert that the node signed.
+2026-12-23	bf27daa9	still true	Work on the records of a node behind a NAT read this note. The record under the peer ID is still the advert that the node signed.

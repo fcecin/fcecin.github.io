@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An observer of peerInfo gets no call when only the order of the announced addresses changes</title>
+<meta name="description" content="libp2p 2.5.2 compares the announced addresses without their order before it calls the observers of peerInfo. So a copy of the list that an observer keeps, as in a logos-delivery node, keeps the old order after a change of only the order.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>An observer of <code>peerInfo</code> gets no call when only the order of the announced addresses changes</h1>
+  <p class="meta">December 23, 2026. The cited lines of logos-delivery are at <code>bf27daa9</code>, the head of <code>master</code> on December 23, 2026. The cited lines of libp2p are at <code>7a92a5b1</code>, the commit of version 2.5.2 that logos-delivery locks, except in the section on the newer code. <span data-verified-commit="bf27daa9acf6790afe204027ec75d60adea8b93b" data-verified-date="2026-12-23">On December 23, 2026, the statements of this page were compared with <code>bf27daa9</code>, the head of <code>master</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property">{{include property.html}}</p>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A node announces two addresses, and then it announces the same two addresses in the other order. Does an observer of <code>peerInfo</code> get the new order?</p>
+<p>{{m d-updates|No. In the run, an update that changed only the order called no observer.}}</p>
+<p data-b="none">What the next worker does with the answer:</p>
+<ul data-b="none">
+  <li>Do not use only an observer to keep a value that depends on the order, for example the first address of the list. Compute the value again after each <code>peerInfo.update()</code> that can change the order.</li>
+  <li>When the present order is necessary, read <code>peerInfo.addrs</code>. Do not read <code>announcedAddresses</code> of the node, because it is a copy that an observer writes.</li>
+  <li>When you write a mapper that changes the order with the state of the node, call <code>copyCommittedAddresses</code> after the <code>peerInfo.update()</code> for that change. The observers do not do this.</li>
+  <li>In a test of the order, change only the order in one step. A step that also adds or removes an address calls the observers, and then the test does not show this property.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">logos-delivery is a node program that sends messages through a network of nodes, and libp2p is the library of network protocols that it uses. A peer is another node. To dial an address is to try to open a connection to it.</p>
+<p data-b="none">The object <code>peerInfo</code> of libp2p has the identity and the addresses of the node. The list <code>peerInfo.addrs</code> has the addresses that the node announces to its peers. A mapper is a function that gets this list and returns a new one, and <code>peerInfo.update()</code> runs the mappers and writes the result. An observer of <code>peerInfo</code> is a function that libp2p calls after a change.</p>
+<p data-b="none">Mix is a protocol that hides the sender of a message. A node gives Mix one address of its own, to which the replies go. The code names this address the own hop of the node. The ENR (Ethereum Node Record) is the record with the addresses of a node that other nodes find.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p>{{r c-lock|At <code>bf27daa9</code>, logos-delivery locks libp2p 2.5.2 at the commit <code>7a92a5b1</code>.}} {{r c-update|The function <code>update</code> writes the new list each time. Before that, it sorts the old list and the new list, and it compares the two results. It calls the observers only when they are different.}} {{i|Two lists with the same addresses are equal after the sort. So the new order is in <code>peerInfo.addrs</code>, and no observer gets it.}}</p>
+<p>{{r c-observer c-copy|A node of logos-delivery adds an observer that calls <code>copyCommittedAddresses</code>. After the mapper of the node ran for the first time, this function copies the list to <code>announcedAddresses</code>. Then it sets the own hop of Mix and starts the refresh of the ENR.}} {{r c-copy|Before the copy, the function compares the two lists, and this comparison includes the order.}} {{i|So a reader of this function can expect a call for a change of only the order. But libp2p does not call the observer for such a change.}}</p>
+</section>
+
+<section>
+<h2>Where the order has an effect</h2>
+<ul>
+  <li>{{r c-enr-addrs c-copy|The addresses for the ENR come from <code>announcedAddresses</code>, in its order.}} {{i|So the ENR also keeps the old order.}}</li>
+  <li>{{r c-hop|The own hop of Mix is the first address that the Mix library accepts. The node tries all the addresses of one list, and then all the addresses of a second list.}} {{r c-hop-call c-enr-addrs|The first list has the addresses for the ENR and the configured endpoint of the node. The second list is <code>announcedAddresses</code>.}}</li>
+  <li>{{r c-dial|The function <code>dialInOrder</code> of libp2p tries the addresses of a peer in the order of their list.}} {{n|<a href="../2026-12-22-tcp-address-with-no-reply-uses-the-dial-time/">Another note</a> shows what this order does to a peer.}}</li>
+</ul>
+</section>
+
+<section>
+<h2>The newer code of libp2p</h2>
+<p data-b="none">This section is from the code of libp2p at <code>8e514807</code>, the head of <code>master</code> on December 23, 2026. The note did not run it.</p>
+<p>{{r c-next c-next-emit|There, <code>publishAddresses</code> compares the two lists with their order. When they are different, it calls the observers.}} {{i|So after an update of libp2p in logos-delivery, an observer can also get a call for a change of only the order.}}</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{r c-test-node c-test-mapper|The test starts a node of logos-delivery, and it adds a mapper that puts test addresses at the end of the list.}} {{r c-test-steps c-test-loop c-test-names|Then it makes five updates, one after the other. After each one, it prints the test addresses in <code>peerInfo.addrs</code> and in <code>announcedAddresses</code>, and the number of calls of an observer that only counts.}} {{n|A, B and C are the names of the three test addresses.}}</p>
+<div class="scroll">
+<table id="d-updates" data-b="measured">
+  <caption>Five updates of the announced addresses, at <code>bf27daa9</code></caption>
+  <thead><tr><th>Update</th><th>Calls of the observer</th><th>Order in <code>peerInfo.addrs</code></th><th>Order in <code>announcedAddresses</code></th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none"><a href="evidence/results.table.txt">results.table.txt</a> has the lines of the run.</p>
+</section>
+
+<section>
+<h2>What this note did not run</h2>
+<ul data-b="none">
+  <li>The mapper of the test changes the order. The note did not find how often a node in real use has a change of only the order.</li>
+  <li>The note did not measure what Mix, the ENR or a peer does with the old order.</li>
+</ul>
+</section>
+
+<section>
+<h2>Run it again</h2>
+<ol data-b="none">
+  <li>Use Linux. Get the programs that the readme of logos-delivery names as prerequisites, and the library <code>libpq</code> of PostgreSQL.</li>
+  <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/test_address_order.nim">test_address_order.nim</a> to one directory, and make the script executable.</li>
+  <li>Run <code>./run.sh DIR</code>, with the name of a new directory as DIR. The script clones logos-delivery at <code>bf27daa9</code>, builds the test and runs it one time.</li>
+</ol>
+<p>{{m d-updates|The table is from a run of these steps in a new clone, on December 23, 2026.}}</p>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{include cited.html}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

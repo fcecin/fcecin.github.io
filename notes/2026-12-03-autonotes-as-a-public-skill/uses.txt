@@ -1,2 +1,3 @@
 # Each line: the date, the commit of the code, the result, and the work that read the note.
 2026-12-23	d718bc8	still true	The property of a new note was too general in its first forms, and each form passed the checks. Only the reader found it.
+2026-12-23	cf8cd34	still true	Work on two new notes used the method. The reader found a wrong sentence on shared variables and an instruction that could not count a different commit.
