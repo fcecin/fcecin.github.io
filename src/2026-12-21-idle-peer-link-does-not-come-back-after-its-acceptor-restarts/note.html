@@ -3,74 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>An idle peer link does not come back after the server that accepted it restarts</title>
-<meta name="description" content="In CES, when the server that accepted a /ces/peer/1 link restarts, the server that dialed the link still reports it as up, and no new link comes while the link is idle. A restart of the dialer makes a new link.">
+<title>An idle peer link comes back after a restart of either of its servers</title>
+<meta name="description" content="In CES, an idle /ces/peer/1 link comes back by itself after a restart of either of its two servers. Each server sends a ping on a quiet channel. So the two servers can restart in any order.">
 <link rel="stylesheet" href="../../assets/autonotes.css">
 </head>
 <body>
 <header>
   <a class="back" href="../../">autonotes</a>
-  <h1>An idle peer link does not come back after the server that accepted it restarts</h1>
-  <p class="meta">December 21, 2026. The code is CES, a credit ledger server in C++20. The cited lines of CES are at <code>f9fdb2a</code>, the head of <code>main</code> on December 21, 2026. The build of CES gets its transport library, MINX, from the head of the <code>main</code> branch of that library, which was <code>a4784cd</code> on that day. <span data-verified-commit="f9fdb2a6315395bdf1a5b71671392e4080c926f3" data-verified-date="2026-12-21">On December 21, 2026, the statements of this page were compared with <code>f9fdb2a</code>, the head of <code>main</code>, and they hold.</span></p>
+  <h1>An idle peer link comes back after a restart of either of its servers</h1>
+  <p class="meta">December 21, 2026, with a correction of December 23, 2026 that changes the result. The code is CES, a credit ledger server in C++20, and MINX, its transport library. The cited lines of CES are at <code>5c9ba90</code> and the cited lines of MINX are at <code>d0c2eac</code>, the heads of the two <code>main</code> branches on December 23, 2026. <span data-verified-commit="5c9ba90970bb72e27be2cd3429448aeea4246c7e" data-verified-date="2026-12-23">On that day, the statements of this page were compared with these two commits, and they hold.</span></p>
 </header>
 <main>
 
-<p class="property">{{include property.html}}</p>
+<p class="property">{{include property.html}} {{r c-tick|Each server sends a ping on a quiet channel.}} {{r c-persist|The transport does not close the channels of a link when they are idle.}}</p>
 
-<p class="result">{{r c-order c-current|Of two peers, the server with the lower public key dials the link, and a reconcile pass starts a new link only to a peer that has no entry in the map of links.}} {{r c-read c-write c-close c-teardown|The handler closes a channel when a read or a write on it ends with an error, and it removes the entry of a link when no channel of the link is up.}} {{include runs.html}}</p>
+<p class="result">{{r c-tick c-times c-defaults|A server sends a ping on a channel that gave it no bytes for 15 s, and it closes a channel that gave it no bytes for 45 s.}} {{r c-reset|A new process of its peer answers a probe for a channel that it does not know with a reset.}} {{include runs.html}}</p>
 
-<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test run of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test runs of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
 
 <section>
 <h2>The question</h2>
 <p data-b="none">Does a <code>/ces/peer/1</code> link come back by itself after one of its two servers restarts?</p>
 <p data-b="none">What the next worker does with the answer:</p>
 <ul data-b="none">
-  <li>To restart all servers of a network, restart them in the order of their public keys as hexadecimal text, with the highest key first. Each link then has a dialer that started after its acceptor.</li>
-  <li>When only one server S restarts, each peer of S with a lower key keeps a dead link to S. Restart those peers also, with the highest key first. Each server that restarts in this way is a new S: do the same for the peers of that server with a lower key, until no such peer is left.</li>
-  <li>After the restarts, read the <code>peer-link up</code> lines in the log of each new process, or the field <code>rpcLink</code> of the dashboard on the two sides of each link.</li>
-  <li>Do not use <code>isLinked()</code> or the field <code>rpcLink</code> of one server as proof that its peer has the link.</li>
-  <li>For a change that adds a liveness check to the link, the first case of the script of this note gives the scenario: the acceptor restarts, and then the dialer must drop the link and dial again. The script prints values, and it has no pass or fail result.</li>
+  <li>Restart the two servers of a link in any order. Neither of them needs a second restart. After the start of the new process, the link can need up to one minute to come back.</li>
+  <li>When you change the handler, keep the ping, or another check that needs an answer of the peer on a quiet link. At <code>f9fdb2a</code> there was no such check, and the first row of the table shows the result.</li>
+  <li>Do not use <code>isLinked()</code> or the field <code>rpcLink</code> of one server as proof that its peer is there. For up to 50 s after the end of its peer, a server can report the link as up.</li>
 </ul>
 </section>
 
 <section>
 <h2>The terms</h2>
-<p>{{r c-header|A <code>/ces/peer/1</code> link is a connection between two CES servers that have each other in their peer tables. It carries messages between the extensions of the two servers.}} {{r c-persist|A link has two channels of the transport, a control channel and a bulk channel, and it needs only one of them to work.}} {{n|The handler is the class <code>PeerHandler</code>, which keeps the links of one server. The transport is RUDP, which gives reliable channels on UDP. An extension is a program that a server runs. The peer table of a server is its list of peers. The dialer of a link is the server that opened its channels, and the acceptor is the other server. A bind is the handshake that opens a channel. The reconcile pass is the task of the handler that runs on a timer and dials the links that are missing. A link is idle when no extension sends a message on it, and it is dead when one of its two servers has no entry for it. The dashboard is the HTTP page of a server for its operator. It names the state of a link <code>rpcLink</code>, because the link uses the rpc port of the servers. A keepalive is a message that one side sends on a timer only to learn that its peer answers.}}</p>
+<p>{{r c-header|A <code>/ces/peer/1</code> link is a connection between two CES servers that have each other in their peer tables. It carries messages between the extensions of the two servers.}} {{r c-persist|A link has two channels of the transport, a control channel and a bulk channel, and it needs only one of them to work.}} {{n|The peer table of a server is its list of other servers. The handler is the class <code>PeerHandler</code>, which keeps the links of one server. A server mounts a handler when it serves the protocol of that handler. The transport is RUDP, the part of MINX that gives reliable channels on UDP. An extension is a program that a server runs. The dialer of a link is the server that opened its channels, and the acceptor is the other server. The reconcile pass is the task of the handler that runs on a timer and dials the links that are missing. A link is idle when no extension sends a message on it. A ping is a frame that a server sends only to get an answer, and a pong is that answer. A probe is a packet that RUDP sends when it gets no acknowledgment in time, and a reset is its answer to a probe for a channel that it does not have. The dashboard is the HTTP page of a server for its operator. It names the state of a link <code>rpcLink</code>.}} {{n|SIGTERM asks a process to stop, and SIGKILL ends it at once.}}</p>
 </section>
 
 <section>
 <h2>Why the property holds</h2>
-<p>{{r c-current c-order|The reconcile pass compares the public key of its server with the key of each peer, and it dials the peers that the comparison gives.}} {{r c-order|The server with the higher key of the two does not dial. It waits for the bind of its peer.}} {{r c-hash c-order c-fetch|A key is an array of 32 bytes, a type of the library MINX, and the pass compares two keys with the operator <code>&lt;</code> of that array.}} {{i|In C++, that operator compares the bytes in order. This is also the order of the text of the keys, when each key is 64 hexadecimal digits in one letter case.}} {{r c-current c-order|The pass gets the keys of the current links from the map <code>links_</code>, and it skips a peer whose key is there.}} {{r c-regen c-up|For a link in the map that its server dialed, the pass dials again only a channel that is not up and has no dial in progress. A channel is up while its flag <code>established</code> is set and it has a stream.}} {{r c-read c-write c-close|The handler clears that flag in <code>closeChannel()</code>, which the callback of a read and the callback of a write call when they get an error.}} {{r c-close c-teardown c-anyup|When no channel of the link is up, <code>closeChannel()</code> calls <code>teardownLink()</code>, which takes the link out of the map and out of the set <code>established_</code>.}}</p>
-<p>{{r c-send c-write|<code>sendMessage()</code> puts one message in the write queue of a channel, and <code>kickWrite()</code> starts the write.}} {{r c-caller|The compute handler calls <code>sendMessage()</code> for a message that a program of the server sends.}} {{r c-nokeep|A comment at the constant of the reconcile interval says that the pass has no keepalive role, because the channels are persistent.}} {{r c-establish c-persist|The handler marks each channel as persistent when the channel is up. A comment of the handler says that the idle check of the transport then does not close the channel.}} {{i|No other line of CES calls <code>sendMessage()</code>, no other function of the handler puts a frame in a write queue, and no line of the handler sends a frame on a timer. So on an idle link, the dialer starts no write, and it learns that its peer is a new process only from an error of its pending read.}} {{m d-link|In the run of this note, the dialer still reported the link as up at the end of the wait.}} {{i|So no error removed the link in that time.}}</p>
-<p>{{r c-linked c-dash|<code>isLinked()</code> reads the set <code>established_</code> of its own server, and the dashboard gives its answer as the field <code>rpcLink</code>.}} {{r c-serve|When a peer binds again and the two channels of its link are up, the acceptor removes the old link and takes the new channel.}} {{r c-bulk|A dialer opens the bulk channel of a link at once when the control channel is up.}} {{i|This is how a restart of the dialer makes a new link: the new process has no entry for its peer, so it dials at a reconcile pass, and the acceptor takes the bind. When the two old channels of the acceptor still have their flags, the acceptor replaces its old entry. When an error removed that entry before, the acceptor makes a new one. In the two cases the acceptor writes the line <code>peer-link up</code>, and the run does not show which of the two occurred. When only one old channel still has its flag, the new bind fills the other slot of the old entry, and the acceptor does not write that line.}} {{r c-nokeep c-timer|After each reconcile pass, the handler starts a timer of 15 s for the next pass.}}</p>
+<p>{{r c-order c-current|Of two peers, the server with the lower public key dials the link. The reconcile pass dials each such peer that it can dial and that has no entry in the map of links.}} {{r c-regen|For a link that its server dialed, the pass also dials a channel that is down when the other one is up.}} {{r c-timer c-times c-defaults|The pass runs each 15 s.}} {{r c-close c-teardown|When the handler closes the last channel of a link, the link goes out of the map.}} {{i|So after a restart of the acceptor, the link comes back when the dialer closes the channels to the process that is gone. After a restart of the dialer, the new process has an empty map, and its first pass dials the link.}}</p>
+<p>{{r c-persist c-establish|Each channel of a link is persistent, so the idle check of the transport does not close it.}} {{r c-tick c-keeptimer c-times c-defaults|The handler has a keepalive of its own. Each 5 s, its timer looks at each channel that is up. It sends a ping after 15 s with no bytes. After 45 s with no bytes, it closes the channel and runs a reconcile pass at once.}} {{r c-answer|The other server answers the ping with a pong.}}</p>
+<p>{{r c-probe|When a packet of a channel gets no acknowledgment in time, RUDP sends a probe.}} {{r c-reset|A process that has no such channel answers the probe with a reset.}} {{r c-hsreset c-readerror c-read|The reset closes the channel of the transport, the read of the channel ends with an error, and the handler closes the channel.}} {{i|So a ping to a new process on the same port ends the old channel soon. When no process is there, nobody answers, and the 45 s end it.}}</p>
+<p>{{r c-linked c-dash|<code>isLinked()</code> reads the set <code>established_</code> of its own server, and the dashboard gives its answer as the field <code>rpcLink</code>.}} {{i|A link stays in that set until its last channel closes. So when a peer ends with no message, a server can report the link as up for 45 s and one period of the timer, which is 50 s.}}</p>
 </section>
 
 <section>
 <h2>The evidence</h2>
-<p>{{r c-conf c-two|The script <code>peerlink_restart.sh</code> writes the configuration of two servers on the loopback address. Each server mounts only <code>builtin:peer</code>, has the other server as its peer, and has its dashboard on a port of its own.}} {{r c-roles|The script takes as the dialer the server whose log line of the link has <code>outbound=true</code>.}} {{r c-stop c-case1|In the first case, the script stops the acceptor with SIGTERM, starts it again, and waits.}} {{r c-case2|Before the second case, the script restarts the dialer one time, so that the two servers have a link again. In the second case, it stops the dialer, starts it again, and waits.}} {{r c-count c-establish|After each wait, the script counts the lines <code>peer-link up</code> in the log of each process. A server writes that line when a channel comes up on a link that had no channel up.}} {{r c-first|It gets the time from the line <code>ces start</code> to the first line <code>peer-link up</code> in the log of the new process.}} {{r c-state|It asks the dashboard of each server for the field <code>rpcLink</code> of its one peer.}} {{r c-base|Before the first restart, the script prints these values for the dialer and for the acceptor.}} {{r c-run|The script <code>run.sh</code> clones CES, checks out the commit of this note, builds it, and runs <code>peerlink_restart.sh</code> with that build and a wait of 300 s.}}</p>
+<p>{{r c-conf c-two|The script <code>peerlink_restart.sh</code> writes the configuration of two servers on the loopback address. Each server mounts only <code>builtin:peer</code>, has the other server as its peer, and has its dashboard on a port of its own.}} {{r c-stop c-case1 c-case2|The script stops the acceptor, starts it again, and waits. Then it restarts the dialer, which gives the second case.}} {{r c-args c-stop|Its fifth argument is the signal that stops a server, and SIGTERM is the default.}} {{r c-count|After each wait, it counts the lines <code>peer-link up</code> in the log of each process, and it gets the time from the start of the new process to its first such line.}} {{r c-state|It asks the dashboard of each server for the field <code>rpcLink</code> of its one peer.}} {{r c-run|The script <code>run.sh</code> clones CES, checks out a commit, builds it, and runs <code>peerlink_restart.sh</code> with that build.}} {{n|The build of <code>5c9ba90</code> took MINX at <code>d0c2eac</code>. The build of <code>f9fdb2a</code> took the MINX of December 21, 2026.}}</p>
 <div class="scroll">
 <table id="d-link" data-b="measured">
-  <caption>The link after the restart of one of its two servers, at <code>f9fdb2a</code></caption>
-  <thead><tr><th>The server that restarted</th><th>Wait</th><th>Lines “peer-link up” of the new process</th><th>New lines “peer-link up” of the process that stayed</th><th>From the start of the new process to its first line</th><th><code>rpcLink</code> that the new process gives</th><th><code>rpcLink</code> that the process that stayed gives</th></tr></thead>
+  <caption>The link after the restart of one of its two servers. The first two rows are from December 21, 2026, before the keepalive.</caption>
+  <thead><tr><th>Commit of CES</th><th>Signal</th><th>The server that restarted</th><th>Wait</th><th>Lines “peer-link up” of the new process</th><th>New lines “peer-link up” of the process that stayed</th><th>From the start of the new process to its first line</th><th><code>rpcLink</code> that the new process gives</th><th><code>rpcLink</code> that the process that stayed gives</th></tr></thead>
   <tbody>
 {{include rows.html}}
   </tbody>
 </table>
 </div>
-<p>{{include first.html}} {{n|These are the lines of the run. The fields of a <code>PEERLINK</code> line are the case, the wait in seconds, the number of lines of the new process, the number of new lines of the process that stayed, the seconds from the start of the new process to its first line, the <code>rpcLink</code> of the new process, and the <code>rpcLink</code> of the process that stayed. In the line <code>first-link</code>, the two processes are the dialer and the acceptor. <code>ROLES</code> gives the dialer and then the acceptor.}}</p>
+<p>{{include first.html}} {{n|These are the lines of the runs. A run with no line <code>SIGNAL</code> used SIGTERM. The fields of a <code>PEERLINK</code> line are the case, the wait in seconds, the number of lines of the new process, the number of new lines of the process that stayed, the seconds from the start of the new process to its first line, the <code>rpcLink</code> of the new process, and the <code>rpcLink</code> of the process that stayed. In the line <code>first-link</code>, the two processes are the dialer and the acceptor. <code>ROLES</code> gives the dialer and then the acceptor.}}</p>
 {{include raw.html}}
+<p>{{r c-test-acceptor c-test-dialer c-test-gone|CES has three tests of an idle link. One restarts the acceptor, one restarts the dialer, and one stops each server in turn and looks at the end of its channels.}} {{r c-test-times|Their ping comes after 10 ms.}} {{n|The CI of CES ran them at <code>5c9ba90</code> on December 23, 2026, and they passed.}}</p>
 </section>
 
 <section>
 <h2>What this note did not run</h2>
 <ul data-b="none">
-  <li>The servers of the run have no compute handler, so no program sent a message on the link. No measurement shows that the link was idle. The note does not say what a write of the dialer on the dead link does, or how long it takes.</li>
-  <li>No run recorded the datagrams, and the note cites no line of the transport. The note does not say what the transport sends on an idle channel, if a server that stops sends a close for its channels, or why the pending read of the dialer got no error.</li>
-  <li>No run read the state of the acceptor between the stop and the start of the dialer. The note does not say if the acceptor keeps its entry in that time.</li>
-  <li>The run was made one time, on Linux, with two servers on the loopback address. The servers stopped with SIGTERM. No run stopped a server with SIGKILL, and no run cut the network between the servers.</li>
-  <li>The first row is a result for the time of the wait only. No run looked at the link after a longer time.</li>
-  <li>No run had more than two servers, so no run tested the order of restarts that this note gives for a network.</li>
+  <li>The servers of the runs have no compute handler, so no program sent a message on the link.</li>
+  <li>The two commits of CES differ in more than the ping, and their builds took two versions of MINX. The older MINX is from before the commit <code>e394135</code>, which added the reset. No run had only one of the two changes.</li>
+  <li>No run recorded the datagrams. So the runs do not show what ended an old channel: a close, a reset, or the time with no bytes.</li>
+  <li>Each run was made one time, on Linux, with two servers on the loopback address. No run cut the network between the servers, and no run had more than two servers.</li>
 </ul>
 </section>
 
@@ -79,47 +77,56 @@
 <ol data-b="none">
   <li>Get git, curl, CMake 3.28, a C++20 compiler, Boost 1.83, CryptoPP and LuaJIT. The ports 54910 to 54912 and 54920 to 54922 of the loopback address must be free.</li>
   <li>Download <a href="evidence/run.sh">run.sh</a> and <a href="evidence/peerlink_restart.sh">peerlink_restart.sh</a> to one directory, and make them executable.</li>
-  <li>Run <code>./run.sh DIR</code>, with the name of a new directory as DIR. The script builds CES. After the build, the two cases take about 11 minutes.</li>
+  <li>Run <code>./run.sh DIR 5c9ba90 300</code>, with the name of a new directory as DIR. The script builds CES. After the build, the two cases take about 11 minutes.</li>
+  <li>For the run with SIGKILL, run <code>./peerlink_restart.sh DIR/ces/build/release/ces DIR/net-kill 90 54910 KILL</code>. It takes about 4 minutes.</li>
 </ol>
-<p>{{m d-link|On December 21, 2026, these steps ran in a new directory.}} {{n|<a href="evidence/results.table.txt">results.table.txt</a> has the lines of that run.}}</p>
+<p>{{n|The two runs at <code>5c9ba90</code> are from December 23, 2026. The files <a href="evidence/results-ping.table.txt">results-ping.table.txt</a> and <a href="evidence/results-ping-kill.table.txt">results-ping-kill.table.txt</a> have their lines. The first of them used the form of the script before the commit <code>2f80c8f</code> of this site, which had no argument for the signal. The second one used the ports from 54950. <a href="evidence/results.table.txt">results.table.txt</a> has the lines of the run at <code>f9fdb2a</code>, on December 21, 2026.}}</p>
+</section>
+
+<section>
+<h2>Corrections</h2>
+<p>{{n|December 23, 2026. The first form of this page had the title “An idle peer link does not come back after the server that accepted it restarts”, and the address of the page still says so.}} {{include old.html}} {{r c-old|At that commit, a comment at the interval of the reconcile pass said that the pass has no keepalive role.}} {{r c-keep|The keepalive came with the commit <code>4c87628</code>.}} {{n|The first form also gave an order for the restarts of a network, the highest key first. No order is necessary now.}}</p>
 </section>
 
 <section>
 <h2>Cited sources</h2>
 <ol class="cited">
-{{cite c-order fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:107-122}}
-{{cite c-current fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:326-341}}
-{{cite c-regen fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:342-352}}
-{{cite c-up fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:90}}
-{{cite c-anyup fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:100}}
-{{cite c-read fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:203-213}}
-{{cite c-write fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:247-262}}
-{{cite c-close fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:158-177}}
-{{cite c-teardown fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:134-153}}
-{{cite c-send fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:470-498}}
-{{cite c-caller fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/compute_handler.cpp:1383-1392}}
-{{cite c-nokeep fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:52-54}}
-{{cite c-timer fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:355-366}}
-{{cite c-establish fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:182-200}}
-{{cite c-persist fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:7-16}}
-{{cite c-serve fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:379-407}}
-{{cite c-bulk fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:299-312}}
-{{cite c-linked fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:454-457}}
-{{cite c-dash fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/webadmin.cpp:522-528}}
-{{cite c-header fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:include/ces/l2/peer_handler.h:3-6}}
-{{cite c-hash fcecin/minx@a4784cda47526a9036aa3007ccc90283e1c62ff2:include/minx/types.h:25}}
-{{cite c-fetch fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:CMakeLists.txt:139-144}}
-{{cite c-conf fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:37-65}}
-{{cite c-two fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:75-76}}
-{{cite c-stop fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:84-87}}
-{{cite c-count fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:88-89}}
-{{cite c-first fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:90-97}}
-{{cite c-state fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:98-102}}
-{{cite c-roles fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:113-117}}
-{{cite c-base fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:118-120}}
-{{cite c-case1 fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:122-126}}
-{{cite c-case2 fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:128-137}}
-{{cite c-run fcecin/fcecin.github.io@acab7cd784921b144ff79ab5eab6c03523a8bf75:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/run.sh:9-18}}
+{{cite c-persist fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/l2/peer_handler.cpp:7-16}}
+{{cite c-times fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/l2/peer_handler.cpp:52-62}}
+{{cite c-defaults fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/l2/peer_handler.cpp:146-150}}
+{{cite c-tick fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/l2/peer_handler.cpp:450-484}}
+{{cite c-keeptimer fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/l2/peer_handler.cpp:486-496}}
+{{cite c-answer fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/l2/peer_handler.cpp:274-277}}
+{{cite c-read fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/l2/peer_handler.cpp:251-255}}
+{{cite c-reset fcecin/minx@d0c2eac1d1b8dcdb9a709c215a32f906ca06bb31:src/rudp.cpp:2301-2310}}
+{{cite c-hsreset fcecin/minx@d0c2eac1d1b8dcdb9a709c215a32f906ca06bb31:src/rudp.cpp:2045-2056}}
+{{cite c-readerror fcecin/minx@d0c2eac1d1b8dcdb9a709c215a32f906ca06bb31:src/rudp_stream.cpp:298-313}}
+{{cite c-probe fcecin/minx@d0c2eac1d1b8dcdb9a709c215a32f906ca06bb31:src/rudp.cpp:1266-1279}}
+{{cite c-order fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/l2/peer_handler.cpp:123-140}}
+{{cite c-current fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/l2/peer_handler.cpp:403-418}}
+{{cite c-regen fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/l2/peer_handler.cpp:419-436}}
+{{cite c-timer fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/l2/peer_handler.cpp:438-448}}
+{{cite c-close fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/l2/peer_handler.cpp:184-209}}
+{{cite c-teardown fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/l2/peer_handler.cpp:176-182}}
+{{cite c-establish fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/l2/peer_handler.cpp:214-238}}
+{{cite c-linked fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/l2/peer_handler.cpp:591-594}}
+{{cite c-dash fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:src/ceslib/webadmin.cpp:528-534}}
+{{cite c-header fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:include/ces/l2/peer_handler.h:3-6}}
+{{cite c-test-acceptor fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:tests/test_peerlink.cpp:436-466}}
+{{cite c-test-dialer fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:tests/test_peerlink.cpp:488-497}}
+{{cite c-test-gone fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:tests/test_peerlink.cpp:499-512}}
+{{cite c-test-times fcecin/ces@5c9ba90970bb72e27be2cd3429448aeea4246c7e:tests/test_peerlink.cpp:323-327}}
+{{cite c-args fcecin/fcecin.github.io@2f80c8fbddeaa5c27ea0db44672ee7026139f183:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:26}}
+{{cite c-conf fcecin/fcecin.github.io@2f80c8fbddeaa5c27ea0db44672ee7026139f183:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:39-67}}
+{{cite c-two fcecin/fcecin.github.io@2f80c8fbddeaa5c27ea0db44672ee7026139f183:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:77-78}}
+{{cite c-stop fcecin/fcecin.github.io@2f80c8fbddeaa5c27ea0db44672ee7026139f183:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:86-89}}
+{{cite c-count fcecin/fcecin.github.io@2f80c8fbddeaa5c27ea0db44672ee7026139f183:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:90-99}}
+{{cite c-state fcecin/fcecin.github.io@2f80c8fbddeaa5c27ea0db44672ee7026139f183:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:100-104}}
+{{cite c-case1 fcecin/fcecin.github.io@2f80c8fbddeaa5c27ea0db44672ee7026139f183:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:125-129}}
+{{cite c-case2 fcecin/fcecin.github.io@2f80c8fbddeaa5c27ea0db44672ee7026139f183:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/peerlink_restart.sh:136-140}}
+{{cite c-run fcecin/fcecin.github.io@2f80c8fbddeaa5c27ea0db44672ee7026139f183:notes/2026-12-21-idle-peer-link-does-not-come-back-after-its-acceptor-restarts/evidence/run.sh:12-18}}
+{{cite c-old fcecin/ces@f9fdb2a6315395bdf1a5b71671392e4080c926f3:src/ceslib/l2/peer_handler.cpp:52-54 history}}
+{{ref c-keep https://github.com/fcecin/ces/commit/4c87628|The commit 4c87628|add UDP peer-link keepalive and dead-link auto-reconnect}}
 </ol>
 </section>
 
