@@ -1,0 +1,11 @@
+    <tr><td><code>await number(3) - await number(1)</code></td><td>2</td><td><strong>0</strong></td><td>2</td></tr>
+    <tr><td><code>f(await number(3), await number(1))</code></td><td>3 1</td><td><strong>1 1</strong></td><td>3 1</td></tr>
+    <tr><td><code>f(await number(3) + 0, await number(1))</code></td><td>3 1</td><td>3 1</td><td>3 1</td></tr>
+    <tr><td><code>f(await checked(3), await checked(1))</code></td><td>3 1</td><td><strong>1 1</strong></td><td>3 1</td></tr>
+    <tr><td><code>f(await finished(3), await finished(1))</code></td><td>3 1</td><td><strong>1 1</strong></td><td>3 1</td></tr>
+    <tr><td><code>(await number(3), await number(1))</code></td><td>(3, 1)</td><td><strong>(1, 1)</strong></td><td>(3, 1)</td></tr>
+    <tr><td><code>[await number(3), await number(1)]</code></td><td>[3, 1]</td><td><strong>[1, 1]</strong></td><td>[3, 1]</td></tr>
+    <tr><td><code>await text(&quot;ab&quot;) &amp; await text(&quot;cd&quot;)</code></td><td>abcd</td><td><strong>cdcd</strong></td><td>abcd</td></tr>
+    <tr><td><code>await truth(true) and not await truth(false)</code></td><td>true</td><td>true</td><td>true</td></tr>
+    <tr><td><code>await truth(false) or not await truth(true)</code></td><td>false</td><td>false</td><td>false</td></tr>
+    <tr><td><code>let a = await number(3); let b = await number(1); f(a, b)</code></td><td>3 1</td><td>3 1</td><td>3 1</td></tr>

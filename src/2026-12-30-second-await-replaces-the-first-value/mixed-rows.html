@@ -1,0 +1,2 @@
+    <tr><td><code>g(await number(3), await text("ab"))</code></td><td>3 ab</td><td>2 ab</td><td>a number larger than 2<sup>32</sup>, which was different in the runs, and ab</td></tr>
+    <tr><td><code>h(await text("ab"), await number(3))</code></td><td>ab 3</td><td>SIGSEGV</td><td>SIGSEGV</td></tr>

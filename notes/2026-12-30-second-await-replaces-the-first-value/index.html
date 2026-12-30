@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In Chronos, a second await in one expression replaces the value of the first</title>
+<meta name="description" content="In nim-chronos, f(await a, await b) in an async procedure calls f(b, b). If the types differ, the program can crash. Use one let for each await.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>In Chronos, a second <code>await</code> in one expression replaces the value of the first</h1>
+  <p class="meta">December 30, 2026. The cited lines of nim-chronos are at <code>931be224</code>, the head of its branch <code>master</code> on December 30, 2026. The runs used that commit and the release 4.6.0, which is <code>4df99a51</code>, with Nim 2.2.4, 2.2.6 and 2.2.14, on Linux and x86-64. The cited lines of the Nim compiler are at <code>79b1dcbf</code>, the head of its branch <code>devel</code> on the same day. <span data-verified-commit="931be224d3904f44b7e2d762040831b8cccb8bfd" data-verified-date="2026-12-30">On December 30, 2026, the statements of this page were compared with <code>931be224</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="measured" data-d="d-runs">In an <code>async</code> procedure, <code>f(await a, await b)</code> calls <code>f(b, b)</code>. It is the same for a tuple, an array, and an operation such as <code>-</code>.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="measured" data-d="d-mixed">If the types differ, the program can crash.<sup class="basis"><a href="#d-mixed">run</a></sup></span></p>
+
+<p class="result"><span data-b="measured" data-d="d-runs">In 7 of 10 forms with two <code>await</code> of the same type in one expression, the expression got the value of the second <code>await</code> two times. The 18 builds agree, and each of these runs ended with no error.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="measured" data-d="d-runs">With one <code>let</code> for each <code>await</code>, the values were correct.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+ <span data-b="measured" data-d="d-mixed">When the two futures have different types, the program reads the second value as the type of the first. With a string first and an integer second, the program stopped with a memory error (SIGSEGV) in the 18 builds. With an integer first and the string <code>ab</code> second, it continued with a wrong integer.<sup class="basis"><a href="#d-mixed">run</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">An <code>async</code> procedure calls <code>f(await a, await b)</code>. Which values does <code>f</code> get?</p>
+<p><span data-b="measured" data-d="d-runs">It gets the value of <code>b</code> two times.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="measured" data-d="d-mixed">If <code>a</code> and <code>b</code> have different types, <code>f</code> gets the memory of the value of <code>b</code> as if it were a value of the type of <code>a</code>.<sup class="basis"><a href="#d-mixed">run</a></sup></span></p>
+<p data-b="none">What to do with the answer:</p>
+<ul data-b="none">
+  <li>Write one <code>let</code> for each <code>await</code>, and use the variables in the expression.</li>
+  <li>In a review, look for two <code>await</code> in one call, one tuple, one array, or one operation such as <code>-</code> or <code>&amp;</code>.</li>
+  <li>Do not join two such <code>let</code> lines into one expression to make the code shorter.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">Nim is a programming language, and Chronos is a library for asynchronous code in Nim. A future is an object that gets a value later. In a procedure with the mark <code>async</code>, <code>await a</code> stops the procedure until the future <code>a</code> has its value, and then it gives that value.</p>
+<p data-b="none">In Nim, a function with the result type <code>lent T</code> gives a reference to a value that is in another object. It does not give a copy.</p>
+<p data-b="none">ORC, ARC and refc are three memory managers of Nim. The option <code>--mm</code> of the compiler selects one.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<p data-b="none">The cause has two parts. Step 1 is in Chronos, and steps 2 and 3 are in the Nim compiler. Step 4 is the result.</p>
+<ol>
+  <li><span data-b="read" data-c="c-set"><code>await a</code> puts the future <code>a</code> into the field <code>internalChild</code> of the future of the procedure that waits, and then the procedure stops with a <code>yield</code>.<sup class="basis"><a href="#c-set">1</a></sup></span> <span data-b="read" data-c="c-read">After the <code>yield</code>, the result of <code>await</code> is an expression that reads this field and calls <code>value()</code>. A <code>cast</code> gives the type of <code>a</code> to the future in the field, with no check.<sup class="basis"><a href="#c-read">2</a></sup></span> <span data-b="read" data-c="c-lent"><code>value()</code> has the result type <code>lent T</code>.<sup class="basis"><a href="#c-lent">3</a></sup></span></li>
+  <li><span data-b="read" data-c="c-save">When a part of a call has a <code>yield</code>, the compiler moves the statements of each parameter to a place before the call. Then it saves the value of a parameter in a variable, but only if the parameter is a call. A comment in this code says that the condition should be a different one.<sup class="basis"><a href="#c-save">4</a></sup></span> <span data-b="read" data-c="c-save-old c-version">Nim 2.2.14, which is in the runs, has the same code.<sup class="basis"><a href="#c-save-old">5</a>, <a href="#c-version">6</a></sup></span></li>
+  <li><span data-b="measured" data-d="d-late">For a parameter that is a call with the result type <code>lent T</code>, the compiler has a node of the kind <code>HiddenDeref</code>. For the result type <code>int</code>, the node has the kind <code>Call</code>.<sup class="basis"><a href="#d-late">run</a></sup></span> <span data-b="inferred">A <code>HiddenDeref</code> is the operation that follows a reference to its value, and the call is inside it. So the condition of step 2 is false, and the compiler does not save the value.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="inferred">So <code>f(await a, await b)</code> becomes: put <code>a</code> into the field, stop, put <code>b</code> into the field, stop, and then read the field two times for the call of <code>f</code>. The two reads get the value of <code>b</code>.<sup class="basis">inferred</sup></span></li>
+</ol>
+<p><span data-b="measured" data-d="d-runs"><code>f(await a + 0, await b)</code> gives the correct value.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="inferred">There, the first parameter is a call of <code>+</code>, so the compiler saves it.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-late">The program <code>late.nim</code> has the same sequence without Chronos. It puts an object into a variable, stops with <code>yield</code>, and reads the variable with a function.<sup class="basis"><a href="#c-late">8</a></sup></span> <span data-b="measured" data-d="d-late">In 9 builds, <code>late.nim</code> gives <code>1 1</code> when the function that reads the variable has the result type <code>lent int</code>. It gives the correct <code>3 1</code> when the result type is <code>int</code>.<sup class="basis"><a href="#d-late">run</a></sup></span>
+ <span data-b="inferred">So the compiler is a part of the cause, and other code with <code>lent</code> and <code>yield</code> can have the property too.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-probe-copy">A script made a copy of Chronos in which the two templates with the name <code>await</code> put the result of <code>value()</code> into a <code>let</code> and give that variable.<sup class="basis"><a href="#c-probe-copy">9</a></sup></span> <span data-b="measured" data-d="d-runs">With this copy, all 11 forms of the first table gave the correct value, in 18 more builds.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+<p><span data-b="measured" data-d="d-runs">The forms with <code>and</code> and <code>or</code> gave the correct value.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="read" data-c="c-and">For these two operations, the compiler always saves the value of the first operand.<sup class="basis"><a href="#c-and">7</a></sup></span></p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p><span data-b="measured" data-d="d-runs">Each of the 18 builds has one of two versions of Chronos (4.6.0, and <code>931be224</code>, the head of <code>master</code> on December 30, 2026), one of 3 versions of Nim (2.2.4, 2.2.6, 2.2.14), and one of three memory managers (ORC, ARC and refc).<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+<p><span data-b="read" data-c="c-probe-forms">The procedures <code>number</code>, <code>text</code> and <code>truth</code> wait for 1 ms and then give their parameter. <code>finished</code> gives its parameter with no wait. <code>checked</code> is like <code>number</code>, and its type has the list of its possible errors.<sup class="basis"><a href="#c-probe-forms">10</a></sup></span> <span data-b="read" data-c="c-probe-f">The function <code>f</code> joins its two parameters with a space.<sup class="basis"><a href="#c-probe-f">12</a></sup></span> <span data-b="measured" data-d="d-runs">The property holds for a future with a wait, for a future with no wait, and for a future with a list of errors.<sup class="basis"><a href="#d-runs">run</a></sup></span></p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The value of each expression. Each of the last two columns is for 18 builds, and the 18 builds gave the same value</caption>
+  <thead><tr><th>Expression</th><th>Correct value</th><th>Chronos</th><th>Chronos with a copy in <code>await</code></th></tr></thead>
+  <tbody>
+    <tr><td><code>await number(3) - await number(1)</code></td><td>2</td><td><strong>0</strong></td><td>2</td></tr>
+    <tr><td><code>f(await number(3), await number(1))</code></td><td>3 1</td><td><strong>1 1</strong></td><td>3 1</td></tr>
+    <tr><td><code>f(await number(3) + 0, await number(1))</code></td><td>3 1</td><td>3 1</td><td>3 1</td></tr>
+    <tr><td><code>f(await checked(3), await checked(1))</code></td><td>3 1</td><td><strong>1 1</strong></td><td>3 1</td></tr>
+    <tr><td><code>f(await finished(3), await finished(1))</code></td><td>3 1</td><td><strong>1 1</strong></td><td>3 1</td></tr>
+    <tr><td><code>(await number(3), await number(1))</code></td><td>(3, 1)</td><td><strong>(1, 1)</strong></td><td>(3, 1)</td></tr>
+    <tr><td><code>[await number(3), await number(1)]</code></td><td>[3, 1]</td><td><strong>[1, 1]</strong></td><td>[3, 1]</td></tr>
+    <tr><td><code>await text(&quot;ab&quot;) &amp; await text(&quot;cd&quot;)</code></td><td>abcd</td><td><strong>cdcd</strong></td><td>abcd</td></tr>
+    <tr><td><code>await truth(true) and not await truth(false)</code></td><td>true</td><td>true</td><td>true</td></tr>
+    <tr><td><code>await truth(false) or not await truth(true)</code></td><td>false</td><td>false</td><td>false</td></tr>
+    <tr><td><code>let a = await number(3); let b = await number(1); f(a, b)</code></td><td>3 1</td><td>3 1</td><td>3 1</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p><span data-b="read" data-c="c-probe-mixed">The program <code>mixed.nim</code> has one integer and one string. The functions <code>intFirst</code> and <code>textFirst</code>, which are <code>g</code> and <code>h</code> in the table, join them with a space.<sup class="basis"><a href="#c-probe-mixed">11</a></sup></span> <span data-b="inferred">With ORC and ARC, the wrong integer is the length of the string <code>ab</code>, which is the first field of a string in memory. With refc, it is an address.<sup class="basis">inferred</sup></span></p>
+<div class="scroll">
+<table id="d-mixed" data-b="measured">
+  <caption>The output for two types, in the 18 builds with Chronos and no change</caption>
+  <thead><tr><th>Expression</th><th>Correct output</th><th>ORC and ARC</th><th>refc</th></tr></thead>
+  <tbody>
+    <tr><td><code>g(await number(3), await text("ab"))</code></td><td>3 ab</td><td>2 ab</td><td>a number larger than 2<sup>32</sup>, which was different in the runs, and ab</td></tr>
+    <tr><td><code>h(await text("ab"), await number(3))</code></td><td>ab 3</td><td>SIGSEGV</td><td>SIGSEGV</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/twoawait.nim">twoawait.nim</a>, <a href="evidence/mixed.nim">mixed.nim</a>, <a href="evidence/late.nim">late.nim</a>, <a href="evidence/probe.py">probe.py</a>, <a href="evidence/results.table.txt">results.table.txt</a>, <a href="evidence/mixed.table.txt">mixed.table.txt</a> and <a href="evidence/late.table.txt">late.table.txt</a>. The first lines of <code>probe.py</code> give its command. The runs were in new clones of the two versions of Chronos.</p>
+<table id="d-late" data-b="measured">
+  <caption>The value of <code>late.nim</code> for each result type of the function that reads the variable. The correct value is <code>3 1</code>. The kind of the node was <code>HiddenDeref</code> for each <code>lent int</code>, and <code>Call</code> for each <code>int</code></caption>
+  <thead><tr><th>Nim</th><th>Memory manager</th><th><code>lent int</code></th><th><code>int</code></th></tr></thead>
+  <tbody>
+    <tr><td>2.2.4</td><td>orc</td><td>1 1</td><td>3 1</td></tr>
+    <tr><td>2.2.4</td><td>arc</td><td>1 1</td><td>3 1</td></tr>
+    <tr><td>2.2.4</td><td>refc</td><td>1 1</td><td>3 1</td></tr>
+    <tr><td>2.2.6</td><td>orc</td><td>1 1</td><td>3 1</td></tr>
+    <tr><td>2.2.6</td><td>arc</td><td>1 1</td><td>3 1</td></tr>
+    <tr><td>2.2.6</td><td>refc</td><td>1 1</td><td>3 1</td></tr>
+    <tr><td>2.2.14</td><td>orc</td><td>1 1</td><td>3 1</td></tr>
+    <tr><td>2.2.14</td><td>arc</td><td>1 1</td><td>3 1</td></tr>
+    <tr><td>2.2.14</td><td>refc</td><td>1 1</td><td>3 1</td></tr>
+
+  </tbody>
+</table>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li>The runs do not have the branch <code>devel</code> of Nim, and they have no expression with more than two <code>await</code>.</li>
+  <li>On December 30, 2026, a search of the issues and the pull requests of nim-chronos found no report of this property. The search was for words, so it can miss a report.</li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-set" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncmacro.nim#L579-584"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncmacro.nim#L579-L584">asyncmacro.nim, lines 579 to 584</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>  when declared(chronosInternalRetFuture):
+    chronosInternalRetFuture.internalChild = f
+    # `futureContinue` calls the iterator generated by the `async`
+    # transformation - `yield` gives control back to `futureContinue` which is
+    # responsible for resuming execution once the yielded future is finished
+    yield chronosInternalRetFuture.internalChild</code></pre></li>
+<li id="c-read" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncmacro.nim#L585-589"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncmacro.nim#L585-L589">asyncmacro.nim, lines 585 to 589</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>    # `child` released by `futureContinue`
+    cast[type(f)](chronosInternalRetFuture.internalChild).internalRaiseIfError(f)
+
+    when T isnot void:
+      cast[type(f)](chronosInternalRetFuture.internalChild).value()</code></pre></li>
+<li id="c-lent" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/futures.nim#L233-243"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/futures.nim#L233-L243">futures.nim, lines 233 to 243</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>func value*[T: not void](future: Future[T]): lent T =
+  ## Return the value in a completed future - raises Defect when
+  ## `fut.completed()` is `false`.
+  ##
+  ## See `read` for a version that raises a catchable error when future
+  ## has not completed.
+  when chronosStrictFutureAccess:
+    if not future.completed():
+      raiseFutureDefect("Future not completed while accessing value", future)
+
+  future.internalValue</code></pre></li>
+<li id="c-save" data-cite="nim-lang/Nim@79b1dcbf0cb21991cbf950c68dfb10da9d609054:compiler/closureiters.nim#L714-725"><a href="https://github.com/nim-lang/Nim/blob/79b1dcbf0cb21991cbf950c68dfb10da9d609054/compiler/closureiters.nim#L714-L725">closureiters.nim, lines 714 to 725</a>, at <code>79b1dcbf</code> of <code>nim-lang/Nim</code><pre><code>        for i in 0..&lt;n.len:
+          if n[i].kind == nkStmtListExpr:
+            let (st, ex) = exprToStmtList(n[i])
+            result.add(st)
+            n[i] = ex
+
+          if n[i].kind in nkCallKinds: # XXX: This should better be some sort of side effect tracking
+            let tmp = ctx.newTempVar(n[i].typ, result, n[i])
+            # result.add(ctx.newTempVarAsgn(tmp, n[i]))
+            n[i] = ctx.newTempVarAccess(tmp)
+
+        result.add(n)</code></pre></li>
+<li id="c-save-old" data-cite="nim-lang/Nim@c5c2337564e347bb8252a510c79a74817a670231:compiler/closureiters.nim#L714-725" data-history="1"><a href="https://github.com/nim-lang/Nim/blob/c5c2337564e347bb8252a510c79a74817a670231/compiler/closureiters.nim#L714-L725">closureiters.nim, lines 714 to 725</a>, at <code>c5c23375</code> of <code>nim-lang/Nim</code><pre><code>        for i in 0..&lt;n.len:
+          if n[i].kind == nkStmtListExpr:
+            let (st, ex) = exprToStmtList(n[i])
+            result.add(st)
+            n[i] = ex
+
+          if n[i].kind in nkCallKinds: # XXX: This should better be some sort of side effect tracking
+            let tmp = ctx.newTempVar(n[i].typ, result, n[i])
+            # result.add(ctx.newTempVarAsgn(tmp, n[i]))
+            n[i] = ctx.newTempVarAccess(tmp)
+
+        result.add(n)</code></pre></li>
+<li id="c-version" data-cite="nim-lang/Nim@c5c2337564e347bb8252a510c79a74817a670231:lib/system/compilation.nim#L1-14" data-history="1"><a href="https://github.com/nim-lang/Nim/blob/c5c2337564e347bb8252a510c79a74817a670231/lib/system/compilation.nim#L1-L14">compilation.nim, lines 1 to 14</a>, at <code>c5c23375</code> of <code>nim-lang/Nim</code><pre><code>const
+  NimMajor* {.intdefine.}: int = 2
+    ## is the major number of Nim's version. Example:
+    ##   ```nim
+    ##   when (NimMajor, NimMinor, NimPatch) &gt;= (1, 3, 1): discard
+    ##   ```
+    # see also std/private/since
+
+  NimMinor* {.intdefine.}: int = 2
+    ## is the minor number of Nim's version.
+    ## Odd for devel, even for releases.
+
+  NimPatch* {.intdefine.}: int = 14
+    ## is the patch number of Nim's version.</code></pre></li>
+<li id="c-and" data-cite="nim-lang/Nim@79b1dcbf0cb21991cbf950c68dfb10da9d609054:compiler/closureiters.nim#L687-694"><a href="https://github.com/nim-lang/Nim/blob/79b1dcbf0cb21991cbf950c68dfb10da9d609054/compiler/closureiters.nim#L687-L694">closureiters.nim, lines 687 to 694</a>, at <code>79b1dcbf</code> of <code>nim-lang/Nim</code><pre><code>      if n[0].kind == nkSym and n[0].sym.magic in {mAnd, mOr}: # `and`/`or` short cirquiting
+        var cond = n[1]
+        if cond.kind == nkStmtListExpr:
+          let (st, ex) = exprToStmtList(cond)
+          result.add(st)
+          cond = ex
+
+        let tmp = ctx.newTempVar(cond.typ, result, cond)</code></pre></li>
+<li id="c-late" data-cite="fcecin/fcecin.github.io@e4cdbc7e8e764cc619e663537e72b957d6c03af2:notes/2026-12-30-second-await-replaces-the-first-value/evidence/late.nim#L5-34"><a href="https://github.com/fcecin/fcecin.github.io/blob/e4cdbc7e8e764cc619e663537e72b957d6c03af2/notes/2026-12-30-second-await-replaces-the-first-value/evidence/late.nim#L5-L34">late.nim, lines 5 to 34</a>, at <code>e4cdbc7e</code> of <code>fcecin/fcecin.github.io</code><pre><code>import std/macros
+
+type Box = ref object
+  value: int
+
+proc asReference(b: Box): lent int = b.value
+proc asCopy(b: Box): int = b.value
+
+template take(read, slot, box: untyped): int =
+  slot = box
+  yield
+  read(slot)
+
+proc f(a, b: int): string = $a &amp; " " &amp; $b
+
+macro kindOfParameter(call: typed): string =
+  newLit($call[1].kind)
+
+iterator reference() {.closure.} =
+  var slot: Box
+  echo "lent int\t", f(take(asReference, slot, Box(value: 3)), take(asReference, slot, Box(value: 1))),
+    "\t", kindOfParameter(f(asReference(slot), 1))
+
+iterator copy() {.closure.} =
+  var slot: Box
+  echo "int\t", f(take(asCopy, slot, Box(value: 3)), take(asCopy, slot, Box(value: 1))),
+    "\t", kindOfParameter(f(asCopy(slot), 1))
+
+for step in [reference, copy]:
+  while not finished(step): step()</code></pre></li>
+<li id="c-probe-copy" data-cite="fcecin/fcecin.github.io@e4cdbc7e8e764cc619e663537e72b957d6c03af2:notes/2026-12-30-second-await-replaces-the-first-value/evidence/probe.py#L30-37"><a href="https://github.com/fcecin/fcecin.github.io/blob/e4cdbc7e8e764cc619e663537e72b957d6c03af2/notes/2026-12-30-second-await-replaces-the-first-value/evidence/probe.py#L30-L37">probe.py, lines 30 to 37</a>, at <code>e4cdbc7e</code> of <code>fcecin/fcecin.github.io</code><pre><code>        copy = work / f'copy-{name}'
+        shutil.copytree(source, copy, ignore=shutil.ignore_patterns('.git'))
+        macro = copy / 'chronos/internal/asyncmacro.nim'
+        text, count = re.subn(
+            r'^      (cast\[type\((?:f|fut)\)\]\(chronosInternalRetFuture\.internalChild\)\.value\(\))$',
+            r'      let copied = \1\n      copied', macro.read_text(), flags=re.M)
+        assert count == 2, count
+        macro.write_text(text)</code></pre></li>
+<li id="c-probe-forms" data-cite="fcecin/fcecin.github.io@e4cdbc7e8e764cc619e663537e72b957d6c03af2:notes/2026-12-30-second-await-replaces-the-first-value/evidence/twoawait.nim#L5-22"><a href="https://github.com/fcecin/fcecin.github.io/blob/e4cdbc7e8e764cc619e663537e72b957d6c03af2/notes/2026-12-30-second-await-replaces-the-first-value/evidence/twoawait.nim#L5-L22">twoawait.nim, lines 5 to 22</a>, at <code>e4cdbc7e</code> of <code>fcecin/fcecin.github.io</code><pre><code>proc number(n: int): Future[int] {.async.} =
+  await sleepAsync(1.milliseconds)
+  return n
+
+proc finished(n: int): Future[int] {.async.} =
+  return n
+
+proc checked(n: int): Future[int] {.async: (raises: [CancelledError]).} =
+  await sleepAsync(1.milliseconds)
+  return n
+
+proc text(s: string): Future[string] {.async.} =
+  await sleepAsync(1.milliseconds)
+  return s
+
+proc truth(b: bool): Future[bool] {.async.} =
+  await sleepAsync(1.milliseconds)
+  return b</code></pre></li>
+<li id="c-probe-mixed" data-cite="fcecin/fcecin.github.io@e4cdbc7e8e764cc619e663537e72b957d6c03af2:notes/2026-12-30-second-await-replaces-the-first-value/evidence/mixed.nim#L5-22"><a href="https://github.com/fcecin/fcecin.github.io/blob/e4cdbc7e8e764cc619e663537e72b957d6c03af2/notes/2026-12-30-second-await-replaces-the-first-value/evidence/mixed.nim#L5-L22">mixed.nim, lines 5 to 22</a>, at <code>e4cdbc7e</code> of <code>fcecin/fcecin.github.io</code><pre><code>proc number(n: int): Future[int] {.async.} =
+  await sleepAsync(1.milliseconds)
+  return n
+
+proc text(s: string): Future[string] {.async.} =
+  await sleepAsync(1.milliseconds)
+  return s
+
+proc intFirst(a: int, b: string): string = $a &amp; " " &amp; b
+proc textFirst(a: string, b: int): string = a &amp; " " &amp; $b
+
+proc main(order: string) {.async.} =
+  if order == "int first":
+    echo intFirst(await number(3), await text("ab"))
+  else:
+    echo textFirst(await text("ab"), await number(3))
+
+waitFor main(paramStr(1))</code></pre></li>
+<li id="c-probe-f" data-cite="fcecin/fcecin.github.io@e4cdbc7e8e764cc619e663537e72b957d6c03af2:notes/2026-12-30-second-await-replaces-the-first-value/evidence/twoawait.nim#L24-25"><a href="https://github.com/fcecin/fcecin.github.io/blob/e4cdbc7e8e764cc619e663537e72b957d6c03af2/notes/2026-12-30-second-await-replaces-the-first-value/evidence/twoawait.nim#L24-L25">twoawait.nim, lines 24 to 25</a>, at <code>e4cdbc7e</code> of <code>fcecin/fcecin.github.io</code><pre><code>proc f(a, b: int): string = $a &amp; " " &amp; $b
+</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>
