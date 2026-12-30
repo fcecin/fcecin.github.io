@@ -1,0 +1,396 @@
+4.6.0	stock	2.2.4	orc	await number(3) - await number(1)	0	2
+4.6.0	stock	2.2.4	orc	f(await number(3), await number(1))	1 1	3 1
+4.6.0	stock	2.2.4	orc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	stock	2.2.4	orc	f(await checked(3), await checked(1))	1 1	3 1
+4.6.0	stock	2.2.4	orc	f(await finished(3), await finished(1))	1 1	3 1
+4.6.0	stock	2.2.4	orc	(await number(3), await number(1))	(1, 1)	(3, 1)
+4.6.0	stock	2.2.4	orc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+4.6.0	stock	2.2.4	orc	await text("ab") & await text("cd")	cdcd	abcd
+4.6.0	stock	2.2.4	orc	await truth(true) and not await truth(false)	true	true
+4.6.0	stock	2.2.4	orc	await truth(false) or not await truth(true)	false	false
+4.6.0	stock	2.2.4	orc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	stock	2.2.4	arc	await number(3) - await number(1)	0	2
+4.6.0	stock	2.2.4	arc	f(await number(3), await number(1))	1 1	3 1
+4.6.0	stock	2.2.4	arc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	stock	2.2.4	arc	f(await checked(3), await checked(1))	1 1	3 1
+4.6.0	stock	2.2.4	arc	f(await finished(3), await finished(1))	1 1	3 1
+4.6.0	stock	2.2.4	arc	(await number(3), await number(1))	(1, 1)	(3, 1)
+4.6.0	stock	2.2.4	arc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+4.6.0	stock	2.2.4	arc	await text("ab") & await text("cd")	cdcd	abcd
+4.6.0	stock	2.2.4	arc	await truth(true) and not await truth(false)	true	true
+4.6.0	stock	2.2.4	arc	await truth(false) or not await truth(true)	false	false
+4.6.0	stock	2.2.4	arc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	stock	2.2.4	refc	await number(3) - await number(1)	0	2
+4.6.0	stock	2.2.4	refc	f(await number(3), await number(1))	1 1	3 1
+4.6.0	stock	2.2.4	refc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	stock	2.2.4	refc	f(await checked(3), await checked(1))	1 1	3 1
+4.6.0	stock	2.2.4	refc	f(await finished(3), await finished(1))	1 1	3 1
+4.6.0	stock	2.2.4	refc	(await number(3), await number(1))	(1, 1)	(3, 1)
+4.6.0	stock	2.2.4	refc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+4.6.0	stock	2.2.4	refc	await text("ab") & await text("cd")	cdcd	abcd
+4.6.0	stock	2.2.4	refc	await truth(true) and not await truth(false)	true	true
+4.6.0	stock	2.2.4	refc	await truth(false) or not await truth(true)	false	false
+4.6.0	stock	2.2.4	refc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	stock	2.2.6	orc	await number(3) - await number(1)	0	2
+4.6.0	stock	2.2.6	orc	f(await number(3), await number(1))	1 1	3 1
+4.6.0	stock	2.2.6	orc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	stock	2.2.6	orc	f(await checked(3), await checked(1))	1 1	3 1
+4.6.0	stock	2.2.6	orc	f(await finished(3), await finished(1))	1 1	3 1
+4.6.0	stock	2.2.6	orc	(await number(3), await number(1))	(1, 1)	(3, 1)
+4.6.0	stock	2.2.6	orc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+4.6.0	stock	2.2.6	orc	await text("ab") & await text("cd")	cdcd	abcd
+4.6.0	stock	2.2.6	orc	await truth(true) and not await truth(false)	true	true
+4.6.0	stock	2.2.6	orc	await truth(false) or not await truth(true)	false	false
+4.6.0	stock	2.2.6	orc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	stock	2.2.6	arc	await number(3) - await number(1)	0	2
+4.6.0	stock	2.2.6	arc	f(await number(3), await number(1))	1 1	3 1
+4.6.0	stock	2.2.6	arc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	stock	2.2.6	arc	f(await checked(3), await checked(1))	1 1	3 1
+4.6.0	stock	2.2.6	arc	f(await finished(3), await finished(1))	1 1	3 1
+4.6.0	stock	2.2.6	arc	(await number(3), await number(1))	(1, 1)	(3, 1)
+4.6.0	stock	2.2.6	arc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+4.6.0	stock	2.2.6	arc	await text("ab") & await text("cd")	cdcd	abcd
+4.6.0	stock	2.2.6	arc	await truth(true) and not await truth(false)	true	true
+4.6.0	stock	2.2.6	arc	await truth(false) or not await truth(true)	false	false
+4.6.0	stock	2.2.6	arc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	stock	2.2.6	refc	await number(3) - await number(1)	0	2
+4.6.0	stock	2.2.6	refc	f(await number(3), await number(1))	1 1	3 1
+4.6.0	stock	2.2.6	refc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	stock	2.2.6	refc	f(await checked(3), await checked(1))	1 1	3 1
+4.6.0	stock	2.2.6	refc	f(await finished(3), await finished(1))	1 1	3 1
+4.6.0	stock	2.2.6	refc	(await number(3), await number(1))	(1, 1)	(3, 1)
+4.6.0	stock	2.2.6	refc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+4.6.0	stock	2.2.6	refc	await text("ab") & await text("cd")	cdcd	abcd
+4.6.0	stock	2.2.6	refc	await truth(true) and not await truth(false)	true	true
+4.6.0	stock	2.2.6	refc	await truth(false) or not await truth(true)	false	false
+4.6.0	stock	2.2.6	refc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	stock	2.2.14	orc	await number(3) - await number(1)	0	2
+4.6.0	stock	2.2.14	orc	f(await number(3), await number(1))	1 1	3 1
+4.6.0	stock	2.2.14	orc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	stock	2.2.14	orc	f(await checked(3), await checked(1))	1 1	3 1
+4.6.0	stock	2.2.14	orc	f(await finished(3), await finished(1))	1 1	3 1
+4.6.0	stock	2.2.14	orc	(await number(3), await number(1))	(1, 1)	(3, 1)
+4.6.0	stock	2.2.14	orc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+4.6.0	stock	2.2.14	orc	await text("ab") & await text("cd")	cdcd	abcd
+4.6.0	stock	2.2.14	orc	await truth(true) and not await truth(false)	true	true
+4.6.0	stock	2.2.14	orc	await truth(false) or not await truth(true)	false	false
+4.6.0	stock	2.2.14	orc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	stock	2.2.14	arc	await number(3) - await number(1)	0	2
+4.6.0	stock	2.2.14	arc	f(await number(3), await number(1))	1 1	3 1
+4.6.0	stock	2.2.14	arc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	stock	2.2.14	arc	f(await checked(3), await checked(1))	1 1	3 1
+4.6.0	stock	2.2.14	arc	f(await finished(3), await finished(1))	1 1	3 1
+4.6.0	stock	2.2.14	arc	(await number(3), await number(1))	(1, 1)	(3, 1)
+4.6.0	stock	2.2.14	arc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+4.6.0	stock	2.2.14	arc	await text("ab") & await text("cd")	cdcd	abcd
+4.6.0	stock	2.2.14	arc	await truth(true) and not await truth(false)	true	true
+4.6.0	stock	2.2.14	arc	await truth(false) or not await truth(true)	false	false
+4.6.0	stock	2.2.14	arc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	stock	2.2.14	refc	await number(3) - await number(1)	0	2
+4.6.0	stock	2.2.14	refc	f(await number(3), await number(1))	1 1	3 1
+4.6.0	stock	2.2.14	refc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	stock	2.2.14	refc	f(await checked(3), await checked(1))	1 1	3 1
+4.6.0	stock	2.2.14	refc	f(await finished(3), await finished(1))	1 1	3 1
+4.6.0	stock	2.2.14	refc	(await number(3), await number(1))	(1, 1)	(3, 1)
+4.6.0	stock	2.2.14	refc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+4.6.0	stock	2.2.14	refc	await text("ab") & await text("cd")	cdcd	abcd
+4.6.0	stock	2.2.14	refc	await truth(true) and not await truth(false)	true	true
+4.6.0	stock	2.2.14	refc	await truth(false) or not await truth(true)	false	false
+4.6.0	stock	2.2.14	refc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	copy	2.2.4	orc	await number(3) - await number(1)	2	2
+4.6.0	copy	2.2.4	orc	f(await number(3), await number(1))	3 1	3 1
+4.6.0	copy	2.2.4	orc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	copy	2.2.4	orc	f(await checked(3), await checked(1))	3 1	3 1
+4.6.0	copy	2.2.4	orc	f(await finished(3), await finished(1))	3 1	3 1
+4.6.0	copy	2.2.4	orc	(await number(3), await number(1))	(3, 1)	(3, 1)
+4.6.0	copy	2.2.4	orc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+4.6.0	copy	2.2.4	orc	await text("ab") & await text("cd")	abcd	abcd
+4.6.0	copy	2.2.4	orc	await truth(true) and not await truth(false)	true	true
+4.6.0	copy	2.2.4	orc	await truth(false) or not await truth(true)	false	false
+4.6.0	copy	2.2.4	orc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	copy	2.2.4	arc	await number(3) - await number(1)	2	2
+4.6.0	copy	2.2.4	arc	f(await number(3), await number(1))	3 1	3 1
+4.6.0	copy	2.2.4	arc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	copy	2.2.4	arc	f(await checked(3), await checked(1))	3 1	3 1
+4.6.0	copy	2.2.4	arc	f(await finished(3), await finished(1))	3 1	3 1
+4.6.0	copy	2.2.4	arc	(await number(3), await number(1))	(3, 1)	(3, 1)
+4.6.0	copy	2.2.4	arc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+4.6.0	copy	2.2.4	arc	await text("ab") & await text("cd")	abcd	abcd
+4.6.0	copy	2.2.4	arc	await truth(true) and not await truth(false)	true	true
+4.6.0	copy	2.2.4	arc	await truth(false) or not await truth(true)	false	false
+4.6.0	copy	2.2.4	arc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	copy	2.2.4	refc	await number(3) - await number(1)	2	2
+4.6.0	copy	2.2.4	refc	f(await number(3), await number(1))	3 1	3 1
+4.6.0	copy	2.2.4	refc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	copy	2.2.4	refc	f(await checked(3), await checked(1))	3 1	3 1
+4.6.0	copy	2.2.4	refc	f(await finished(3), await finished(1))	3 1	3 1
+4.6.0	copy	2.2.4	refc	(await number(3), await number(1))	(3, 1)	(3, 1)
+4.6.0	copy	2.2.4	refc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+4.6.0	copy	2.2.4	refc	await text("ab") & await text("cd")	abcd	abcd
+4.6.0	copy	2.2.4	refc	await truth(true) and not await truth(false)	true	true
+4.6.0	copy	2.2.4	refc	await truth(false) or not await truth(true)	false	false
+4.6.0	copy	2.2.4	refc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	copy	2.2.6	orc	await number(3) - await number(1)	2	2
+4.6.0	copy	2.2.6	orc	f(await number(3), await number(1))	3 1	3 1
+4.6.0	copy	2.2.6	orc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	copy	2.2.6	orc	f(await checked(3), await checked(1))	3 1	3 1
+4.6.0	copy	2.2.6	orc	f(await finished(3), await finished(1))	3 1	3 1
+4.6.0	copy	2.2.6	orc	(await number(3), await number(1))	(3, 1)	(3, 1)
+4.6.0	copy	2.2.6	orc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+4.6.0	copy	2.2.6	orc	await text("ab") & await text("cd")	abcd	abcd
+4.6.0	copy	2.2.6	orc	await truth(true) and not await truth(false)	true	true
+4.6.0	copy	2.2.6	orc	await truth(false) or not await truth(true)	false	false
+4.6.0	copy	2.2.6	orc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	copy	2.2.6	arc	await number(3) - await number(1)	2	2
+4.6.0	copy	2.2.6	arc	f(await number(3), await number(1))	3 1	3 1
+4.6.0	copy	2.2.6	arc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	copy	2.2.6	arc	f(await checked(3), await checked(1))	3 1	3 1
+4.6.0	copy	2.2.6	arc	f(await finished(3), await finished(1))	3 1	3 1
+4.6.0	copy	2.2.6	arc	(await number(3), await number(1))	(3, 1)	(3, 1)
+4.6.0	copy	2.2.6	arc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+4.6.0	copy	2.2.6	arc	await text("ab") & await text("cd")	abcd	abcd
+4.6.0	copy	2.2.6	arc	await truth(true) and not await truth(false)	true	true
+4.6.0	copy	2.2.6	arc	await truth(false) or not await truth(true)	false	false
+4.6.0	copy	2.2.6	arc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	copy	2.2.6	refc	await number(3) - await number(1)	2	2
+4.6.0	copy	2.2.6	refc	f(await number(3), await number(1))	3 1	3 1
+4.6.0	copy	2.2.6	refc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	copy	2.2.6	refc	f(await checked(3), await checked(1))	3 1	3 1
+4.6.0	copy	2.2.6	refc	f(await finished(3), await finished(1))	3 1	3 1
+4.6.0	copy	2.2.6	refc	(await number(3), await number(1))	(3, 1)	(3, 1)
+4.6.0	copy	2.2.6	refc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+4.6.0	copy	2.2.6	refc	await text("ab") & await text("cd")	abcd	abcd
+4.6.0	copy	2.2.6	refc	await truth(true) and not await truth(false)	true	true
+4.6.0	copy	2.2.6	refc	await truth(false) or not await truth(true)	false	false
+4.6.0	copy	2.2.6	refc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	copy	2.2.14	orc	await number(3) - await number(1)	2	2
+4.6.0	copy	2.2.14	orc	f(await number(3), await number(1))	3 1	3 1
+4.6.0	copy	2.2.14	orc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	copy	2.2.14	orc	f(await checked(3), await checked(1))	3 1	3 1
+4.6.0	copy	2.2.14	orc	f(await finished(3), await finished(1))	3 1	3 1
+4.6.0	copy	2.2.14	orc	(await number(3), await number(1))	(3, 1)	(3, 1)
+4.6.0	copy	2.2.14	orc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+4.6.0	copy	2.2.14	orc	await text("ab") & await text("cd")	abcd	abcd
+4.6.0	copy	2.2.14	orc	await truth(true) and not await truth(false)	true	true
+4.6.0	copy	2.2.14	orc	await truth(false) or not await truth(true)	false	false
+4.6.0	copy	2.2.14	orc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	copy	2.2.14	arc	await number(3) - await number(1)	2	2
+4.6.0	copy	2.2.14	arc	f(await number(3), await number(1))	3 1	3 1
+4.6.0	copy	2.2.14	arc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	copy	2.2.14	arc	f(await checked(3), await checked(1))	3 1	3 1
+4.6.0	copy	2.2.14	arc	f(await finished(3), await finished(1))	3 1	3 1
+4.6.0	copy	2.2.14	arc	(await number(3), await number(1))	(3, 1)	(3, 1)
+4.6.0	copy	2.2.14	arc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+4.6.0	copy	2.2.14	arc	await text("ab") & await text("cd")	abcd	abcd
+4.6.0	copy	2.2.14	arc	await truth(true) and not await truth(false)	true	true
+4.6.0	copy	2.2.14	arc	await truth(false) or not await truth(true)	false	false
+4.6.0	copy	2.2.14	arc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+4.6.0	copy	2.2.14	refc	await number(3) - await number(1)	2	2
+4.6.0	copy	2.2.14	refc	f(await number(3), await number(1))	3 1	3 1
+4.6.0	copy	2.2.14	refc	f(await number(3) + 0, await number(1))	3 1	3 1
+4.6.0	copy	2.2.14	refc	f(await checked(3), await checked(1))	3 1	3 1
+4.6.0	copy	2.2.14	refc	f(await finished(3), await finished(1))	3 1	3 1
+4.6.0	copy	2.2.14	refc	(await number(3), await number(1))	(3, 1)	(3, 1)
+4.6.0	copy	2.2.14	refc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+4.6.0	copy	2.2.14	refc	await text("ab") & await text("cd")	abcd	abcd
+4.6.0	copy	2.2.14	refc	await truth(true) and not await truth(false)	true	true
+4.6.0	copy	2.2.14	refc	await truth(false) or not await truth(true)	false	false
+4.6.0	copy	2.2.14	refc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	stock	2.2.4	orc	await number(3) - await number(1)	0	2
+master	stock	2.2.4	orc	f(await number(3), await number(1))	1 1	3 1
+master	stock	2.2.4	orc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	stock	2.2.4	orc	f(await checked(3), await checked(1))	1 1	3 1
+master	stock	2.2.4	orc	f(await finished(3), await finished(1))	1 1	3 1
+master	stock	2.2.4	orc	(await number(3), await number(1))	(1, 1)	(3, 1)
+master	stock	2.2.4	orc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+master	stock	2.2.4	orc	await text("ab") & await text("cd")	cdcd	abcd
+master	stock	2.2.4	orc	await truth(true) and not await truth(false)	true	true
+master	stock	2.2.4	orc	await truth(false) or not await truth(true)	false	false
+master	stock	2.2.4	orc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	stock	2.2.4	arc	await number(3) - await number(1)	0	2
+master	stock	2.2.4	arc	f(await number(3), await number(1))	1 1	3 1
+master	stock	2.2.4	arc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	stock	2.2.4	arc	f(await checked(3), await checked(1))	1 1	3 1
+master	stock	2.2.4	arc	f(await finished(3), await finished(1))	1 1	3 1
+master	stock	2.2.4	arc	(await number(3), await number(1))	(1, 1)	(3, 1)
+master	stock	2.2.4	arc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+master	stock	2.2.4	arc	await text("ab") & await text("cd")	cdcd	abcd
+master	stock	2.2.4	arc	await truth(true) and not await truth(false)	true	true
+master	stock	2.2.4	arc	await truth(false) or not await truth(true)	false	false
+master	stock	2.2.4	arc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	stock	2.2.4	refc	await number(3) - await number(1)	0	2
+master	stock	2.2.4	refc	f(await number(3), await number(1))	1 1	3 1
+master	stock	2.2.4	refc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	stock	2.2.4	refc	f(await checked(3), await checked(1))	1 1	3 1
+master	stock	2.2.4	refc	f(await finished(3), await finished(1))	1 1	3 1
+master	stock	2.2.4	refc	(await number(3), await number(1))	(1, 1)	(3, 1)
+master	stock	2.2.4	refc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+master	stock	2.2.4	refc	await text("ab") & await text("cd")	cdcd	abcd
+master	stock	2.2.4	refc	await truth(true) and not await truth(false)	true	true
+master	stock	2.2.4	refc	await truth(false) or not await truth(true)	false	false
+master	stock	2.2.4	refc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	stock	2.2.6	orc	await number(3) - await number(1)	0	2
+master	stock	2.2.6	orc	f(await number(3), await number(1))	1 1	3 1
+master	stock	2.2.6	orc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	stock	2.2.6	orc	f(await checked(3), await checked(1))	1 1	3 1
+master	stock	2.2.6	orc	f(await finished(3), await finished(1))	1 1	3 1
+master	stock	2.2.6	orc	(await number(3), await number(1))	(1, 1)	(3, 1)
+master	stock	2.2.6	orc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+master	stock	2.2.6	orc	await text("ab") & await text("cd")	cdcd	abcd
+master	stock	2.2.6	orc	await truth(true) and not await truth(false)	true	true
+master	stock	2.2.6	orc	await truth(false) or not await truth(true)	false	false
+master	stock	2.2.6	orc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	stock	2.2.6	arc	await number(3) - await number(1)	0	2
+master	stock	2.2.6	arc	f(await number(3), await number(1))	1 1	3 1
+master	stock	2.2.6	arc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	stock	2.2.6	arc	f(await checked(3), await checked(1))	1 1	3 1
+master	stock	2.2.6	arc	f(await finished(3), await finished(1))	1 1	3 1
+master	stock	2.2.6	arc	(await number(3), await number(1))	(1, 1)	(3, 1)
+master	stock	2.2.6	arc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+master	stock	2.2.6	arc	await text("ab") & await text("cd")	cdcd	abcd
+master	stock	2.2.6	arc	await truth(true) and not await truth(false)	true	true
+master	stock	2.2.6	arc	await truth(false) or not await truth(true)	false	false
+master	stock	2.2.6	arc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	stock	2.2.6	refc	await number(3) - await number(1)	0	2
+master	stock	2.2.6	refc	f(await number(3), await number(1))	1 1	3 1
+master	stock	2.2.6	refc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	stock	2.2.6	refc	f(await checked(3), await checked(1))	1 1	3 1
+master	stock	2.2.6	refc	f(await finished(3), await finished(1))	1 1	3 1
+master	stock	2.2.6	refc	(await number(3), await number(1))	(1, 1)	(3, 1)
+master	stock	2.2.6	refc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+master	stock	2.2.6	refc	await text("ab") & await text("cd")	cdcd	abcd
+master	stock	2.2.6	refc	await truth(true) and not await truth(false)	true	true
+master	stock	2.2.6	refc	await truth(false) or not await truth(true)	false	false
+master	stock	2.2.6	refc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	stock	2.2.14	orc	await number(3) - await number(1)	0	2
+master	stock	2.2.14	orc	f(await number(3), await number(1))	1 1	3 1
+master	stock	2.2.14	orc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	stock	2.2.14	orc	f(await checked(3), await checked(1))	1 1	3 1
+master	stock	2.2.14	orc	f(await finished(3), await finished(1))	1 1	3 1
+master	stock	2.2.14	orc	(await number(3), await number(1))	(1, 1)	(3, 1)
+master	stock	2.2.14	orc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+master	stock	2.2.14	orc	await text("ab") & await text("cd")	cdcd	abcd
+master	stock	2.2.14	orc	await truth(true) and not await truth(false)	true	true
+master	stock	2.2.14	orc	await truth(false) or not await truth(true)	false	false
+master	stock	2.2.14	orc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	stock	2.2.14	arc	await number(3) - await number(1)	0	2
+master	stock	2.2.14	arc	f(await number(3), await number(1))	1 1	3 1
+master	stock	2.2.14	arc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	stock	2.2.14	arc	f(await checked(3), await checked(1))	1 1	3 1
+master	stock	2.2.14	arc	f(await finished(3), await finished(1))	1 1	3 1
+master	stock	2.2.14	arc	(await number(3), await number(1))	(1, 1)	(3, 1)
+master	stock	2.2.14	arc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+master	stock	2.2.14	arc	await text("ab") & await text("cd")	cdcd	abcd
+master	stock	2.2.14	arc	await truth(true) and not await truth(false)	true	true
+master	stock	2.2.14	arc	await truth(false) or not await truth(true)	false	false
+master	stock	2.2.14	arc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	stock	2.2.14	refc	await number(3) - await number(1)	0	2
+master	stock	2.2.14	refc	f(await number(3), await number(1))	1 1	3 1
+master	stock	2.2.14	refc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	stock	2.2.14	refc	f(await checked(3), await checked(1))	1 1	3 1
+master	stock	2.2.14	refc	f(await finished(3), await finished(1))	1 1	3 1
+master	stock	2.2.14	refc	(await number(3), await number(1))	(1, 1)	(3, 1)
+master	stock	2.2.14	refc	[await number(3), await number(1)]	[1, 1]	[3, 1]
+master	stock	2.2.14	refc	await text("ab") & await text("cd")	cdcd	abcd
+master	stock	2.2.14	refc	await truth(true) and not await truth(false)	true	true
+master	stock	2.2.14	refc	await truth(false) or not await truth(true)	false	false
+master	stock	2.2.14	refc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	copy	2.2.4	orc	await number(3) - await number(1)	2	2
+master	copy	2.2.4	orc	f(await number(3), await number(1))	3 1	3 1
+master	copy	2.2.4	orc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	copy	2.2.4	orc	f(await checked(3), await checked(1))	3 1	3 1
+master	copy	2.2.4	orc	f(await finished(3), await finished(1))	3 1	3 1
+master	copy	2.2.4	orc	(await number(3), await number(1))	(3, 1)	(3, 1)
+master	copy	2.2.4	orc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+master	copy	2.2.4	orc	await text("ab") & await text("cd")	abcd	abcd
+master	copy	2.2.4	orc	await truth(true) and not await truth(false)	true	true
+master	copy	2.2.4	orc	await truth(false) or not await truth(true)	false	false
+master	copy	2.2.4	orc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	copy	2.2.4	arc	await number(3) - await number(1)	2	2
+master	copy	2.2.4	arc	f(await number(3), await number(1))	3 1	3 1
+master	copy	2.2.4	arc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	copy	2.2.4	arc	f(await checked(3), await checked(1))	3 1	3 1
+master	copy	2.2.4	arc	f(await finished(3), await finished(1))	3 1	3 1
+master	copy	2.2.4	arc	(await number(3), await number(1))	(3, 1)	(3, 1)
+master	copy	2.2.4	arc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+master	copy	2.2.4	arc	await text("ab") & await text("cd")	abcd	abcd
+master	copy	2.2.4	arc	await truth(true) and not await truth(false)	true	true
+master	copy	2.2.4	arc	await truth(false) or not await truth(true)	false	false
+master	copy	2.2.4	arc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	copy	2.2.4	refc	await number(3) - await number(1)	2	2
+master	copy	2.2.4	refc	f(await number(3), await number(1))	3 1	3 1
+master	copy	2.2.4	refc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	copy	2.2.4	refc	f(await checked(3), await checked(1))	3 1	3 1
+master	copy	2.2.4	refc	f(await finished(3), await finished(1))	3 1	3 1
+master	copy	2.2.4	refc	(await number(3), await number(1))	(3, 1)	(3, 1)
+master	copy	2.2.4	refc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+master	copy	2.2.4	refc	await text("ab") & await text("cd")	abcd	abcd
+master	copy	2.2.4	refc	await truth(true) and not await truth(false)	true	true
+master	copy	2.2.4	refc	await truth(false) or not await truth(true)	false	false
+master	copy	2.2.4	refc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	copy	2.2.6	orc	await number(3) - await number(1)	2	2
+master	copy	2.2.6	orc	f(await number(3), await number(1))	3 1	3 1
+master	copy	2.2.6	orc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	copy	2.2.6	orc	f(await checked(3), await checked(1))	3 1	3 1
+master	copy	2.2.6	orc	f(await finished(3), await finished(1))	3 1	3 1
+master	copy	2.2.6	orc	(await number(3), await number(1))	(3, 1)	(3, 1)
+master	copy	2.2.6	orc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+master	copy	2.2.6	orc	await text("ab") & await text("cd")	abcd	abcd
+master	copy	2.2.6	orc	await truth(true) and not await truth(false)	true	true
+master	copy	2.2.6	orc	await truth(false) or not await truth(true)	false	false
+master	copy	2.2.6	orc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	copy	2.2.6	arc	await number(3) - await number(1)	2	2
+master	copy	2.2.6	arc	f(await number(3), await number(1))	3 1	3 1
+master	copy	2.2.6	arc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	copy	2.2.6	arc	f(await checked(3), await checked(1))	3 1	3 1
+master	copy	2.2.6	arc	f(await finished(3), await finished(1))	3 1	3 1
+master	copy	2.2.6	arc	(await number(3), await number(1))	(3, 1)	(3, 1)
+master	copy	2.2.6	arc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+master	copy	2.2.6	arc	await text("ab") & await text("cd")	abcd	abcd
+master	copy	2.2.6	arc	await truth(true) and not await truth(false)	true	true
+master	copy	2.2.6	arc	await truth(false) or not await truth(true)	false	false
+master	copy	2.2.6	arc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	copy	2.2.6	refc	await number(3) - await number(1)	2	2
+master	copy	2.2.6	refc	f(await number(3), await number(1))	3 1	3 1
+master	copy	2.2.6	refc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	copy	2.2.6	refc	f(await checked(3), await checked(1))	3 1	3 1
+master	copy	2.2.6	refc	f(await finished(3), await finished(1))	3 1	3 1
+master	copy	2.2.6	refc	(await number(3), await number(1))	(3, 1)	(3, 1)
+master	copy	2.2.6	refc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+master	copy	2.2.6	refc	await text("ab") & await text("cd")	abcd	abcd
+master	copy	2.2.6	refc	await truth(true) and not await truth(false)	true	true
+master	copy	2.2.6	refc	await truth(false) or not await truth(true)	false	false
+master	copy	2.2.6	refc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	copy	2.2.14	orc	await number(3) - await number(1)	2	2
+master	copy	2.2.14	orc	f(await number(3), await number(1))	3 1	3 1
+master	copy	2.2.14	orc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	copy	2.2.14	orc	f(await checked(3), await checked(1))	3 1	3 1
+master	copy	2.2.14	orc	f(await finished(3), await finished(1))	3 1	3 1
+master	copy	2.2.14	orc	(await number(3), await number(1))	(3, 1)	(3, 1)
+master	copy	2.2.14	orc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+master	copy	2.2.14	orc	await text("ab") & await text("cd")	abcd	abcd
+master	copy	2.2.14	orc	await truth(true) and not await truth(false)	true	true
+master	copy	2.2.14	orc	await truth(false) or not await truth(true)	false	false
+master	copy	2.2.14	orc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	copy	2.2.14	arc	await number(3) - await number(1)	2	2
+master	copy	2.2.14	arc	f(await number(3), await number(1))	3 1	3 1
+master	copy	2.2.14	arc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	copy	2.2.14	arc	f(await checked(3), await checked(1))	3 1	3 1
+master	copy	2.2.14	arc	f(await finished(3), await finished(1))	3 1	3 1
+master	copy	2.2.14	arc	(await number(3), await number(1))	(3, 1)	(3, 1)
+master	copy	2.2.14	arc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+master	copy	2.2.14	arc	await text("ab") & await text("cd")	abcd	abcd
+master	copy	2.2.14	arc	await truth(true) and not await truth(false)	true	true
+master	copy	2.2.14	arc	await truth(false) or not await truth(true)	false	false
+master	copy	2.2.14	arc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1
+master	copy	2.2.14	refc	await number(3) - await number(1)	2	2
+master	copy	2.2.14	refc	f(await number(3), await number(1))	3 1	3 1
+master	copy	2.2.14	refc	f(await number(3) + 0, await number(1))	3 1	3 1
+master	copy	2.2.14	refc	f(await checked(3), await checked(1))	3 1	3 1
+master	copy	2.2.14	refc	f(await finished(3), await finished(1))	3 1	3 1
+master	copy	2.2.14	refc	(await number(3), await number(1))	(3, 1)	(3, 1)
+master	copy	2.2.14	refc	[await number(3), await number(1)]	[3, 1]	[3, 1]
+master	copy	2.2.14	refc	await text("ab") & await text("cd")	abcd	abcd
+master	copy	2.2.14	refc	await truth(true) and not await truth(false)	true	true
+master	copy	2.2.14	refc	await truth(false) or not await truth(true)	false	false
+master	copy	2.2.14	refc	let a = await number(3); let b = await number(1); f(a, b)	3 1	3 1

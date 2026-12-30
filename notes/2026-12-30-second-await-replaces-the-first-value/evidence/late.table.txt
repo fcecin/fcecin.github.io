@@ -1,0 +1,18 @@
+2.2.4	orc	lent int	1 1	nnkHiddenDeref
+2.2.4	orc	int	3 1	nnkCall
+2.2.4	arc	lent int	1 1	nnkHiddenDeref
+2.2.4	arc	int	3 1	nnkCall
+2.2.4	refc	lent int	1 1	nnkHiddenDeref
+2.2.4	refc	int	3 1	nnkCall
+2.2.6	orc	lent int	1 1	nnkHiddenDeref
+2.2.6	orc	int	3 1	nnkCall
+2.2.6	arc	lent int	1 1	nnkHiddenDeref
+2.2.6	arc	int	3 1	nnkCall
+2.2.6	refc	lent int	1 1	nnkHiddenDeref
+2.2.6	refc	int	3 1	nnkCall
+2.2.14	orc	lent int	1 1	nnkHiddenDeref
+2.2.14	orc	int	3 1	nnkCall
+2.2.14	arc	lent int	1 1	nnkHiddenDeref
+2.2.14	arc	int	3 1	nnkCall
+2.2.14	refc	lent int	1 1	nnkHiddenDeref
+2.2.14	refc	int	3 1	nnkCall
