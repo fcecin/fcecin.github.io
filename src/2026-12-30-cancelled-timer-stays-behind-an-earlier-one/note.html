@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronos keeps a cancelled timer until each active timer with an earlier time is gone</title>
+<meta name="description" content="In nim-chronos, a cancel empties a timer and leaves it in the heap until it is the first entry. Many long timeouts that end early can thus fill the heap.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>Chronos keeps a cancelled timer until each active timer with an earlier time is gone</h1>
+  <p class="meta">December 30, 2026. The cited lines of nim-chronos are at <code>931be224</code>, the head of its branch <code>master</code> on December 30, 2026. The runs used that commit and the release 4.6.0, which is <code>4df99a51</code>, with Nim 2.2.4, 2.2.6 and 2.2.14, on Linux and x86-64. <span data-verified-commit="931be224d3904f44b7e2d762040831b8cccb8bfd" data-verified-date="2026-12-30">On December 30, 2026, the statements of this page were compared with <code>931be224</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property">{{include property.html}}</p>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A server starts a timeout of 5 minutes for each request, and most requests end in a few milliseconds. When does Chronos remove the timer of a timeout that ended early from its list of timers?</p>
+<p>{{r c-pop c-pop2|It removes the timer in the first turn of its loop in which no active timer has an earlier time.}} {{m d-periodic|In the runs, a program with one loop that sleeps for a short period had such a turn. A program with two such loops, at different times in the period, did not have one.}} {{i|So in a program with some short loops, the cancelled timers can stay for the full 5 minutes. The number of entries is then about the number of requests in the last 5 minutes.}}</p>
+<p data-b="none">What to do with the answer:</p>
+<ul data-b="none">
+  <li>To find the largest size of the heap in a program with two or more short loops, multiply the rate of the waits by the length of the timeout. Do not use the number of waits that are active.</li>
+  <li>For many long timeouts, use one timer for a group of them, and keep the times in your own list. A cache with an idle time for each entry is an example.</li>
+  <li>In a test of memory, start a timer with an earlier time that stays active during the test. With no such timer, the test does not show these entries.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">Chronos is a library for asynchronous code in Nim. Its event loop runs the program in turns. In each turn it calls the functions that are ready, which are the callbacks. The loop has a heap of timers, and each timer has a time and a callback. A heap is a list that always has the smallest entry in the first place. A timer is active until its time comes or a cancel ends it. <code>sleepAsync(d)</code> waits for the duration <code>d</code>. <code>f.wait(d)</code> waits for the future <code>f</code>, and <code>d</code> is the limit of that wait. A future is an object that gets a value later. ORC, ARC and refc are three memory managers of Nim.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<ol>
+  <li>{{r c-heap c-order|The dispatcher has the timers in a heap, and the timer with the earliest time is the smallest entry.}} {{r c-set|<code>setTimer</code> adds an entry to the heap.}} {{r c-sleep|<code>sleepAsync</code> calls it, and a cancel of <code>sleepAsync</code> calls <code>clearTimer</code>.}} {{r c-waitimpl c-wait c-waitset|<code>wait</code> uses the procedure <code>waitImpl</code>. This also calls <code>setTimer</code>, and it calls <code>clearTimer</code> when its future ends first.}}</li>
+  <li>{{r c-clear|<code>clearTimer</code> only removes the callback from the entry. It does not remove the entry from the heap.}}</li>
+  <li>{{r c-pop c-pop2 c-turn|In each turn, the loop looks at the first entry of the heap. If it has no callback, the loop removes it and looks at the next one. If the entry has a callback and its time is in the future, the loop stops there. If the time of the entry came, the loop moves its callback to the list of ready callbacks, and also looks at the next entry.}}</li>
+  <li>{{i|So the first active timer keeps each cancelled entry that has a later time.}}</li>
+</ol>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{r c-run|The program <code>timers.nim</code> starts one other timer, or none. Then it does 10,000 waits, one after the other, and each wait ends early. It runs one turn of the loop and reads the number of entries. Then it cancels the other timer, runs one more turn, and reads the number again.}} {{include builds.html}}</p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The number of entries in the heap. Each build gave the same values. The number in the third column includes the other timer, if there is one</caption>
+  <thead><tr><th>10,000 waits of this form</th><th>Time of the other timer</th><th>Entries after the waits</th><th>Entries after a cancel of the other timer</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<p>{{r c-periodic|The program <code>periodic.nim</code> starts loops that sleep for 200 ms, again and again. Two loops are 100 ms apart. Then the program starts and cancels 10,000 waits of 5 minutes. It reads the number of entries at once, and again after 1 second.}}</p>
+<div class="scroll">
+<table id="d-periodic" data-b="measured">
+  <caption>The number of entries in the heap, with loops that have a period of 200 ms. Each build gave the same values. The numbers include one timer for each loop</caption>
+  <thead><tr><th>Loops</th><th>Entries after the cancels</th><th>Entries 1 second later</th></tr></thead>
+  <tbody>
+{{include periodic-rows.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/timers.nim">timers.nim</a>, <a href="evidence/periodic.nim">periodic.nim</a>, <a href="evidence/timers.table.txt">timers.table.txt</a>, <a href="evidence/periodic.table.txt">periodic.table.txt</a> and <a href="evidence/probe.py">probe.py</a>, which is the script that builds and runs the two programs. Its first lines give its command.</p>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li>The runs count the entries. They do not measure the memory of an entry or the time of a turn.</li>
+  <li>The runs are on Linux. The cited lines of the loop are for Unix systems, and not for Windows.</li>
+  <li>No run waits for 5 minutes.</li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-heap status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncengine.nim:81-82}}
+{{cite c-order status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncengine.nim:105-106}}
+{{cite c-set status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncengine.nim:1423-1431}}
+{{cite c-clear status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncengine.nim:1433-1434}}
+{{cite c-pop status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncengine.nim:175-186}}
+{{cite c-pop2 status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncengine.nim:201-210}}
+{{cite c-turn status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncengine.nim:1301-1367}}
+{{cite c-sleep status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncfutures.nim:1263-1282}}
+{{cite c-waitimpl status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncfutures.nim:1538-1553}}
+{{cite c-wait status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncfutures.nim:1500-1508}}
+{{cite c-waitset status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncfutures.nim:1532-1533}}
+{{cite c-run fcecin/fcecin.github.io@ded6ad68f10b29ca9085767c0eb2d397812417c7:notes/2026-12-30-cancelled-timer-stays-behind-an-earlier-one/evidence/timers.nim:5-32}}
+{{cite c-periodic fcecin/fcecin.github.io@f126c370fe214f1bb6cab16a48b9306fa91a27a4:notes/2026-12-30-cancelled-timer-stays-behind-an-earlier-one/evidence/periodic.nim:5-35}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

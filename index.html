@@ -30,6 +30,7 @@
     <li>nim</li>
     <li><a href="#nim-compiler">compiler</a></li>
     <li>nim-chronos</li>
+    <li><a href="#nim-chronos-asyncengine">asyncengine</a></li>
     <li><a href="#nim-chronos-asyncmacro">asyncmacro</a></li>
     <li>nim-libp2p</li>
     <li><a href="#nim-libp2p-autonat">autonat</a></li>
@@ -110,8 +111,14 @@
   <li><time>2026-12-23</time><a href="notes/2026-12-23-rudp-rate-limit-needs-both-numbers/">A rate limit of a RUDP channel needs two numbers</a></li>
 </ul>
 
+<h2 id="nim-chronos-asyncengine">nim-chronos asyncengine</h2>
+<ul class="list">
+  <li><time>2026-12-30</time><a href="notes/2026-12-30-cancelled-timer-stays-behind-an-earlier-one/">Chronos keeps a cancelled timer until each active timer with an earlier time is gone</a></li>
+</ul>
+
 <h2 id="nim-chronos-asyncmacro">nim-chronos asyncmacro</h2>
 <ul class="list">
+  <li><time>2026-12-30</time><a href="notes/2026-12-30-exception-after-await-leaks-before-nim-2-2-12/">Before Nim 2.2.12, each exception after an await stays in memory</a></li>
   <li><time>2026-12-30</time><a href="notes/2026-12-30-second-await-replaces-the-first-value/">In Chronos, a second await in one expression replaces the value of the first</a></li>
 </ul>
 

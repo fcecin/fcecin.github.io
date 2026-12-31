@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before Nim 2.2.12, each exception after an await stays in memory</title>
+<meta name="description" content="With ORC or ARC and a Nim version before 2.2.12, each cancel and each error after an await in a Chronos procedure stays in memory, and it uses about 200 bytes. Nim 2.2.12 has the correction.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>Before Nim 2.2.12, each exception after an <code>await</code> stays in memory</h1>
+  <p class="meta">December 30, 2026. The runs used nim-chronos at <code>931be224</code>, the head of its branch <code>master</code> on December 30, 2026, and the release 4.6.0, which is <code>4df99a51</code>. They used Nim 2.2.4, 2.2.6 and 2.2.14, on Linux and x86-64. The cited lines of the Nim compiler are at <code>79b1dcbf</code>, the head of its branch <code>devel</code> on the same day, and at the tags of 2.2.10 and 2.2.12. <span data-verified-commit="79b1dcbf0cb21991cbf950c68dfb10da9d609054" data-verified-date="2026-12-30">On December 30, 2026, the statements of this page were compared with <code>79b1dcbf</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="measured" data-d="d-runs">With ORC or ARC and Nim 2.2.4 or 2.2.6, each exception that a Chronos procedure gets after an <code>await</code> stays in memory, and it uses 195 bytes or more. A cancel is such an exception.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+
+<p class="result"><span data-b="measured" data-d="d-runs">With Nim 2.2.4 and 2.2.6, each cancel and each error after an <code>await</code> left 195 to 521 bytes in memory, with ORC and with ARC.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="measured" data-d="d-runs">With refc it left nothing, and with Nim 2.2.14 only one form with ARC left memory.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="read" data-c="c-fixed c-fixed-version">The correction is in the compiler, and Nim 2.2.12 has it.<sup class="basis"><a href="#c-fixed">7</a>, <a href="#c-fixed-version">8</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A service with Chronos uses ORC or ARC, and its memory grows slowly. It has many timeouts and many connections that fail. Is the defect in the source of the service?</p>
+<p><span data-b="inferred">Not always. With a Nim version before 2.2.12, the memory grows by about 200 bytes for each such event, also when the source of the service has no defect.<sup class="basis">inferred</sup></span> <span data-b="inferred">At 100 events in a second, that is about 1.7 GB in a day.<sup class="basis">inferred</sup></span></p>
+<p data-b="none">What to do with the answer:</p>
+<ul data-b="none">
+  <li>Before you look for a leak in the service, examine the version of Nim. Use 2.2.12 or later for a program that runs for a long time with ORC or ARC.</li>
+  <li>Use 2.2.12 or later also for a leak check of a library. With an earlier version, a test with a cancel shows a leak that is not from the library.</li>
+  <li>If you cannot change the version, do not use exceptions for frequent events. Return a <code>Result</code>, and use one timer for a group of timeouts.</li>
+  <li>Do cleanup in <code>finally</code>. Do not catch an exception and raise the same object again.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">Nim is a programming language, and Chronos is a library for asynchronous code in Nim. In a procedure with the mark <code>async</code>, <code>await</code> stops the procedure until a result is there. A cancel is a request to end such a procedure. The procedure gets it as the exception <code>CancelledError</code> at its <code>await</code>. In this note, an exception “after an <code>await</code>” is one that comes from an <code>await</code>, or that the procedure raises later.</p>
+<p data-b="none">ORC, ARC and refc are three memory managers of Nim. The option <code>--mm</code> of the compiler selects one.</p>
+<p data-b="none">A closure iterator is a function that can stop with <code>yield</code> and continue later. Chronos makes one from the body of each <code>async</code> procedure.</p>
+<p data-b="none">An <code>except</code> with a type is, for example, <code>except ValueError</code>. A memory manager with a count of references releases an object when no part of the program refers to it, and then the count is zero. A cycle is a group of objects that refer to each other, so their counts do not go to zero.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<ol>
+  <li><span data-b="read" data-c="c-wrap">Chronos puts the body of each <code>async</code> procedure into a <code>try</code>, with an <code>except</code> for <code>CancelledError</code> and for the other errors.<sup class="basis"><a href="#c-wrap">10</a></sup></span> <span data-b="inferred">So a cancel or an error comes to an <code>except</code> with a type, also when the source of the procedure has none.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="read" data-c="c-old c-old-version">For an <code>except</code> with a type in a closure iterator, Nim 2.2.10 calls <code>getCurrentException</code> to compare the type.<sup class="basis"><a href="#c-old">5</a>, <a href="#c-old-version">6</a></sup></span> <span data-b="read" data-c="c-pr c-fixed">This call adds one to the count of references of the exception, and nothing subtracts it again.<sup class="basis"><a href="#c-pr">4</a>, <a href="#c-fixed">7</a></sup></span> <span data-b="inferred">So the memory manager does not release the exception.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="read" data-c="c-fixed c-fixed-version">Nim 2.2.12 reads the exception from a variable of the iterator instead, and a comment there names the leak.<sup class="basis"><a href="#c-fixed">7</a>, <a href="#c-fixed-version">8</a></sup></span> <span data-b="read" data-c="c-devel">The branch <code>devel</code> has the same code.<sup class="basis"><a href="#c-devel">9</a></sup></span></li>
+</ol>
+<p><span data-b="read" data-c="c-issue c-issue-lib">The public issue 23615 of Nim describes this leak, with the module <code>asyncdispatch</code> of the standard library and not with Chronos.<sup class="basis"><a href="#c-issue">1</a>, <a href="#c-issue-lib">2</a></sup></span> <span data-b="read" data-c="c-pr-fixes">The pull request 26034 has the correction.<sup class="basis"><a href="#c-pr-fixes">3</a></sup></span> <span data-b="measured" data-d="d-plain">The last table shows the leak in an iterator that uses no library.<sup class="basis"><a href="#d-plain">run</a></sup></span></p>
+<p><span data-b="read" data-c="c-again">The row “raises it again” is the form <code>except CancelledError as e: raise e</code>.<sup class="basis"><a href="#c-again">11</a></sup></span> <span data-b="measured" data-d="d-runs">With ARC, this form also leaves 491 bytes with Nim 2.2.14.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+ <span data-b="inferred">With Nim 2.2.14, ORC releases that memory and ARC does not. ORC also finds cycles, so the cause is probably a cycle.<sup class="basis">inferred</sup></span> <span data-b="measured" data-d="d-runs">A <code>finally</code> with cleanup leaves nothing with Nim 2.2.14. With Nim 2.2.4 it leaves as much as the form that raises the exception again.<sup class="basis"><a href="#d-runs">run</a></sup></span></p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p><span data-b="read" data-c="c-measure c-resident">The program <code>leak.nim</code> makes 10,000 calls of one form and reads the memory of the process that is in RAM. Then it makes 100,000 more calls and reads it again.<sup class="basis"><a href="#c-measure">12</a>, <a href="#c-resident">13</a></sup></span> <span data-b="measured" data-d="d-runs">The 18 builds have two versions of Chronos (4.6.0, and <code>931be224</code>), three versions of Nim, and three memory managers. The two versions of Chronos gave the same numbers, and refc gave 0 in each row.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The growth of the process for each call of an <code>async</code> procedure, in bytes. It is the mean of 100,000 calls</caption>
+  <thead><tr><th rowspan="2">What occurs in the call</th><th colspan="2">Nim 2.2.4</th><th colspan="2">Nim 2.2.6</th><th colspan="2">Nim 2.2.14</th></tr><tr><th>ORC</th><th>ARC</th><th>ORC</th><th>ARC</th><th>ORC</th><th>ARC</th></tr></thead>
+  <tbody>
+    <tr><td>The await completes</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>An error before the first await</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>An error after an await</td><td><strong>200</strong></td><td><strong>195</strong></td><td><strong>200</strong></td><td><strong>195</strong></td><td>0</td><td>0</td></tr>
+    <tr><td>A cancel ends the procedure</td><td><strong>212</strong></td><td><strong>195</strong></td><td><strong>212</strong></td><td><strong>195</strong></td><td>0</td><td>0</td></tr>
+    <tr><td>A cancel, and except catches it</td><td><strong>225</strong></td><td><strong>195</strong></td><td><strong>225</strong></td><td><strong>195</strong></td><td>0</td><td>0</td></tr>
+    <tr><td>A cancel, and finally does cleanup</td><td><strong>521</strong></td><td><strong>491</strong></td><td><strong>225</strong></td><td><strong>195</strong></td><td>0</td><td>0</td></tr>
+    <tr><td>A cancel, and except raises it again</td><td><strong>521</strong></td><td><strong>491</strong></td><td><strong>521</strong></td><td><strong>491</strong></td><td>0</td><td><strong>491</strong></td></tr>
+
+  </tbody>
+</table>
+</div>
+<div class="scroll">
+<table id="d-plain" data-b="measured">
+  <caption>The same measurement for <code>plain.nim</code>, which uses no library, in bytes for each iterator</caption>
+  <thead><tr><th rowspan="2">What occurs</th><th colspan="2">Nim 2.2.4</th><th colspan="2">Nim 2.2.6</th><th colspan="2">Nim 2.2.14</th></tr><tr><th>ORC</th><th>ARC</th><th>ORC</th><th>ARC</th><th>ORC</th><th>ARC</th></tr></thead>
+  <tbody>
+    <tr><td>A closure iterator, and except catches the error</td><td><strong>168</strong></td><td><strong>163</strong></td><td><strong>168</strong></td><td><strong>163</strong></td><td>0</td><td>0</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/leak.nim">leak.nim</a>, <a href="evidence/plain.nim">plain.nim</a>, <a href="evidence/probe.py">probe.py</a>, <a href="evidence/leak.table.txt">leak.table.txt</a> and <a href="evidence/plain.table.txt">plain.table.txt</a>. The first lines of <code>probe.py</code> give its command.</p>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li>The runs do not have Nim 2.2.8, 2.2.10 or 2.2.12. The statement about 2.2.10 and 2.2.12 is from their source.</li>
+  <li>The builds do not have the option <code>-d:release</code>. Without that option, an exception also has a list of the calls that led to it. So the number of bytes can be smaller with the option.</li>
+  <li>No run tests the advice to use a <code>Result</code> or one timer for a group.</li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-issue" data-ref="https://github.com/nim-lang/Nim/issues/23615"><a href="https://github.com/nim-lang/Nim/issues/23615">Nim issue 23615</a>: <q>It seems there is a mem leak when raising exceptions from an async proc.</q></li>
+<li id="c-issue-lib" data-ref="https://github.com/nim-lang/Nim/issues/23615"><a href="https://github.com/nim-lang/Nim/issues/23615">Nim issue 23615</a>, the program: <q>import std/asyncdispatch</q></li>
+<li id="c-pr-fixes" data-ref="https://github.com/nim-lang/Nim/pull/26034"><a href="https://github.com/nim-lang/Nim/pull/26034">Nim pull request 26034</a>, which is merged: <q>Fixes #23615</q></li>
+<li id="c-pr" data-ref="https://github.com/nim-lang/Nim/pull/26034"><a href="https://github.com/nim-lang/Nim/pull/26034">Nim pull request 26034</a>: <q>the caught exception's refcount stays +1 forever</q></li>
+<li id="c-old" data-cite="nim-lang/Nim@bfeb3146d1638b39f69007a4ae5a23e23ae4e5ef:compiler/closureiters.nim#L329-342" data-history="1"><a href="https://github.com/nim-lang/Nim/blob/bfeb3146d1638b39f69007a4ae5a23e23ae4e5ef/compiler/closureiters.nim#L329-L342">closureiters.nim, lines 329 to 342</a>, at <code>bfeb3146</code> of <code>nim-lang/Nim</code><pre><code>    if c.kind == nkExceptBranch:
+      var ifBranch: PNode
+
+      if c.len &gt; 1:
+        var cond: PNode = nil
+        for i in 0..&lt;c.len - 1:
+          assert(c[i].kind == nkType)
+          let nextCond = newTreeIT(nkCall, c.info, ctx.g.getSysType(c.info, tyBool),
+            newSymNode(g.getSysMagic(c.info, "of", mOf)),
+            g.callCodegenProc("getCurrentException"),
+            c[i])
+
+          cond = if cond.isNil: nextCond
+                 else: g.newOr(cond, nextCond)</code></pre></li>
+<li id="c-old-version" data-cite="nim-lang/Nim@bfeb3146d1638b39f69007a4ae5a23e23ae4e5ef:lib/system/compilation.nim#L1-14" data-history="1"><a href="https://github.com/nim-lang/Nim/blob/bfeb3146d1638b39f69007a4ae5a23e23ae4e5ef/lib/system/compilation.nim#L1-L14">compilation.nim, lines 1 to 14</a>, at <code>bfeb3146</code> of <code>nim-lang/Nim</code><pre><code>const
+  NimMajor* {.intdefine.}: int = 2
+    ## is the major number of Nim's version. Example:
+    ##   ```nim
+    ##   when (NimMajor, NimMinor, NimPatch) &gt;= (1, 3, 1): discard
+    ##   ```
+    # see also std/private/since
+
+  NimMinor* {.intdefine.}: int = 2
+    ## is the minor number of Nim's version.
+    ## Odd for devel, even for releases.
+
+  NimPatch* {.intdefine.}: int = 10
+    ## is the patch number of Nim's version.</code></pre></li>
+<li id="c-fixed" data-cite="nim-lang/Nim@8e8fbf60693418dc95bb0d762fd660231d08a583:compiler/closureiters.nim#L332-350" data-history="1"><a href="https://github.com/nim-lang/Nim/blob/8e8fbf60693418dc95bb0d762fd660231d08a583/compiler/closureiters.nim#L332-L350">closureiters.nim, lines 332 to 350</a>, at <code>8e8fbf60</code> of <code>nim-lang/Nim</code><pre><code>    if c.kind == nkExceptBranch:
+      var ifBranch: PNode
+
+      if c.len &gt; 1:
+        var cond: PNode = nil
+        for i in 0..&lt;c.len - 1:
+          assert(c[i].kind == nkType)
+          # Use the :curExc env field (set by the wrapper before entering the
+          # except landing state) instead of calling getCurrentException():
+          # injectdestructors does not process the args of this raw generic
+          # `of` magic call, so an owning getCurrentException() temp would
+          # never be destroyed and the caught exception would leak (#23615).
+          let nextCond = newTreeIT(nkCall, c.info, ctx.g.getSysType(c.info, tyBool),
+            newSymNode(g.getSysMagic(c.info, "of", mOf)),
+            ctx.newCurExcAccess(),
+            c[i])
+
+          cond = if cond.isNil: nextCond
+                 else: g.newOr(cond, nextCond)</code></pre></li>
+<li id="c-fixed-version" data-cite="nim-lang/Nim@8e8fbf60693418dc95bb0d762fd660231d08a583:lib/system/compilation.nim#L1-14" data-history="1"><a href="https://github.com/nim-lang/Nim/blob/8e8fbf60693418dc95bb0d762fd660231d08a583/lib/system/compilation.nim#L1-L14">compilation.nim, lines 1 to 14</a>, at <code>8e8fbf60</code> of <code>nim-lang/Nim</code><pre><code>const
+  NimMajor* {.intdefine.}: int = 2
+    ## is the major number of Nim's version. Example:
+    ##   ```nim
+    ##   when (NimMajor, NimMinor, NimPatch) &gt;= (1, 3, 1): discard
+    ##   ```
+    # see also std/private/since
+
+  NimMinor* {.intdefine.}: int = 2
+    ## is the minor number of Nim's version.
+    ## Odd for devel, even for releases.
+
+  NimPatch* {.intdefine.}: int = 12
+    ## is the patch number of Nim's version.</code></pre></li>
+<li id="c-devel" data-cite="nim-lang/Nim@79b1dcbf0cb21991cbf950c68dfb10da9d609054:compiler/closureiters.nim#L340-348"><a href="https://github.com/nim-lang/Nim/blob/79b1dcbf0cb21991cbf950c68dfb10da9d609054/compiler/closureiters.nim#L340-L348">closureiters.nim, lines 340 to 348</a>, at <code>79b1dcbf</code> of <code>nim-lang/Nim</code><pre><code>          # Use the :curExc env field (set by the wrapper before entering the
+          # except landing state) instead of calling getCurrentException():
+          # injectdestructors does not process the args of this raw generic
+          # `of` magic call, so an owning getCurrentException() temp would
+          # never be destroyed and the caught exception would leak (#23615).
+          let nextCond = newTreeIT(nkCall, c.info, ctx.g.getSysType(c.info, tyBool),
+            newSymNode(g.getSysMagic(c.info, "of", mOf)),
+            ctx.newCurExcAccess(),
+            c[i])</code></pre></li>
+<li id="c-wrap" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncmacro.nim#L55-111"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncmacro.nim#L55-L111">asyncmacro.nim, lines 55 to 111</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>  # creates:
+  # try: `body`
+  # [for raise in raises]:
+  #   except `raise`: closureSucceeded = false; `castFutureSym`.fail(exc)
+  # finally:
+  #   if closureSucceeded:
+  #     `castFutureSym`.complete(result)
+  #
+  # Calling `complete` inside `finally` ensures that all success paths
+  # (including early returns and code inside nested finally statements and
+  # defer) are completed with the final contents of `result`
+  let
+    closureSucceeded = genSym(nskVar, "closureSucceeded")
+    nTry = nnkTryStmt.newTree(body)
+    excName = ident"exc"
+
+  # Depending on the exception type, we must have at most one of each of these
+  # "special" exception handlers that are needed to implement cancellation and
+  # Defect propagation
+  var
+    hasDefect = false
+    hasCancelledError = false
+    hasCatchableError = false
+
+  template addDefect =
+    if not hasDefect:
+      hasDefect = true
+      # When a Defect is raised, the program is in an undefined state and
+      # continuing running other tasks while the Future completion sits on the
+      # callback queue may lead to further damage so we re-raise them eagerly.
+      nTry.add nnkExceptBranch.newTree(
+            nnkInfix.newTree(ident"as", ident"Defect", excName),
+            nnkStmtList.newTree(
+              nnkAsgn.newTree(closureSucceeded, ident"false"),
+              nnkRaiseStmt.newTree(excName)
+            )
+          )
+  template addCancelledError =
+    if not hasCancelledError:
+      hasCancelledError = true
+      nTry.add nnkExceptBranch.newTree(
+                ident"CancelledError",
+                nnkStmtList.newTree(
+                  nnkAsgn.newTree(closureSucceeded, ident"false"),
+                  newCall(ident "cancelAndSchedule", fut)
+                )
+              )
+
+  template addCatchableError =
+    if not hasCatchableError:
+      hasCatchableError = true
+      nTry.add nnkExceptBranch.newTree(
+                nnkInfix.newTree(ident"as", ident"CatchableError", excName),
+                nnkStmtList.newTree(
+                  nnkAsgn.newTree(closureSucceeded, ident"false"),
+                  newCall(ident "internalFail", fut, excName)
+                ))</code></pre></li>
+<li id="c-again" data-cite="fcecin/fcecin.github.io@ded6ad68f10b29ca9085767c0eb2d397812417c7:notes/2026-12-30-exception-after-await-leaks-before-nim-2-2-12/evidence/leak.nim#L22-24"><a href="https://github.com/fcecin/fcecin.github.io/blob/ded6ad68f10b29ca9085767c0eb2d397812417c7/notes/2026-12-30-exception-after-await-leaks-before-nim-2-2-12/evidence/leak.nim#L22-L24">leak.nim, lines 22 to 24</a>, at <code>ded6ad68</code> of <code>fcecin/fcecin.github.io</code><pre><code>proc raisesAgain(g: Gate) {.async: (raises: [CancelledError]).} =
+  try: await g
+  except CancelledError as e: raise e</code></pre></li>
+<li id="c-measure" data-cite="fcecin/fcecin.github.io@ded6ad68f10b29ca9085767c0eb2d397812417c7:notes/2026-12-30-exception-after-await-leaks-before-nim-2-2-12/evidence/leak.nim#L31-52"><a href="https://github.com/fcecin/fcecin.github.io/blob/ded6ad68f10b29ca9085767c0eb2d397812417c7/notes/2026-12-30-exception-after-await-leaks-before-nim-2-2-12/evidence/leak.nim#L31-L52">leak.nim, lines 31 to 52</a>, at <code>ded6ad68</code> of <code>fcecin/fcecin.github.io</code><pre><code>template measure(name: string, stop: static bool, call: untyped) =
+  block:
+    proc oneCall() =
+      let g {.inject.} = Gate.init("gate")
+      let f = call
+      when stop: f.cancelSoon()
+      else: g.complete()
+      while not f.finished(): poll()
+    for _ in 0 ..&lt; Warm: oneCall()
+    GC_fullCollect()
+    let before = residentKb()
+    for _ in 0 ..&lt; Calls: oneCall()
+    GC_fullCollect()
+    echo name, "\t", (residentKb() - before) * 1024 div Calls
+
+measure("The await completes", false, waits(g))
+measure("An error before the first await", false, failsFirst(g))
+measure("An error after an await", false, fails(g))
+measure("A cancel ends the procedure", true, waits(g))
+measure("A cancel, and except catches it", true, catches(g))
+measure("A cancel, and finally does cleanup", true, cleans(g))
+measure("A cancel, and except raises it again", true, raisesAgain(g))</code></pre></li>
+<li id="c-resident" data-cite="fcecin/fcecin.github.io@ded6ad68f10b29ca9085767c0eb2d397812417c7:notes/2026-12-30-exception-after-await-leaks-before-nim-2-2-12/evidence/leak.nim#L5-13"><a href="https://github.com/fcecin/fcecin.github.io/blob/ded6ad68f10b29ca9085767c0eb2d397812417c7/notes/2026-12-30-exception-after-await-leaks-before-nim-2-2-12/evidence/leak.nim#L5-L13">leak.nim, lines 5 to 13</a>, at <code>ded6ad68</code> of <code>fcecin/fcecin.github.io</code><pre><code>const (Warm, Calls) = (10_000, 100_000)
+
+type Gate = Future[void].Raising([CancelledError])
+
+proc residentKb(): int {.raises: [].} =
+  try:
+    for line in lines("/proc/self/status"):
+      if line.startsWith("VmRSS"): return parseInt(line.splitWhitespace()[1])
+  except CatchableError: discard</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

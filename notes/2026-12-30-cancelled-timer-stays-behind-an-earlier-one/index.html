@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronos keeps a cancelled timer until each active timer with an earlier time is gone</title>
+<meta name="description" content="In nim-chronos, a cancel empties a timer and leaves it in the heap until it is the first entry. Many long timeouts that end early can thus fill the heap.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>Chronos keeps a cancelled timer until each active timer with an earlier time is gone</h1>
+  <p class="meta">December 30, 2026. The cited lines of nim-chronos are at <code>931be224</code>, the head of its branch <code>master</code> on December 30, 2026. The runs used that commit and the release 4.6.0, which is <code>4df99a51</code>, with Nim 2.2.4, 2.2.6 and 2.2.14, on Linux and x86-64. <span data-verified-commit="931be224d3904f44b7e2d762040831b8cccb8bfd" data-verified-date="2026-12-30">On December 30, 2026, the statements of this page were compared with <code>931be224</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="measured" data-d="d-runs">Chronos keeps a cancelled timer in its heap while a timer with an earlier time is active. With an active timer of 1 minute, 10,000 cancelled waits of 5 minutes left 10,001 entries.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+
+<p class="result"><span data-b="measured" data-d="d-runs">After 10,000 waits of 5 minutes that ended early, the heap had 10,001 entries when a timer of 1 minute was active. With a timer of 1 hour it had 1 entry, and with no other timer it had none.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="measured" data-d="d-runs">The 18 builds gave the same numbers.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A server starts a timeout of 5 minutes for each request, and most requests end in a few milliseconds. When does Chronos remove the timer of a timeout that ended early from its list of timers?</p>
+<p><span data-b="read" data-c="c-pop c-pop2">It removes the timer in the first turn of its loop in which no active timer has an earlier time.<sup class="basis"><a href="#c-pop">5</a>, <a href="#c-pop2">6</a></sup></span> <span data-b="measured" data-d="d-periodic">In the runs, a program with one loop that sleeps for a short period had such a turn. A program with two such loops, at different times in the period, did not have one.<sup class="basis"><a href="#d-periodic">run</a></sup></span> <span data-b="inferred">So in a program with some short loops, the cancelled timers can stay for the full 5 minutes. The number of entries is then about the number of requests in the last 5 minutes.<sup class="basis">inferred</sup></span></p>
+<p data-b="none">What to do with the answer:</p>
+<ul data-b="none">
+  <li>To find the largest size of the heap in a program with two or more short loops, multiply the rate of the waits by the length of the timeout. Do not use the number of waits that are active.</li>
+  <li>For many long timeouts, use one timer for a group of them, and keep the times in your own list. A cache with an idle time for each entry is an example.</li>
+  <li>In a test of memory, start a timer with an earlier time that stays active during the test. With no such timer, the test does not show these entries.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">Chronos is a library for asynchronous code in Nim. Its event loop runs the program in turns. In each turn it calls the functions that are ready, which are the callbacks. The loop has a heap of timers, and each timer has a time and a callback. A heap is a list that always has the smallest entry in the first place. A timer is active until its time comes or a cancel ends it. <code>sleepAsync(d)</code> waits for the duration <code>d</code>. <code>f.wait(d)</code> waits for the future <code>f</code>, and <code>d</code> is the limit of that wait. A future is an object that gets a value later. ORC, ARC and refc are three memory managers of Nim.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<ol>
+  <li><span data-b="read" data-c="c-heap c-order">The dispatcher has the timers in a heap, and the timer with the earliest time is the smallest entry.<sup class="basis"><a href="#c-heap">1</a>, <a href="#c-order">2</a></sup></span> <span data-b="read" data-c="c-set"><code>setTimer</code> adds an entry to the heap.<sup class="basis"><a href="#c-set">3</a></sup></span> <span data-b="read" data-c="c-sleep"><code>sleepAsync</code> calls it, and a cancel of <code>sleepAsync</code> calls <code>clearTimer</code>.<sup class="basis"><a href="#c-sleep">8</a></sup></span> <span data-b="read" data-c="c-waitimpl c-wait c-waitset"><code>wait</code> uses the procedure <code>waitImpl</code>. This also calls <code>setTimer</code>, and it calls <code>clearTimer</code> when its future ends first.<sup class="basis"><a href="#c-waitimpl">9</a>, <a href="#c-wait">10</a>, <a href="#c-waitset">11</a></sup></span></li>
+  <li><span data-b="read" data-c="c-clear"><code>clearTimer</code> only removes the callback from the entry. It does not remove the entry from the heap.<sup class="basis"><a href="#c-clear">4</a></sup></span></li>
+  <li><span data-b="read" data-c="c-pop c-pop2 c-turn">In each turn, the loop looks at the first entry of the heap. If it has no callback, the loop removes it and looks at the next one. If the entry has a callback and its time is in the future, the loop stops there. If the time of the entry came, the loop moves its callback to the list of ready callbacks, and also looks at the next entry.<sup class="basis"><a href="#c-pop">5</a>, <a href="#c-pop2">6</a>, <a href="#c-turn">7</a></sup></span></li>
+  <li><span data-b="inferred">So the first active timer keeps each cancelled entry that has a later time.<sup class="basis">inferred</sup></span></li>
+</ol>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p><span data-b="read" data-c="c-run">The program <code>timers.nim</code> starts one other timer, or none. Then it does 10,000 waits, one after the other, and each wait ends early. It runs one turn of the loop and reads the number of entries. Then it cancels the other timer, runs one more turn, and reads the number again.<sup class="basis"><a href="#c-run">12</a></sup></span> <span data-b="measured" data-d="d-runs">Each of the 18 builds has one of two versions of Chronos (4.6.0, and <code>931be224</code>), one of 3 versions of Nim (2.2.4, 2.2.6, 2.2.14), and one of three memory managers (ORC, ARC and refc).<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The number of entries in the heap. Each build gave the same values. The number in the third column includes the other timer, if there is one</caption>
+  <thead><tr><th>10,000 waits of this form</th><th>Time of the other timer</th><th>Entries after the waits</th><th>Entries after a cancel of the other timer</th></tr></thead>
+  <tbody>
+    <tr><td><code>sleepAsync(5.minutes) with a cancel</code></td><td>none</td><td>0</td><td>0</td></tr>
+    <tr><td><code>reply().wait(5.minutes)</code></td><td>none</td><td>0</td><td>0</td></tr>
+    <tr><td><code>sleepAsync(5.minutes) with a cancel</code></td><td>1 minute</td><td>10,001</td><td>0</td></tr>
+    <tr><td><code>reply().wait(5.minutes)</code></td><td>1 minute</td><td>10,001</td><td>0</td></tr>
+    <tr><td><code>sleepAsync(5.minutes) with a cancel</code></td><td>1 hour</td><td>1</td><td>0</td></tr>
+    <tr><td><code>reply().wait(5.minutes)</code></td><td>1 hour</td><td>1</td><td>0</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p><span data-b="read" data-c="c-periodic">The program <code>periodic.nim</code> starts loops that sleep for 200 ms, again and again. Two loops are 100 ms apart. Then the program starts and cancels 10,000 waits of 5 minutes. It reads the number of entries at once, and again after 1 second.<sup class="basis"><a href="#c-periodic">13</a></sup></span></p>
+<div class="scroll">
+<table id="d-periodic" data-b="measured">
+  <caption>The number of entries in the heap, with loops that have a period of 200 ms. Each build gave the same values. The numbers include one timer for each loop</caption>
+  <thead><tr><th>Loops</th><th>Entries after the cancels</th><th>Entries 1 second later</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>1</td><td>10,001</td><td>1</td></tr>
+    <tr><td>2</td><td>10,002</td><td>10,002</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/timers.nim">timers.nim</a>, <a href="evidence/periodic.nim">periodic.nim</a>, <a href="evidence/timers.table.txt">timers.table.txt</a>, <a href="evidence/periodic.table.txt">periodic.table.txt</a> and <a href="evidence/probe.py">probe.py</a>, which is the script that builds and runs the two programs. Its first lines give its command.</p>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li>The runs count the entries. They do not measure the memory of an entry or the time of a turn.</li>
+  <li>The runs are on Linux. The cited lines of the loop are for Unix systems, and not for Windows.</li>
+  <li>No run waits for 5 minutes.</li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-heap" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncengine.nim#L81-82"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncengine.nim#L81-L82">asyncengine.nim, lines 81 to 82</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>  DispatcherBase = object of RootRef
+    timers*: HeapQueue[TimerCallback]</code></pre></li>
+<li id="c-order" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncengine.nim#L105-106"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncengine.nim#L105-L106">asyncengine.nim, lines 105 to 106</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>proc `&lt;`(a, b: TimerCallback): bool =
+  result = a.finishAt &lt; b.finishAt</code></pre></li>
+<li id="c-set" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncengine.nim#L1423-1431"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncengine.nim#L1423-L1431">asyncengine.nim, lines 1423 to 1431</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>
+proc setTimer*(at: Moment, cb: CallbackFunc,
+               udata: pointer = nil): TimerCallback =
+  ## Arrange for the callback ``cb`` to be called at the given absolute
+  ## timestamp ``at``. You can also pass ``udata`` to callback.
+  let loop = getThreadDispatcher()
+  result = TimerCallback(finishAt: at,
+                         function: AsyncCallback(function: cb, udata: udata))
+  loop.timers.push(result)</code></pre></li>
+<li id="c-clear" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncengine.nim#L1433-1434"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncengine.nim#L1433-L1434">asyncengine.nim, lines 1433 to 1434</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>proc clearTimer*(timer: TimerCallback) {.inline.} =
+  timer.function = default(AsyncCallback)</code></pre></li>
+<li id="c-pop" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncengine.nim#L175-186"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncengine.nim#L175-L186">asyncengine.nim, lines 175 to 186</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>template processTimersGetTimeout(loop, timeout: untyped) =
+  var lastFinish = curTime
+  while loop.timers.len &gt; 0:
+    if loop.timers[0].function.function.isNil:
+      discard loop.timers.pop()
+      continue
+
+    lastFinish = loop.timers[0].finishAt
+    if curTime &lt; lastFinish:
+      break
+
+    loop.callbacks.addLast(loop.timers.pop().function)</code></pre></li>
+<li id="c-pop2" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncengine.nim#L201-210"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncengine.nim#L201-L210">asyncengine.nim, lines 201 to 210</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>template processTimers(loop: untyped) =
+  var curTime = Moment.now()
+  while loop.timers.len &gt; 0:
+    if loop.timers[0].function.function.isNil:
+      discard loop.timers.pop()
+      continue
+
+    if curTime &lt; loop.timers[0].finishAt:
+      break
+    loop.callbacks.addLast(loop.timers.pop().function)</code></pre></li>
+<li id="c-turn" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncengine.nim#L1301-1367"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncengine.nim#L1301-L1367">asyncengine.nim, lines 1301 to 1367</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>  proc poll*() {.tags: [NestedPoll, RootEffect].} =
+    ## Perform single asynchronous step.
+    let loop = getThreadDispatcher()
+    loop.preparePoll()
+
+    var curTime = Moment.now()
+    var curTimeout = 0
+
+    when not chronosStrictReentrancy:
+      # On reentrant `poll` calls from `processCallbacks`, e.g., `waitFor`,
+      # complete pending work of the outer `processCallbacks` call.
+      # On non-reentrant `poll` calls, this only removes sentinel element.
+      # Although reentrancy is not allowed in general, we strive not to crash
+      # if it happens, maintaining a semblance of past behavior.
+      loop.processCallbacks()
+
+    # Moving expired timers to `loop.callbacks` and calculate timeout.
+    loop.processTimersGetTimeout(curTimeout)
+
+    # Processing IO descriptors and all hardware events.
+    let count = loop.selector.selectInto2(curTimeout, loop.keys).valueOr:
+      raiseOsDefect(error, "poll(): Unable to get OS events")
+
+    var hasWakeup = false
+    for i in 0 ..&lt; count:
+      let fd = loop.keys[i].fd
+      let events = loop.keys[i].events
+
+      withData(loop.selector, cint(fd), adata) do:
+        if {Event.Read, Event.Error} * events != {}:
+          if not isNil(adata.reader.function):
+            loop.callbacks.addLast(adata.reader)
+          else:
+            hasWakeup = true
+
+        if {Event.Write, Event.Error} * events != {}:
+          if not isNil(adata.writer.function):
+            loop.callbacks.addLast(adata.writer)
+
+        if Event.User in events:
+          if not isNil(adata.reader.function):
+            loop.callbacks.addLast(adata.reader)
+
+        when chronosEventEngine in ["epoll", "kqueue"]:
+          let customSet = {Event.Timer, Event.Signal, Event.Process,
+                           Event.Vnode}
+          if customSet * events != {}:
+            if not isNil(adata.reader.function):
+              loop.callbacks.addLast(adata.reader)
+
+    if count == loop.keys.len() and loop.keys.len() &lt; chronosEventsCount:
+      # If we filled the event seq, it's likely that we could have fetched
+      # more events in a single call - fetching more events means less work
+      # since we don't have to poll as often under load and we can
+      # batch more work in a single event loop iteration.
+      loop.keys.setLen(min(loop.keys.len * 2, chronosEventsCount))
+
+    when hasThreadSupport:
+      if hasWakeup:
+        # Drain the wakeup descriptor - this must be done before processing the
+        # thread callbacks since otherwise we might accidentally drain a wakeup
+        # for a callback we did not yet process
+        loop.drainWakeupFd()
+        loop.processThreadCallbacks()
+
+    # Moving expired timers to `loop.callbacks`.
+    loop.processTimers()</code></pre></li>
+<li id="c-sleep" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncfutures.nim#L1263-1282"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncfutures.nim#L1263-L1282">asyncfutures.nim, lines 1263 to 1282</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>proc sleepAsync*(duration: Duration): Future[void] {.
+    async: (raw: true, raises: [CancelledError]).} =
+  ## Suspends the execution of the current async procedure for the next
+  ## ``duration`` time.
+  var retFuture = newFuture[void]("chronos.sleepAsync(Duration)")
+  let moment = Moment.fromNow(duration)
+  var timer: TimerCallback
+
+  proc completion(data: pointer) {.gcsafe.} =
+    if not(retFuture.finished()):
+      retFuture.complete()
+    timer = nil # Release circular reference (for gc:arc)
+
+  proc cancellation(udata: pointer) {.gcsafe.} =
+    if not isNil(timer):
+      clearTimer(timer)
+    timer = nil # Release circular reference (for gc:arc)
+
+  retFuture.cancelCallback = cancellation
+  timer = setTimer(moment, completion)</code></pre></li>
+<li id="c-waitimpl" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncfutures.nim#L1538-1553"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncfutures.nim#L1538-L1553">asyncfutures.nim, lines 1538 to 1553</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>proc wait*[T](fut: Future[T], timeout = InfiniteDuration): Future[T] =
+  ## Returns a future which will complete once future ``fut`` completes
+  ## or if timeout of ``timeout`` milliseconds has been expired.
+  ##
+  ## If ``timeout`` is ``-1``, then statement ``await wait(fut)`` is
+  ## equal to ``await fut``.
+  ##
+  ## TODO: In case when ``fut`` got cancelled, what result Future[T]
+  ## should return, because it can't be cancelled too.
+  var
+    retFuture = newFuture[T]("chronos.wait(duration)",
+                             {FutureFlag.OwnCancelSchedule})
+      # We set `OwnCancelSchedule` flag, because we going to cancel `retFuture`
+      # manually at proper time.
+
+  waitImpl(fut, retFuture, timeout)</code></pre></li>
+<li id="c-wait" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncfutures.nim#L1500-1508"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncfutures.nim#L1500-L1508">asyncfutures.nim, lines 1500 to 1508</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>      if not(fut.finished()):
+        # Timer exceeded first.
+        timeouted = true
+        fut.cancelSoon()
+      else:
+        # Future `fut` completed/failed/cancelled first.
+        if not(isNil(timer)):
+          clearTimer(timer)
+        fut.completeFuture(false)</code></pre></li>
+<li id="c-waitset" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncfutures.nim#L1532-1533"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncfutures.nim#L1532-L1533">asyncfutures.nim, lines 1532 to 1533</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>      retFuture.cancelCallback = cancellation
+      timer = setTimer(moment, continuation, nil)</code></pre></li>
+<li id="c-run" data-cite="fcecin/fcecin.github.io@ded6ad68f10b29ca9085767c0eb2d397812417c7:notes/2026-12-30-cancelled-timer-stays-behind-an-earlier-one/evidence/timers.nim#L5-32"><a href="https://github.com/fcecin/fcecin.github.io/blob/ded6ad68f10b29ca9085767c0eb2d397812417c7/notes/2026-12-30-cancelled-timer-stays-behind-an-earlier-one/evidence/timers.nim#L5-L32">timers.nim, lines 5 to 32</a>, at <code>ded6ad68</code> of <code>fcecin/fcecin.github.io</code><pre><code>const Waits = 10_000
+
+proc held(): int = getThreadDispatcher().timers.len
+
+proc turn() =
+  # A callback that is ready, so that `poll` does not block.
+  callSoon(proc(udata: pointer) {.gcsafe, raises: [].} = discard)
+  poll()
+
+proc cancelledSleep() {.async: (raises: []).} =
+  await sleepAsync(5.minutes).cancelAndWait()
+
+proc reply(): Future[int] {.async: (raises: [CancelledError]).} =
+  await sleepAsync(ZeroDuration)
+  1
+
+proc run(wait, live: string, other: Duration, once: proc() {.gcsafe.}) =
+  let timer = if other == ZeroDuration: nil else: sleepAsync(other)
+  for _ in 0 ..&lt; Waits: once()
+  turn()
+  let during = held()
+  if not timer.isNil: waitFor timer.cancelAndWait()
+  turn()
+  echo wait, "\t", live, "\t", during, "\t", held()
+
+for (live, other) in [("none", ZeroDuration), ("1 minute", 1.minutes), ("1 hour", 1.hours)]:
+  run("sleepAsync(5.minutes) with a cancel", live, other, proc() = waitFor cancelledSleep())
+  run("reply().wait(5.minutes)", live, other, proc() = discard waitFor reply().wait(5.minutes))</code></pre></li>
+<li id="c-periodic" data-cite="fcecin/fcecin.github.io@f126c370fe214f1bb6cab16a48b9306fa91a27a4:notes/2026-12-30-cancelled-timer-stays-behind-an-earlier-one/evidence/periodic.nim#L5-35"><a href="https://github.com/fcecin/fcecin.github.io/blob/f126c370fe214f1bb6cab16a48b9306fa91a27a4/notes/2026-12-30-cancelled-timer-stays-behind-an-earlier-one/evidence/periodic.nim#L5-L35">periodic.nim, lines 5 to 35</a>, at <code>f126c370</code> of <code>fcecin/fcecin.github.io</code><pre><code>const
+  Waits = 10_000
+  Period = 200.milliseconds
+
+proc held(): int = getThreadDispatcher().timers.len
+
+proc turn() =
+  # A callback that is ready, so that `poll` does not block.
+  callSoon(proc(udata: pointer) {.gcsafe, raises: [].} = discard)
+  poll()
+
+proc turnsFor(d: Duration) =
+  let ending = Moment.now() + d
+  while Moment.now() &lt; ending: turn()
+
+proc periodic(first: Duration) {.async: (raises: [CancelledError]).} =
+  await sleepAsync(first)
+  while true: await sleepAsync(Period)
+
+for loops in 0 .. 2:
+  # The loops have the same period, and they start at different times in it.
+  var running: seq[Future[void].Raising([CancelledError])]
+  for i in 0 ..&lt; loops: running.add(periodic(Period * (i + 1) div loops))
+  for _ in 0 ..&lt; Waits: sleepAsync(5.minutes).cancelSoon()
+  turn()
+  let atOnce = held()
+  turnsFor(Period * 5)
+  echo loops, "\t", atOnce, "\t", held()
+  for loop in running: waitFor loop.cancelAndWait()
+  turn()
+  doAssert held() == 0</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

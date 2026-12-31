@@ -1,0 +1,1 @@
+{{m d-runs|With Nim 2.2.4 and 2.2.6, each cancel and each error after an <code>await</code> left 195 to 521 bytes in memory, with ORC and with ARC.}} {{m d-runs|With refc it left nothing, and with Nim 2.2.14 only one form with ARC left memory.}} {{r c-fixed c-fixed-version|The correction is in the compiler, and Nim 2.2.12 has it.}}
