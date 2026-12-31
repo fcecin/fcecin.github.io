@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build and run timers.nim with each version of Chronos and of Nim. It needs Linux.
+"""Build and run timers.nim and periodic.nim with each version of Chronos and of Nim.
+It needs Linux.
 
   probe.py --nim 2.2.6=<nim> --chronos 4.6.0=<clone> --path <dir of results> --out <dir>
 
@@ -10,7 +11,7 @@ of Chronos, the version of Nim, the memory manager, and one line of the program.
 import argparse, concurrent.futures, pathlib, subprocess, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
-PROGRAMS = ['timers']
+PROGRAMS = ['timers', 'periodic']
 p = argparse.ArgumentParser()
 for name in ('--nim', '--chronos', '--path'):
     p.add_argument(name, action='append', required=True)
