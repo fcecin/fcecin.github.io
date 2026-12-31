@@ -29,12 +29,15 @@
     <li><a href="#minx-rudp">rudp</a></li>
     <li>nim</li>
     <li><a href="#nim-compiler">compiler</a></li>
+    <li>nim-bearssl</li>
+    <li><a href="#nim-bearssl-rand">rand</a></li>
     <li>nim-chronos</li>
     <li><a href="#nim-chronos-asyncengine">asyncengine</a></li>
     <li><a href="#nim-chronos-asyncmacro">asyncmacro</a></li>
     <li>nim-libp2p</li>
     <li><a href="#nim-libp2p-autonat">autonat</a></li>
     <li><a href="#nim-libp2p-peerinfo">peerinfo</a></li>
+    <li><a href="#nim-libp2p-rng">rng</a></li>
     <li><a href="#meta">meta</a></li>
   </ul>
 </header>
@@ -111,6 +114,11 @@
   <li><time>2026-12-23</time><a href="notes/2026-12-23-rudp-rate-limit-needs-both-numbers/">A rate limit of a RUDP channel needs two numbers</a></li>
 </ul>
 
+<h2 id="nim-bearssl-rand">nim-bearssl rand</h2>
+<ul class="list">
+  <li><time>2026-12-31</time><a href="notes/2026-12-31-bearssl-seed-comes-from-the-processor/">nim-bearssl gets its seed from the processor, and not from getrandom</a></li>
+</ul>
+
 <h2 id="nim-chronos-asyncengine">nim-chronos asyncengine</h2>
 <ul class="list">
   <li><time>2026-12-30</time><a href="notes/2026-12-30-cancelled-timer-stays-behind-an-earlier-one/">Chronos keeps a cancelled timer until each active timer with an earlier time is gone</a></li>
@@ -136,6 +144,11 @@
 <h2 id="nim-libp2p-peerinfo">nim-libp2p peerinfo</h2>
 <ul class="list">
   <li><time>2026-12-23</time><a href="notes/2026-12-23-address-order-change-calls-no-observer/">An observer of peerInfo gets no call when only the order of the announced addresses changes</a></li>
+</ul>
+
+<h2 id="nim-libp2p-rng">nim-libp2p rng</h2>
+<ul class="list">
+  <li><time>2026-12-31</time><a href="notes/2026-12-31-bearssl-seed-comes-from-the-processor/">nim-bearssl gets its seed from the processor, and not from getrandom</a></li>
 </ul>
 
 <h2 id="meta">meta</h2>

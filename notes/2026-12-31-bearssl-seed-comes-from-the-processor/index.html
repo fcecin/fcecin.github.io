@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nim-bearssl gets its seed from the processor, and not from getrandom</title>
+<meta name="description" content="On an x86 processor with RDRAND, nim-bearssl gets the seed of its random source from that instruction. A replacement of getrandom and getentropy has no effect on it. A build of BearSSL with BR_RDRAND=0 uses getentropy.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>nim-bearssl gets its seed from the processor, and not from <code>getrandom</code></h1>
+  <p class="meta">December 31, 2026. The runs used nim-bearssl at <code>93da07e8</code>, the head of its branch <code>master</code> on that day, and BearSSL at <code>7bea48e5</code>, its submodule. They used Nim 2.2.6 on Linux and x86-64. The cited lines of nim-libp2p are at <code>8f21c195</code>, the head of its branch <code>master</code>. <span data-verified-commit="93da07e89dcb2dbe7f965787da9e149f30e54d08" data-verified-date="2026-12-31">On December 31, 2026, the statements of this page were compared with <code>93da07e8</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="read" data-c="c-new c-binding c-select c-fallback">On x86 with RDRAND, nim-bearssl gets the seed of its random source from that instruction, and asks the system only if the instruction fails.<sup class="basis"><a href="#c-new">1</a>, <a href="#c-binding">2</a>, <a href="#c-select">6</a>, <a href="#c-fallback">10</a></sup></span> <span data-b="measured" data-d="d-runs">So constant results from <code>getrandom</code> and <code>getentropy</code> do not make a run repeat.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+
+<p class="result"><span data-b="measured" data-d="d-runs">With constant results from <code>getrandom</code> and <code>getentropy</code>, 20 runs of the default build gave 20 different results. With the definition <code>BR_RDRAND=0</code>, 20 runs gave 1 result.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">You want a test that gives the same keys in each run, for example in a simulation or in the repeat of a failure. The test replaces the random calls of the system with calls that give known bytes. Does a program with nim-bearssl or nim-libp2p then repeat?</p>
+<p><span data-b="measured" data-d="d-runs">It does not, on a processor with RDRAND.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="inferred">A trace of the system calls, for example with <code>strace</code>, does not show the cause, because the instruction is not a system call.<sup class="basis">inferred</sup></span></p>
+<p data-b="none">What to do with the answer:</p>
+<ul data-b="none">
+  <li>If you replace the calls, also build with <code>--passC:-DBR_RDRAND=0</code>. <code>--passC</code> is an option of Nim, and it gives an option to the C compiler. Use this definition only for the build of the test.</li>
+  <li>If the test makes the random source itself, give it a seed. <span data-b="read" data-c="c-init"><code>HmacDrbgContext.init</code> makes a random source from an array with the seed.<sup class="basis"><a href="#c-init">3</a></sup></span> <span data-b="read" data-c="c-wrap">In nim-libp2p, <code>newBearSslRng</code> accepts a random source of the type <code>ref HmacDrbgContext</code>.<sup class="basis"><a href="#c-wrap">4</a></sup></span></li>
+  <li>Do not conclude from a trace with no <code>getrandom</code> that a program uses no random data.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">BearSSL is a library for cryptography in C, and nim-bearssl lets a program in Nim call it. nim-libp2p is a library for connections between peers, and it uses nim-bearssl.</p>
+<p data-b="none">A random source here is a generator that makes all its bytes from a seed. The same seed gives the same bytes. In BearSSL, a seeder is a function that puts a seed into a generator. <code>HmacDrbgContext</code> is the type of a generator in nim-bearssl.</p>
+<p data-b="none">RDRAND is an instruction of x86 processors that gives random bits. <code>getrandom</code> and <code>getentropy</code> are functions of the C library on Linux, and they give random bytes of the system.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<ol>
+  <li><span data-b="read" data-c="c-new"><code>HmacDrbgContext.new()</code> asks <code>prngSeederSystem</code> for a seeder and calls it.<sup class="basis"><a href="#c-new">1</a></sup></span> <span data-b="read" data-c="c-new">Its comment says that the seed comes from “the OS / system”.<sup class="basis"><a href="#c-new">1</a></sup></span> <span data-b="read" data-c="c-libp2p"><code>newRng</code> of nim-libp2p does the same.<sup class="basis"><a href="#c-libp2p">5</a></sup></span></li>
+  <li><span data-b="read" data-c="c-binding"><code>prngSeederSystem</code> is <code>br_prng_seeder_system</code> of BearSSL.<sup class="basis"><a href="#c-binding">2</a></sup></span> <span data-b="read" data-c="c-select c-supported">If the build has <code>BR_RDRAND</code> and the processor has the instruction, this function gives the seeder <code>rdrand</code>. If one of the two conditions is false, it gives <code>getentropy</code> on Linux.<sup class="basis"><a href="#c-select">6</a>, <a href="#c-supported">7</a></sup></span></li>
+  <li><span data-b="read" data-c="c-default">On x86, a macro of the C source sets <code>BR_RDRAND</code> to 1 for GCC 4.6, Clang 3.7, MSC 2012 and later versions, if the command of the compiler does not define it.<sup class="basis"><a href="#c-default">8</a></sup></span> <span data-b="measured" data-d="d-runs">With <code>-DBR_RDRAND=0</code> in that command, BearSSL selected <code>getentropy</code>.<sup class="basis"><a href="#d-runs">run</a></sup></span></li>
+  <li><span data-b="read" data-c="c-body">The seeder <code>rdrand</code> makes 32 bytes of seed with the instruction. It fails if ten attempts for one word give no value.<sup class="basis"><a href="#c-body">9</a></sup></span> <span data-b="read" data-c="c-fallback">It calls the system only then.<sup class="basis"><a href="#c-fallback">10</a></sup></span></li>
+</ol>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p data-b="none">The program <code>seed.nim</code> prints the name of the seeder, which <code>br_prng_seeder_system</code> gives. Then it makes a new random source and prints its first 8 bytes. Those bytes are the result of a run. The library <code>fixed.c</code> replaces <code>getrandom</code> and <code>getentropy</code> with functions that always give the same bytes. <code>LD_PRELOAD</code> loads it before the C library.</p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The number of different results in 20 runs of <code>seed.nim</code></caption>
+  <thead><tr><th>Build of BearSSL</th><th>Random calls</th><th>Seeder that BearSSL selected</th><th>Different results</th></tr></thead>
+  <tbody>
+    <tr><td>Default</td><td>Of the system</td><td><code>rdrand</code></td><td>20</td></tr>
+    <tr><td>Default</td><td>Constant</td><td><code>rdrand</code></td><td>20</td></tr>
+    <tr><td><code>-DBR_RDRAND=0</code></td><td>Of the system</td><td><code>getentropy</code></td><td>20</td></tr>
+    <tr><td><code>-DBR_RDRAND=0</code></td><td>Constant</td><td><code>getentropy</code></td><td>1</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/seed.nim">seed.nim</a>, <a href="evidence/fixed.c">fixed.c</a>, <a href="evidence/probe.py">probe.py</a> and <a href="evidence/seed.table.txt">seed.table.txt</a>. The first lines of <code>probe.py</code> give its commands.</p>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li>The runs used one processor, which has RDRAND. No run used an ARM processor.</li>
+  <li>No run used nim-libp2p. The statement about <code>newRng</code> is from its source.</li>
+  <li><span data-b="read" data-c="c-libp2p">A comment of nim-libp2p says that BearSSL is a temporary part of its random source.<sup class="basis"><a href="#c-libp2p">5</a></sup></span> So this property of nim-libp2p can change.</li>
+  <li>A program can have other random sources, for example <code>std/sysrand</code> or BoringSSL. This note does not examine them.</li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-new" data-cite="status-im/nim-bearssl@93da07e89dcb2dbe7f965787da9e149f30e54d08:bearssl/rand.nim#L29-45"><a href="https://github.com/status-im/nim-bearssl/blob/93da07e89dcb2dbe7f965787da9e149f30e54d08/bearssl/rand.nim#L29-L45">rand.nim, lines 29 to 45</a>, at <code>93da07e8</code> of <code>status-im/nim-bearssl</code><pre><code>proc new*(T: type HmacDrbgContext): ref HmacDrbgContext =
+  ## Create a new randomness context intended to be shared between randomness
+  ## consumers - typically, a single instance per thread should be created.
+  ##
+  ## The context is seeded with randomness from the OS / system.
+  ## Returns `nil` if the OS / system has no randomness API.
+  let seeder = prngSeederSystem(constCstringArray(nil))
+  if seeder == nil:
+    return nil
+
+  let rng = (ref HmacDrbgContext)()
+  hmacDrbgInit(rng[], addr sha256Vtable, nil, 0)
+
+  if seeder(PrngClassPointerConst(addr rng.vtable)) == 0:
+    return nil
+
+  rng</code></pre></li>
+<li id="c-binding" data-cite="status-im/nim-bearssl@93da07e89dcb2dbe7f965787da9e149f30e54d08:bearssl/abi/bearssl_rand.nim#L55-56"><a href="https://github.com/status-im/nim-bearssl/blob/93da07e89dcb2dbe7f965787da9e149f30e54d08/bearssl/abi/bearssl_rand.nim#L55-L56">bearssl_rand.nim, lines 55 to 56</a>, at <code>93da07e8</code> of <code>status-im/nim-bearssl</code><pre><code>proc prngSeederSystem*(name: constCstringArray): PrngSeeder {.importcFunc,
+    importc: "br_prng_seeder_system", header: "bearssl_rand.h".}</code></pre></li>
+<li id="c-init" data-cite="status-im/nim-bearssl@93da07e89dcb2dbe7f965787da9e149f30e54d08:bearssl/rand.nim#L14-27"><a href="https://github.com/status-im/nim-bearssl/blob/93da07e89dcb2dbe7f965787da9e149f30e54d08/bearssl/rand.nim#L14-L27">rand.nim, lines 14 to 27</a>, at <code>93da07e8</code> of <code>status-im/nim-bearssl</code><pre><code>proc init*[S](T: type HmacDrbgContext, seed: openArray[S]): HmacDrbgContext =
+  ## Create a new randomness context with the given seed - typically, a single
+  ## instance per thread should be created.
+  ##
+  ## The seed can later be topped up with `update`.
+  static: doAssert supportsCopyMem(S) and sizeof(S) &gt; 0 and S isnot bool
+
+  if seed.len == 0:
+    hmacDrbgInit(result, addr bearssl_hash.sha256Vtable, nil, 0)
+  else:
+    # In theory the multiplication can overflow, but practically we can't
+    # allocate that much memory, so it won't
+    hmacDrbgInit(
+      result, addr sha256Vtable, addr seed[0], uint seed.len * sizeof(S))</code></pre></li>
+<li id="c-wrap" data-cite="vacp2p/nim-libp2p@8f21c1953155845936e254f0d5369e88daa4696f:libp2p/crypto/rng.nim#L30-37"><a href="https://github.com/vacp2p/nim-libp2p/blob/8f21c1953155845936e254f0d5369e88daa4696f/libp2p/crypto/rng.nim#L30-L37">rng.nim, lines 30 to 37</a>, at <code>8f21c195</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc newBearSslRng*(drbg: ref HmacDrbgContext): Rng =
+  ## Wrap an existing BearSSL HMAC-DRBG context.
+  ##
+  ## This is a temporary compatibility API for the BearSSL to BoringSSL
+  ## migration. New code should use `newRng`.
+  if isNil(drbg):
+    return nil
+  Rng(drbg: drbg)</code></pre></li>
+<li id="c-libp2p" data-cite="vacp2p/nim-libp2p@8f21c1953155845936e254f0d5369e88daa4696f:libp2p/crypto/rng.nim#L16-28"><a href="https://github.com/vacp2p/nim-libp2p/blob/8f21c1953155845936e254f0d5369e88daa4696f/libp2p/crypto/rng.nim#L16-L28">rng.nim, lines 16 to 28</a>, at <code>8f21c195</code> of <code>vacp2p/nim-libp2p</code><pre><code>proc newRng*(): Rng =
+  ## Create a new randomness source for libp2p.
+  ##
+  ## BearSSL remains the temporary backend in this migration phase.
+  let seeder = prngSeederSystem(nil)
+  if seeder == nil:
+    return nil
+
+  let rng = Rng(drbg: (ref HmacDrbgContext)())
+  hmacDrbgInit(rng.drbg[], addr sha256Vtable, nil, 0)
+  if seeder(PrngClassPointerConst(addr rng.drbg[].vtable)) == 0:
+    return nil
+  rng</code></pre></li>
+<li id="c-select" data-cite="status-im/BearSSL@7bea48e5e850ab4cafbe68d3765cdaba13a86d6f:src/rand/sysrng.c#L216-237"><a href="https://github.com/status-im/BearSSL/blob/7bea48e5e850ab4cafbe68d3765cdaba13a86d6f/src/rand/sysrng.c#L216-L237">sysrng.c, lines 216 to 237</a>, at <code>7bea48e5</code> of <code>status-im/BearSSL</code><pre><code>br_prng_seeder
+br_prng_seeder_system(const char **name)
+{
+#if BR_RDRAND
+	if (rdrand_supported()) {
+		if (name != NULL) {
+			*name = "rdrand";
+		}
+#if BR_USE_GETENTROPY || BR_USE_URANDOM || BR_USE_WIN32_RAND
+		return &amp;seeder_rdrand_with_fallback;
+#else
+		return &amp;seeder_rdrand;
+#endif
+	}
+#endif
+#if BR_USE_GETENTROPY
+	if (name != NULL) {
+		*name = "getentropy";
+	}
+	return &amp;seeder_getentropy;
+#elif BR_USE_URANDOM
+	if (name != NULL) {</code></pre></li>
+<li id="c-supported" data-cite="status-im/BearSSL@7bea48e5e850ab4cafbe68d3765cdaba13a86d6f:src/rand/sysrng.c#L97-104"><a href="https://github.com/status-im/BearSSL/blob/7bea48e5e850ab4cafbe68d3765cdaba13a86d6f/src/rand/sysrng.c#L97-L104">sysrng.c, lines 97 to 104</a>, at <code>7bea48e5</code> of <code>status-im/BearSSL</code><pre><code>static int
+rdrand_supported(void)
+{
+	/*
+	 * The RDRND support is bit 30 of ECX, as returned by CPUID.
+	 */
+	return br_cpuid(0, 0, 0x40000000, 0);
+}</code></pre></li>
+<li id="c-default" data-cite="status-im/BearSSL@7bea48e5e850ab4cafbe68d3765cdaba13a86d6f:src/inner.h#L297-305"><a href="https://github.com/status-im/BearSSL/blob/7bea48e5e850ab4cafbe68d3765cdaba13a86d6f/src/inner.h#L297-L305">inner.h, lines 297 to 305</a>, at <code>7bea48e5</code> of <code>status-im/BearSSL</code><pre><code>/*
+ * RDRAND intrinsics are available on x86 (32-bit and 64-bit) with
+ * GCC 4.6+, Clang 3.7+ and MSC 2012+.
+ */
+#ifndef BR_RDRAND
+#if (BR_i386 || BR_amd64) &amp;&amp; (BR_GCC_4_6 || BR_CLANG_3_7 || BR_MSC_2012)
+#define BR_RDRAND   1
+#endif
+#endif</code></pre></li>
+<li id="c-body" data-cite="status-im/BearSSL@7bea48e5e850ab4cafbe68d3765cdaba13a86d6f:src/rand/sysrng.c#L52-94"><a href="https://github.com/status-im/BearSSL/blob/7bea48e5e850ab4cafbe68d3765cdaba13a86d6f/src/rand/sysrng.c#L52-L94">sysrng.c, lines 52 to 94</a>, at <code>7bea48e5</code> of <code>status-im/BearSSL</code><pre><code>seeder_rdrand(const br_prng_class **ctx)
+{
+	unsigned char tmp[32];
+	size_t u;
+
+	for (u = 0; u &lt; sizeof tmp; u += sizeof(uint32_t)) {
+		int j;
+		uint32_t x;
+
+		/*
+		 * We use the 32-bit intrinsic so that code is compatible
+		 * with both 32-bit and 64-bit architectures.
+		 *
+		 * Intel recommends trying at least 10 times in case of
+		 * failure.
+		 *
+		 * AMD bug: there are reports that some AMD processors
+		 * have a bug that makes them fail silently after a
+		 * suspend/resume cycle, in which case RDRAND will report
+		 * a success but always return 0xFFFFFFFF.
+		 * see: https://bugzilla.kernel.org/show_bug.cgi?id=85911
+		 *
+		 * As a mitigation, if the 32-bit value is 0 or -1, then
+		 * it is considered a failure and tried again. This should
+		 * reliably detect the buggy case, at least. This also
+		 * implies that the selected seed values can never be
+		 * 0x00000000 or 0xFFFFFFFF, which is not a problem since
+		 * we are generating a seed for a PRNG, and we overdo it
+		 * a bit (we generate 32 bytes of randomness, and 256 bits
+		 * of entropy are really overkill).
+		 */
+		for (j = 0; j &lt; 10; j ++) {
+			if (_rdrand32_step(&amp;x) &amp;&amp; x != 0 &amp;&amp; x != (uint32_t)-1) {
+				goto next_word;
+			}
+		}
+		return 0;
+	next_word:
+		br_enc32le(tmp + u, x);
+	}
+	(*ctx)-&gt;update(ctx, tmp, sizeof tmp);
+	return 1;
+}</code></pre></li>
+<li id="c-fallback" data-cite="status-im/BearSSL@7bea48e5e850ab4cafbe68d3765cdaba13a86d6f:src/rand/sysrng.c#L189-212"><a href="https://github.com/status-im/BearSSL/blob/7bea48e5e850ab4cafbe68d3765cdaba13a86d6f/src/rand/sysrng.c#L189-L212">sysrng.c, lines 189 to 212</a>, at <code>7bea48e5</code> of <code>status-im/BearSSL</code><pre><code>}
+#endif
+
+/*
+ * An aggregate seeder that uses RDRAND, and falls back to an OS-provided
+ * source if RDRAND fails.
+ */
+#if BR_RDRAND &amp;&amp; (BR_USE_GETENTROPY || BR_USE_URANDOM || BR_USE_WIN32_RAND)
+static int
+seeder_rdrand_with_fallback(const br_prng_class **ctx)
+{
+	if (!seeder_rdrand(ctx)) {
+#if BR_USE_GETENTROPY
+		return seeder_getentropy(ctx);
+#elif BR_USE_URANDOM
+		return seeder_urandom(ctx);
+#elif BR_USE_WIN32_RAND
+		return seeder_win32(ctx);
+#else
+#error "macro selection has gone wrong"
+#endif
+	}
+	return 1;
+}</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

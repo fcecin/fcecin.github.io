@@ -1,0 +1,1 @@
+{{r c-new c-binding c-select c-fallback|On x86 with RDRAND, nim-bearssl gets the seed of its random source from that instruction, and asks the system only if the instruction fails.}} {{m d-runs|So constant results from <code>getrandom</code> and <code>getentropy</code> do not make a run repeat.}}

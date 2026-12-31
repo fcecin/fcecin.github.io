@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nim-bearssl gets its seed from the processor, and not from getrandom</title>
+<meta name="description" content="On an x86 processor with RDRAND, nim-bearssl gets the seed of its random source from that instruction. A replacement of getrandom and getentropy has no effect on it. A build of BearSSL with BR_RDRAND=0 uses getentropy.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>nim-bearssl gets its seed from the processor, and not from <code>getrandom</code></h1>
+  <p class="meta">December 31, 2026. The runs used nim-bearssl at <code>93da07e8</code>, the head of its branch <code>master</code> on that day, and BearSSL at <code>7bea48e5</code>, its submodule. They used Nim 2.2.6 on Linux and x86-64. The cited lines of nim-libp2p are at <code>8f21c195</code>, the head of its branch <code>master</code>. <span data-verified-commit="93da07e89dcb2dbe7f965787da9e149f30e54d08" data-verified-date="2026-12-31">On December 31, 2026, the statements of this page were compared with <code>93da07e8</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property">{{include property.html}}</p>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">You want a test that gives the same keys in each run, for example in a simulation or in the repeat of a failure. The test replaces the random calls of the system with calls that give known bytes. Does a program with nim-bearssl or nim-libp2p then repeat?</p>
+<p>{{m d-runs|It does not, on a processor with RDRAND.}} {{i|A trace of the system calls, for example with <code>strace</code>, does not show the cause, because the instruction is not a system call.}}</p>
+<p data-b="none">What to do with the answer:</p>
+<ul data-b="none">
+  <li>If you replace the calls, also build with <code>--passC:-DBR_RDRAND=0</code>. <code>--passC</code> is an option of Nim, and it gives an option to the C compiler. Use this definition only for the build of the test.</li>
+  <li>If the test makes the random source itself, give it a seed. {{r c-init|<code>HmacDrbgContext.init</code> makes a random source from an array with the seed.}} {{r c-wrap|In nim-libp2p, <code>newBearSslRng</code> accepts a random source of the type <code>ref HmacDrbgContext</code>.}}</li>
+  <li>Do not conclude from a trace with no <code>getrandom</code> that a program uses no random data.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">BearSSL is a library for cryptography in C, and nim-bearssl lets a program in Nim call it. nim-libp2p is a library for connections between peers, and it uses nim-bearssl.</p>
+<p data-b="none">A random source here is a generator that makes all its bytes from a seed. The same seed gives the same bytes. In BearSSL, a seeder is a function that puts a seed into a generator. <code>HmacDrbgContext</code> is the type of a generator in nim-bearssl.</p>
+<p data-b="none">RDRAND is an instruction of x86 processors that gives random bits. <code>getrandom</code> and <code>getentropy</code> are functions of the C library on Linux, and they give random bytes of the system.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<ol>
+  <li>{{r c-new|<code>HmacDrbgContext.new()</code> asks <code>prngSeederSystem</code> for a seeder and calls it.}} {{r c-new|Its comment says that the seed comes from “the OS / system”.}} {{r c-libp2p|<code>newRng</code> of nim-libp2p does the same.}}</li>
+  <li>{{r c-binding|<code>prngSeederSystem</code> is <code>br_prng_seeder_system</code> of BearSSL.}} {{r c-select c-supported|If the build has <code>BR_RDRAND</code> and the processor has the instruction, this function gives the seeder <code>rdrand</code>. If one of the two conditions is false, it gives <code>getentropy</code> on Linux.}}</li>
+  <li>{{r c-default|On x86, a macro of the C source sets <code>BR_RDRAND</code> to 1 for GCC 4.6, Clang 3.7, MSC 2012 and later versions, if the command of the compiler does not define it.}} {{m d-runs|With <code>-DBR_RDRAND=0</code> in that command, BearSSL selected <code>getentropy</code>.}}</li>
+  <li>{{r c-body|The seeder <code>rdrand</code> makes 32 bytes of seed with the instruction. It fails if ten attempts for one word give no value.}} {{r c-fallback|It calls the system only then.}}</li>
+</ol>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p data-b="none">The program <code>seed.nim</code> prints the name of the seeder, which <code>br_prng_seeder_system</code> gives. Then it makes a new random source and prints its first 8 bytes. Those bytes are the result of a run. The library <code>fixed.c</code> replaces <code>getrandom</code> and <code>getentropy</code> with functions that always give the same bytes. <code>LD_PRELOAD</code> loads it before the C library.</p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The number of different results in 20 runs of <code>seed.nim</code></caption>
+  <thead><tr><th>Build of BearSSL</th><th>Random calls</th><th>Seeder that BearSSL selected</th><th>Different results</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/seed.nim">seed.nim</a>, <a href="evidence/fixed.c">fixed.c</a>, <a href="evidence/probe.py">probe.py</a> and <a href="evidence/seed.table.txt">seed.table.txt</a>. The first lines of <code>probe.py</code> give its commands.</p>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li>The runs used one processor, which has RDRAND. No run used an ARM processor.</li>
+  <li>No run used nim-libp2p. The statement about <code>newRng</code> is from its source.</li>
+  <li>{{r c-libp2p|A comment of nim-libp2p says that BearSSL is a temporary part of its random source.}} So this property of nim-libp2p can change.</li>
+  <li>A program can have other random sources, for example <code>std/sysrand</code> or BoringSSL. This note does not examine them.</li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-new status-im/nim-bearssl@93da07e89dcb2dbe7f965787da9e149f30e54d08:bearssl/rand.nim:29-45}}
+{{cite c-binding status-im/nim-bearssl@93da07e89dcb2dbe7f965787da9e149f30e54d08:bearssl/abi/bearssl_rand.nim:55-56}}
+{{cite c-init status-im/nim-bearssl@93da07e89dcb2dbe7f965787da9e149f30e54d08:bearssl/rand.nim:14-27}}
+{{cite c-wrap vacp2p/nim-libp2p@8f21c1953155845936e254f0d5369e88daa4696f:libp2p/crypto/rng.nim:30-37}}
+{{cite c-libp2p vacp2p/nim-libp2p@8f21c1953155845936e254f0d5369e88daa4696f:libp2p/crypto/rng.nim:16-28}}
+{{cite c-select status-im/BearSSL@7bea48e5e850ab4cafbe68d3765cdaba13a86d6f:src/rand/sysrng.c:216-237}}
+{{cite c-supported status-im/BearSSL@7bea48e5e850ab4cafbe68d3765cdaba13a86d6f:src/rand/sysrng.c:97-104}}
+{{cite c-default status-im/BearSSL@7bea48e5e850ab4cafbe68d3765cdaba13a86d6f:src/inner.h:297-305}}
+{{cite c-body status-im/BearSSL@7bea48e5e850ab4cafbe68d3765cdaba13a86d6f:src/rand/sysrng.c:52-94}}
+{{cite c-fallback status-im/BearSSL@7bea48e5e850ab4cafbe68d3765cdaba13a86d6f:src/rand/sysrng.c:189-212}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

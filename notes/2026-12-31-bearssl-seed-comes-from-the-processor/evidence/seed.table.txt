@@ -1,0 +1,4 @@
+default	of the system	rdrand	20
+default	constant	rdrand	20
+BR_RDRAND=0	of the system	getentropy	20
+BR_RDRAND=0	constant	getentropy	1
