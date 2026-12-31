@@ -1,0 +1,1008 @@
+4.6.0	2.2.4	orc	sanitizer	defer: after(); waitFor text()	free memory
+4.6.0	2.2.4	orc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+4.6.0	2.2.4	orc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+4.6.0	2.2.4	orc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+4.6.0	2.2.4	orc	sanitizer	defer: after(); return waitFor text()	correct
+4.6.0	2.2.4	orc	sanitizer	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.4	orc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.4	orc	sanitizer	try: waitFor text() finally: after()	correct
+4.6.0	2.2.4	orc	sanitizer	waitFor text()	correct
+4.6.0	2.2.4	orc	sanitizer	defer: after(); await text()	correct
+4.6.0	2.2.4	orc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+4.6.0	2.2.4	orc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.4	orc	malloc	defer: after(); waitFor text()	correct
+4.6.0	2.2.4	orc	malloc	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.4	orc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.4	orc	malloc	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.4	orc	malloc	defer: after(); return waitFor text()	correct
+4.6.0	2.2.4	orc	malloc	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.4	orc	malloc	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.4	orc	malloc	try: waitFor text() finally: after()	correct
+4.6.0	2.2.4	orc	malloc	waitFor text()	correct
+4.6.0	2.2.4	orc	malloc	defer: after(); await text()	correct
+4.6.0	2.2.4	orc	malloc	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.4	orc	malloc	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.4	orc	allocator of Nim	defer: after(); waitFor text()	correct
+4.6.0	2.2.4	orc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.4	orc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.4	orc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.4	orc	allocator of Nim	defer: after(); return waitFor text()	correct
+4.6.0	2.2.4	orc	allocator of Nim	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.4	orc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.4	orc	allocator of Nim	try: waitFor text() finally: after()	correct
+4.6.0	2.2.4	orc	allocator of Nim	waitFor text()	correct
+4.6.0	2.2.4	orc	allocator of Nim	defer: after(); await text()	correct
+4.6.0	2.2.4	orc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.4	orc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.4	arc	sanitizer	defer: after(); waitFor text()	free memory
+4.6.0	2.2.4	arc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+4.6.0	2.2.4	arc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+4.6.0	2.2.4	arc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+4.6.0	2.2.4	arc	sanitizer	defer: after(); return waitFor text()	correct
+4.6.0	2.2.4	arc	sanitizer	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.4	arc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.4	arc	sanitizer	try: waitFor text() finally: after()	correct
+4.6.0	2.2.4	arc	sanitizer	waitFor text()	correct
+4.6.0	2.2.4	arc	sanitizer	defer: after(); await text()	correct
+4.6.0	2.2.4	arc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+4.6.0	2.2.4	arc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.4	arc	malloc	defer: after(); waitFor text()	correct
+4.6.0	2.2.4	arc	malloc	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.4	arc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.4	arc	malloc	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.4	arc	malloc	defer: after(); return waitFor text()	correct
+4.6.0	2.2.4	arc	malloc	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.4	arc	malloc	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.4	arc	malloc	try: waitFor text() finally: after()	correct
+4.6.0	2.2.4	arc	malloc	waitFor text()	correct
+4.6.0	2.2.4	arc	malloc	defer: after(); await text()	correct
+4.6.0	2.2.4	arc	malloc	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.4	arc	malloc	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.4	arc	allocator of Nim	defer: after(); waitFor text()	correct
+4.6.0	2.2.4	arc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.4	arc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.4	arc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.4	arc	allocator of Nim	defer: after(); return waitFor text()	correct
+4.6.0	2.2.4	arc	allocator of Nim	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.4	arc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.4	arc	allocator of Nim	try: waitFor text() finally: after()	correct
+4.6.0	2.2.4	arc	allocator of Nim	waitFor text()	correct
+4.6.0	2.2.4	arc	allocator of Nim	defer: after(); await text()	correct
+4.6.0	2.2.4	arc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.4	arc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.6	orc	sanitizer	defer: after(); waitFor text()	free memory
+4.6.0	2.2.6	orc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+4.6.0	2.2.6	orc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+4.6.0	2.2.6	orc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+4.6.0	2.2.6	orc	sanitizer	defer: after(); return waitFor text()	correct
+4.6.0	2.2.6	orc	sanitizer	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.6	orc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.6	orc	sanitizer	try: waitFor text() finally: after()	correct
+4.6.0	2.2.6	orc	sanitizer	waitFor text()	correct
+4.6.0	2.2.6	orc	sanitizer	defer: after(); await text()	correct
+4.6.0	2.2.6	orc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+4.6.0	2.2.6	orc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.6	orc	malloc	defer: after(); waitFor text()	correct
+4.6.0	2.2.6	orc	malloc	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.6	orc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.6	orc	malloc	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.6	orc	malloc	defer: after(); return waitFor text()	correct
+4.6.0	2.2.6	orc	malloc	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.6	orc	malloc	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.6	orc	malloc	try: waitFor text() finally: after()	correct
+4.6.0	2.2.6	orc	malloc	waitFor text()	correct
+4.6.0	2.2.6	orc	malloc	defer: after(); await text()	correct
+4.6.0	2.2.6	orc	malloc	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.6	orc	malloc	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.6	orc	allocator of Nim	defer: after(); waitFor text()	correct
+4.6.0	2.2.6	orc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.6	orc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.6	orc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.6	orc	allocator of Nim	defer: after(); return waitFor text()	correct
+4.6.0	2.2.6	orc	allocator of Nim	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.6	orc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.6	orc	allocator of Nim	try: waitFor text() finally: after()	correct
+4.6.0	2.2.6	orc	allocator of Nim	waitFor text()	correct
+4.6.0	2.2.6	orc	allocator of Nim	defer: after(); await text()	correct
+4.6.0	2.2.6	orc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.6	orc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.6	arc	sanitizer	defer: after(); waitFor text()	free memory
+4.6.0	2.2.6	arc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+4.6.0	2.2.6	arc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+4.6.0	2.2.6	arc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+4.6.0	2.2.6	arc	sanitizer	defer: after(); return waitFor text()	correct
+4.6.0	2.2.6	arc	sanitizer	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.6	arc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.6	arc	sanitizer	try: waitFor text() finally: after()	correct
+4.6.0	2.2.6	arc	sanitizer	waitFor text()	correct
+4.6.0	2.2.6	arc	sanitizer	defer: after(); await text()	correct
+4.6.0	2.2.6	arc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+4.6.0	2.2.6	arc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.6	arc	malloc	defer: after(); waitFor text()	correct
+4.6.0	2.2.6	arc	malloc	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.6	arc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.6	arc	malloc	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.6	arc	malloc	defer: after(); return waitFor text()	correct
+4.6.0	2.2.6	arc	malloc	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.6	arc	malloc	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.6	arc	malloc	try: waitFor text() finally: after()	correct
+4.6.0	2.2.6	arc	malloc	waitFor text()	correct
+4.6.0	2.2.6	arc	malloc	defer: after(); await text()	correct
+4.6.0	2.2.6	arc	malloc	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.6	arc	malloc	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.6	arc	allocator of Nim	defer: after(); waitFor text()	correct
+4.6.0	2.2.6	arc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.6	arc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.6	arc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.6	arc	allocator of Nim	defer: after(); return waitFor text()	correct
+4.6.0	2.2.6	arc	allocator of Nim	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.6	arc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.6	arc	allocator of Nim	try: waitFor text() finally: after()	correct
+4.6.0	2.2.6	arc	allocator of Nim	waitFor text()	correct
+4.6.0	2.2.6	arc	allocator of Nim	defer: after(); await text()	correct
+4.6.0	2.2.6	arc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.6	arc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.14	orc	sanitizer	defer: after(); waitFor text()	free memory
+4.6.0	2.2.14	orc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+4.6.0	2.2.14	orc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+4.6.0	2.2.14	orc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+4.6.0	2.2.14	orc	sanitizer	defer: after(); return waitFor text()	correct
+4.6.0	2.2.14	orc	sanitizer	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.14	orc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.14	orc	sanitizer	try: waitFor text() finally: after()	correct
+4.6.0	2.2.14	orc	sanitizer	waitFor text()	correct
+4.6.0	2.2.14	orc	sanitizer	defer: after(); await text()	correct
+4.6.0	2.2.14	orc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+4.6.0	2.2.14	orc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.14	orc	malloc	defer: after(); waitFor text()	correct
+4.6.0	2.2.14	orc	malloc	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.14	orc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.14	orc	malloc	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.14	orc	malloc	defer: after(); return waitFor text()	correct
+4.6.0	2.2.14	orc	malloc	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.14	orc	malloc	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.14	orc	malloc	try: waitFor text() finally: after()	correct
+4.6.0	2.2.14	orc	malloc	waitFor text()	correct
+4.6.0	2.2.14	orc	malloc	defer: after(); await text()	correct
+4.6.0	2.2.14	orc	malloc	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.14	orc	malloc	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.14	orc	allocator of Nim	defer: after(); waitFor text()	correct
+4.6.0	2.2.14	orc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.14	orc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.14	orc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.14	orc	allocator of Nim	defer: after(); return waitFor text()	correct
+4.6.0	2.2.14	orc	allocator of Nim	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.14	orc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.14	orc	allocator of Nim	try: waitFor text() finally: after()	correct
+4.6.0	2.2.14	orc	allocator of Nim	waitFor text()	correct
+4.6.0	2.2.14	orc	allocator of Nim	defer: after(); await text()	correct
+4.6.0	2.2.14	orc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.14	orc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.14	arc	sanitizer	defer: after(); waitFor text()	free memory
+4.6.0	2.2.14	arc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+4.6.0	2.2.14	arc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+4.6.0	2.2.14	arc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+4.6.0	2.2.14	arc	sanitizer	defer: after(); return waitFor text()	correct
+4.6.0	2.2.14	arc	sanitizer	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.14	arc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.14	arc	sanitizer	try: waitFor text() finally: after()	correct
+4.6.0	2.2.14	arc	sanitizer	waitFor text()	correct
+4.6.0	2.2.14	arc	sanitizer	defer: after(); await text()	correct
+4.6.0	2.2.14	arc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+4.6.0	2.2.14	arc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.14	arc	malloc	defer: after(); waitFor text()	correct
+4.6.0	2.2.14	arc	malloc	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.14	arc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.14	arc	malloc	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.14	arc	malloc	defer: after(); return waitFor text()	correct
+4.6.0	2.2.14	arc	malloc	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.14	arc	malloc	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.14	arc	malloc	try: waitFor text() finally: after()	correct
+4.6.0	2.2.14	arc	malloc	waitFor text()	correct
+4.6.0	2.2.14	arc	malloc	defer: after(); await text()	correct
+4.6.0	2.2.14	arc	malloc	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.14	arc	malloc	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.14	arc	allocator of Nim	defer: after(); waitFor text()	correct
+4.6.0	2.2.14	arc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.14	arc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.14	arc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.14	arc	allocator of Nim	defer: after(); return waitFor text()	correct
+4.6.0	2.2.14	arc	allocator of Nim	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.14	arc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.14	arc	allocator of Nim	try: waitFor text() finally: after()	correct
+4.6.0	2.2.14	arc	allocator of Nim	waitFor text()	correct
+4.6.0	2.2.14	arc	allocator of Nim	defer: after(); await text()	correct
+4.6.0	2.2.14	arc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.14	arc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.16	orc	sanitizer	defer: after(); waitFor text()	free memory
+4.6.0	2.2.16	orc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+4.6.0	2.2.16	orc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+4.6.0	2.2.16	orc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+4.6.0	2.2.16	orc	sanitizer	defer: after(); return waitFor text()	correct
+4.6.0	2.2.16	orc	sanitizer	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.16	orc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.16	orc	sanitizer	try: waitFor text() finally: after()	correct
+4.6.0	2.2.16	orc	sanitizer	waitFor text()	correct
+4.6.0	2.2.16	orc	sanitizer	defer: after(); await text()	correct
+4.6.0	2.2.16	orc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+4.6.0	2.2.16	orc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.16	orc	malloc	defer: after(); waitFor text()	correct
+4.6.0	2.2.16	orc	malloc	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.16	orc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.16	orc	malloc	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.16	orc	malloc	defer: after(); return waitFor text()	correct
+4.6.0	2.2.16	orc	malloc	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.16	orc	malloc	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.16	orc	malloc	try: waitFor text() finally: after()	correct
+4.6.0	2.2.16	orc	malloc	waitFor text()	correct
+4.6.0	2.2.16	orc	malloc	defer: after(); await text()	correct
+4.6.0	2.2.16	orc	malloc	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.16	orc	malloc	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.16	orc	allocator of Nim	defer: after(); waitFor text()	correct
+4.6.0	2.2.16	orc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.16	orc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.16	orc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.16	orc	allocator of Nim	defer: after(); return waitFor text()	correct
+4.6.0	2.2.16	orc	allocator of Nim	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.16	orc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.16	orc	allocator of Nim	try: waitFor text() finally: after()	correct
+4.6.0	2.2.16	orc	allocator of Nim	waitFor text()	correct
+4.6.0	2.2.16	orc	allocator of Nim	defer: after(); await text()	correct
+4.6.0	2.2.16	orc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.16	orc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.16	arc	sanitizer	defer: after(); waitFor text()	free memory
+4.6.0	2.2.16	arc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+4.6.0	2.2.16	arc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+4.6.0	2.2.16	arc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+4.6.0	2.2.16	arc	sanitizer	defer: after(); return waitFor text()	correct
+4.6.0	2.2.16	arc	sanitizer	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.16	arc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.16	arc	sanitizer	try: waitFor text() finally: after()	correct
+4.6.0	2.2.16	arc	sanitizer	waitFor text()	correct
+4.6.0	2.2.16	arc	sanitizer	defer: after(); await text()	correct
+4.6.0	2.2.16	arc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+4.6.0	2.2.16	arc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.16	arc	malloc	defer: after(); waitFor text()	correct
+4.6.0	2.2.16	arc	malloc	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.16	arc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.16	arc	malloc	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.16	arc	malloc	defer: after(); return waitFor text()	correct
+4.6.0	2.2.16	arc	malloc	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.16	arc	malloc	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.16	arc	malloc	try: waitFor text() finally: after()	correct
+4.6.0	2.2.16	arc	malloc	waitFor text()	correct
+4.6.0	2.2.16	arc	malloc	defer: after(); await text()	correct
+4.6.0	2.2.16	arc	malloc	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.16	arc	malloc	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.2.16	arc	allocator of Nim	defer: after(); waitFor text()	correct
+4.6.0	2.2.16	arc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.2.16	arc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.2.16	arc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.2.16	arc	allocator of Nim	defer: after(); return waitFor text()	correct
+4.6.0	2.2.16	arc	allocator of Nim	defer: after(); result = waitFor text()	correct
+4.6.0	2.2.16	arc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.2.16	arc	allocator of Nim	try: waitFor text() finally: after()	correct
+4.6.0	2.2.16	arc	allocator of Nim	waitFor text()	correct
+4.6.0	2.2.16	arc	allocator of Nim	defer: after(); await text()	correct
+4.6.0	2.2.16	arc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.2.16	arc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.0	orc	sanitizer	defer: after(); waitFor text()	free memory
+4.6.0	2.4.0	orc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+4.6.0	2.4.0	orc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+4.6.0	2.4.0	orc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+4.6.0	2.4.0	orc	sanitizer	defer: after(); return waitFor text()	correct
+4.6.0	2.4.0	orc	sanitizer	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.0	orc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.0	orc	sanitizer	try: waitFor text() finally: after()	correct
+4.6.0	2.4.0	orc	sanitizer	waitFor text()	correct
+4.6.0	2.4.0	orc	sanitizer	defer: after(); await text()	correct
+4.6.0	2.4.0	orc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+4.6.0	2.4.0	orc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.0	orc	malloc	defer: after(); waitFor text()	correct
+4.6.0	2.4.0	orc	malloc	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.4.0	orc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.4.0	orc	malloc	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.4.0	orc	malloc	defer: after(); return waitFor text()	correct
+4.6.0	2.4.0	orc	malloc	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.0	orc	malloc	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.0	orc	malloc	try: waitFor text() finally: after()	correct
+4.6.0	2.4.0	orc	malloc	waitFor text()	correct
+4.6.0	2.4.0	orc	malloc	defer: after(); await text()	correct
+4.6.0	2.4.0	orc	malloc	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.4.0	orc	malloc	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.0	orc	allocator of Nim	defer: after(); waitFor text()	correct
+4.6.0	2.4.0	orc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.4.0	orc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.4.0	orc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.4.0	orc	allocator of Nim	defer: after(); return waitFor text()	correct
+4.6.0	2.4.0	orc	allocator of Nim	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.0	orc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.0	orc	allocator of Nim	try: waitFor text() finally: after()	correct
+4.6.0	2.4.0	orc	allocator of Nim	waitFor text()	correct
+4.6.0	2.4.0	orc	allocator of Nim	defer: after(); await text()	correct
+4.6.0	2.4.0	orc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.4.0	orc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.0	arc	sanitizer	defer: after(); waitFor text()	free memory
+4.6.0	2.4.0	arc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+4.6.0	2.4.0	arc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+4.6.0	2.4.0	arc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+4.6.0	2.4.0	arc	sanitizer	defer: after(); return waitFor text()	correct
+4.6.0	2.4.0	arc	sanitizer	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.0	arc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.0	arc	sanitizer	try: waitFor text() finally: after()	correct
+4.6.0	2.4.0	arc	sanitizer	waitFor text()	correct
+4.6.0	2.4.0	arc	sanitizer	defer: after(); await text()	correct
+4.6.0	2.4.0	arc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+4.6.0	2.4.0	arc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.0	arc	malloc	defer: after(); waitFor text()	correct
+4.6.0	2.4.0	arc	malloc	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.4.0	arc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.4.0	arc	malloc	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.4.0	arc	malloc	defer: after(); return waitFor text()	correct
+4.6.0	2.4.0	arc	malloc	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.0	arc	malloc	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.0	arc	malloc	try: waitFor text() finally: after()	correct
+4.6.0	2.4.0	arc	malloc	waitFor text()	correct
+4.6.0	2.4.0	arc	malloc	defer: after(); await text()	correct
+4.6.0	2.4.0	arc	malloc	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.4.0	arc	malloc	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.0	arc	allocator of Nim	defer: after(); waitFor text()	correct
+4.6.0	2.4.0	arc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.4.0	arc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.4.0	arc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.4.0	arc	allocator of Nim	defer: after(); return waitFor text()	correct
+4.6.0	2.4.0	arc	allocator of Nim	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.0	arc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.0	arc	allocator of Nim	try: waitFor text() finally: after()	correct
+4.6.0	2.4.0	arc	allocator of Nim	waitFor text()	correct
+4.6.0	2.4.0	arc	allocator of Nim	defer: after(); await text()	correct
+4.6.0	2.4.0	arc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.4.0	arc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.2	orc	sanitizer	defer: after(); waitFor text()	free memory
+4.6.0	2.4.2	orc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+4.6.0	2.4.2	orc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+4.6.0	2.4.2	orc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+4.6.0	2.4.2	orc	sanitizer	defer: after(); return waitFor text()	correct
+4.6.0	2.4.2	orc	sanitizer	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.2	orc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.2	orc	sanitizer	try: waitFor text() finally: after()	correct
+4.6.0	2.4.2	orc	sanitizer	waitFor text()	correct
+4.6.0	2.4.2	orc	sanitizer	defer: after(); await text()	correct
+4.6.0	2.4.2	orc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+4.6.0	2.4.2	orc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.2	orc	malloc	defer: after(); waitFor text()	correct
+4.6.0	2.4.2	orc	malloc	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.4.2	orc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.4.2	orc	malloc	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.4.2	orc	malloc	defer: after(); return waitFor text()	correct
+4.6.0	2.4.2	orc	malloc	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.2	orc	malloc	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.2	orc	malloc	try: waitFor text() finally: after()	correct
+4.6.0	2.4.2	orc	malloc	waitFor text()	correct
+4.6.0	2.4.2	orc	malloc	defer: after(); await text()	correct
+4.6.0	2.4.2	orc	malloc	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.4.2	orc	malloc	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.2	orc	allocator of Nim	defer: after(); waitFor text()	correct
+4.6.0	2.4.2	orc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.4.2	orc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.4.2	orc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.4.2	orc	allocator of Nim	defer: after(); return waitFor text()	correct
+4.6.0	2.4.2	orc	allocator of Nim	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.2	orc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.2	orc	allocator of Nim	try: waitFor text() finally: after()	correct
+4.6.0	2.4.2	orc	allocator of Nim	waitFor text()	correct
+4.6.0	2.4.2	orc	allocator of Nim	defer: after(); await text()	correct
+4.6.0	2.4.2	orc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.4.2	orc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.2	arc	sanitizer	defer: after(); waitFor text()	free memory
+4.6.0	2.4.2	arc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+4.6.0	2.4.2	arc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+4.6.0	2.4.2	arc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+4.6.0	2.4.2	arc	sanitizer	defer: after(); return waitFor text()	correct
+4.6.0	2.4.2	arc	sanitizer	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.2	arc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.2	arc	sanitizer	try: waitFor text() finally: after()	correct
+4.6.0	2.4.2	arc	sanitizer	waitFor text()	correct
+4.6.0	2.4.2	arc	sanitizer	defer: after(); await text()	correct
+4.6.0	2.4.2	arc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+4.6.0	2.4.2	arc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.2	arc	malloc	defer: after(); waitFor text()	correct
+4.6.0	2.4.2	arc	malloc	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.4.2	arc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.4.2	arc	malloc	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.4.2	arc	malloc	defer: after(); return waitFor text()	correct
+4.6.0	2.4.2	arc	malloc	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.2	arc	malloc	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.2	arc	malloc	try: waitFor text() finally: after()	correct
+4.6.0	2.4.2	arc	malloc	waitFor text()	correct
+4.6.0	2.4.2	arc	malloc	defer: after(); await text()	correct
+4.6.0	2.4.2	arc	malloc	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.4.2	arc	malloc	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.2	arc	allocator of Nim	defer: after(); waitFor text()	correct
+4.6.0	2.4.2	arc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.4.2	arc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.4.2	arc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.4.2	arc	allocator of Nim	defer: after(); return waitFor text()	correct
+4.6.0	2.4.2	arc	allocator of Nim	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.2	arc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.2	arc	allocator of Nim	try: waitFor text() finally: after()	correct
+4.6.0	2.4.2	arc	allocator of Nim	waitFor text()	correct
+4.6.0	2.4.2	arc	allocator of Nim	defer: after(); await text()	correct
+4.6.0	2.4.2	arc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.4.2	arc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.4	orc	sanitizer	defer: after(); waitFor text()	correct
+4.6.0	2.4.4	orc	sanitizer	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.4.4	orc	sanitizer	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.4.4	orc	sanitizer	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.4.4	orc	sanitizer	defer: after(); return waitFor text()	correct
+4.6.0	2.4.4	orc	sanitizer	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.4	orc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.4	orc	sanitizer	try: waitFor text() finally: after()	correct
+4.6.0	2.4.4	orc	sanitizer	waitFor text()	correct
+4.6.0	2.4.4	orc	sanitizer	defer: after(); await text()	correct
+4.6.0	2.4.4	orc	sanitizer	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.4.4	orc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.4	orc	malloc	defer: after(); waitFor text()	correct
+4.6.0	2.4.4	orc	malloc	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.4.4	orc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.4.4	orc	malloc	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.4.4	orc	malloc	defer: after(); return waitFor text()	correct
+4.6.0	2.4.4	orc	malloc	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.4	orc	malloc	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.4	orc	malloc	try: waitFor text() finally: after()	correct
+4.6.0	2.4.4	orc	malloc	waitFor text()	correct
+4.6.0	2.4.4	orc	malloc	defer: after(); await text()	correct
+4.6.0	2.4.4	orc	malloc	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.4.4	orc	malloc	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.4	orc	allocator of Nim	defer: after(); waitFor text()	correct
+4.6.0	2.4.4	orc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.4.4	orc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.4.4	orc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.4.4	orc	allocator of Nim	defer: after(); return waitFor text()	correct
+4.6.0	2.4.4	orc	allocator of Nim	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.4	orc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.4	orc	allocator of Nim	try: waitFor text() finally: after()	correct
+4.6.0	2.4.4	orc	allocator of Nim	waitFor text()	correct
+4.6.0	2.4.4	orc	allocator of Nim	defer: after(); await text()	correct
+4.6.0	2.4.4	orc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.4.4	orc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.4	arc	sanitizer	defer: after(); waitFor text()	correct
+4.6.0	2.4.4	arc	sanitizer	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.4.4	arc	sanitizer	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.4.4	arc	sanitizer	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.4.4	arc	sanitizer	defer: after(); return waitFor text()	correct
+4.6.0	2.4.4	arc	sanitizer	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.4	arc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.4	arc	sanitizer	try: waitFor text() finally: after()	correct
+4.6.0	2.4.4	arc	sanitizer	waitFor text()	correct
+4.6.0	2.4.4	arc	sanitizer	defer: after(); await text()	correct
+4.6.0	2.4.4	arc	sanitizer	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.4.4	arc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.4	arc	malloc	defer: after(); waitFor text()	correct
+4.6.0	2.4.4	arc	malloc	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.4.4	arc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.4.4	arc	malloc	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.4.4	arc	malloc	defer: after(); return waitFor text()	correct
+4.6.0	2.4.4	arc	malloc	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.4	arc	malloc	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.4	arc	malloc	try: waitFor text() finally: after()	correct
+4.6.0	2.4.4	arc	malloc	waitFor text()	correct
+4.6.0	2.4.4	arc	malloc	defer: after(); await text()	correct
+4.6.0	2.4.4	arc	malloc	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.4.4	arc	malloc	defer: await sleepAsync(...); return await text()	correct
+4.6.0	2.4.4	arc	allocator of Nim	defer: after(); waitFor text()	correct
+4.6.0	2.4.4	arc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+4.6.0	2.4.4	arc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+4.6.0	2.4.4	arc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+4.6.0	2.4.4	arc	allocator of Nim	defer: after(); return waitFor text()	correct
+4.6.0	2.4.4	arc	allocator of Nim	defer: after(); result = waitFor text()	correct
+4.6.0	2.4.4	arc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+4.6.0	2.4.4	arc	allocator of Nim	try: waitFor text() finally: after()	correct
+4.6.0	2.4.4	arc	allocator of Nim	waitFor text()	correct
+4.6.0	2.4.4	arc	allocator of Nim	defer: after(); await text()	correct
+4.6.0	2.4.4	arc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+4.6.0	2.4.4	arc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.4	orc	sanitizer	defer: after(); waitFor text()	free memory
+931be224	2.2.4	orc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+931be224	2.2.4	orc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+931be224	2.2.4	orc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+931be224	2.2.4	orc	sanitizer	defer: after(); return waitFor text()	correct
+931be224	2.2.4	orc	sanitizer	defer: after(); result = waitFor text()	correct
+931be224	2.2.4	orc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.4	orc	sanitizer	try: waitFor text() finally: after()	correct
+931be224	2.2.4	orc	sanitizer	waitFor text()	correct
+931be224	2.2.4	orc	sanitizer	defer: after(); await text()	correct
+931be224	2.2.4	orc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+931be224	2.2.4	orc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.4	orc	malloc	defer: after(); waitFor text()	correct
+931be224	2.2.4	orc	malloc	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.4	orc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.4	orc	malloc	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.4	orc	malloc	defer: after(); return waitFor text()	correct
+931be224	2.2.4	orc	malloc	defer: after(); result = waitFor text()	correct
+931be224	2.2.4	orc	malloc	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.4	orc	malloc	try: waitFor text() finally: after()	correct
+931be224	2.2.4	orc	malloc	waitFor text()	correct
+931be224	2.2.4	orc	malloc	defer: after(); await text()	correct
+931be224	2.2.4	orc	malloc	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.4	orc	malloc	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.4	orc	allocator of Nim	defer: after(); waitFor text()	correct
+931be224	2.2.4	orc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.4	orc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.4	orc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.4	orc	allocator of Nim	defer: after(); return waitFor text()	correct
+931be224	2.2.4	orc	allocator of Nim	defer: after(); result = waitFor text()	correct
+931be224	2.2.4	orc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.4	orc	allocator of Nim	try: waitFor text() finally: after()	correct
+931be224	2.2.4	orc	allocator of Nim	waitFor text()	correct
+931be224	2.2.4	orc	allocator of Nim	defer: after(); await text()	correct
+931be224	2.2.4	orc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.4	orc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.4	arc	sanitizer	defer: after(); waitFor text()	free memory
+931be224	2.2.4	arc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+931be224	2.2.4	arc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+931be224	2.2.4	arc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+931be224	2.2.4	arc	sanitizer	defer: after(); return waitFor text()	correct
+931be224	2.2.4	arc	sanitizer	defer: after(); result = waitFor text()	correct
+931be224	2.2.4	arc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.4	arc	sanitizer	try: waitFor text() finally: after()	correct
+931be224	2.2.4	arc	sanitizer	waitFor text()	correct
+931be224	2.2.4	arc	sanitizer	defer: after(); await text()	correct
+931be224	2.2.4	arc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+931be224	2.2.4	arc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.4	arc	malloc	defer: after(); waitFor text()	correct
+931be224	2.2.4	arc	malloc	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.4	arc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.4	arc	malloc	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.4	arc	malloc	defer: after(); return waitFor text()	correct
+931be224	2.2.4	arc	malloc	defer: after(); result = waitFor text()	correct
+931be224	2.2.4	arc	malloc	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.4	arc	malloc	try: waitFor text() finally: after()	correct
+931be224	2.2.4	arc	malloc	waitFor text()	correct
+931be224	2.2.4	arc	malloc	defer: after(); await text()	correct
+931be224	2.2.4	arc	malloc	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.4	arc	malloc	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.4	arc	allocator of Nim	defer: after(); waitFor text()	correct
+931be224	2.2.4	arc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.4	arc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.4	arc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.4	arc	allocator of Nim	defer: after(); return waitFor text()	correct
+931be224	2.2.4	arc	allocator of Nim	defer: after(); result = waitFor text()	correct
+931be224	2.2.4	arc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.4	arc	allocator of Nim	try: waitFor text() finally: after()	correct
+931be224	2.2.4	arc	allocator of Nim	waitFor text()	correct
+931be224	2.2.4	arc	allocator of Nim	defer: after(); await text()	correct
+931be224	2.2.4	arc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.4	arc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.6	orc	sanitizer	defer: after(); waitFor text()	free memory
+931be224	2.2.6	orc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+931be224	2.2.6	orc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+931be224	2.2.6	orc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+931be224	2.2.6	orc	sanitizer	defer: after(); return waitFor text()	correct
+931be224	2.2.6	orc	sanitizer	defer: after(); result = waitFor text()	correct
+931be224	2.2.6	orc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.6	orc	sanitizer	try: waitFor text() finally: after()	correct
+931be224	2.2.6	orc	sanitizer	waitFor text()	correct
+931be224	2.2.6	orc	sanitizer	defer: after(); await text()	correct
+931be224	2.2.6	orc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+931be224	2.2.6	orc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.6	orc	malloc	defer: after(); waitFor text()	correct
+931be224	2.2.6	orc	malloc	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.6	orc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.6	orc	malloc	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.6	orc	malloc	defer: after(); return waitFor text()	correct
+931be224	2.2.6	orc	malloc	defer: after(); result = waitFor text()	correct
+931be224	2.2.6	orc	malloc	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.6	orc	malloc	try: waitFor text() finally: after()	correct
+931be224	2.2.6	orc	malloc	waitFor text()	correct
+931be224	2.2.6	orc	malloc	defer: after(); await text()	correct
+931be224	2.2.6	orc	malloc	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.6	orc	malloc	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.6	orc	allocator of Nim	defer: after(); waitFor text()	correct
+931be224	2.2.6	orc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.6	orc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.6	orc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.6	orc	allocator of Nim	defer: after(); return waitFor text()	correct
+931be224	2.2.6	orc	allocator of Nim	defer: after(); result = waitFor text()	correct
+931be224	2.2.6	orc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.6	orc	allocator of Nim	try: waitFor text() finally: after()	correct
+931be224	2.2.6	orc	allocator of Nim	waitFor text()	correct
+931be224	2.2.6	orc	allocator of Nim	defer: after(); await text()	correct
+931be224	2.2.6	orc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.6	orc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.6	arc	sanitizer	defer: after(); waitFor text()	free memory
+931be224	2.2.6	arc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+931be224	2.2.6	arc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+931be224	2.2.6	arc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+931be224	2.2.6	arc	sanitizer	defer: after(); return waitFor text()	correct
+931be224	2.2.6	arc	sanitizer	defer: after(); result = waitFor text()	correct
+931be224	2.2.6	arc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.6	arc	sanitizer	try: waitFor text() finally: after()	correct
+931be224	2.2.6	arc	sanitizer	waitFor text()	correct
+931be224	2.2.6	arc	sanitizer	defer: after(); await text()	correct
+931be224	2.2.6	arc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+931be224	2.2.6	arc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.6	arc	malloc	defer: after(); waitFor text()	correct
+931be224	2.2.6	arc	malloc	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.6	arc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.6	arc	malloc	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.6	arc	malloc	defer: after(); return waitFor text()	correct
+931be224	2.2.6	arc	malloc	defer: after(); result = waitFor text()	correct
+931be224	2.2.6	arc	malloc	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.6	arc	malloc	try: waitFor text() finally: after()	correct
+931be224	2.2.6	arc	malloc	waitFor text()	correct
+931be224	2.2.6	arc	malloc	defer: after(); await text()	correct
+931be224	2.2.6	arc	malloc	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.6	arc	malloc	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.6	arc	allocator of Nim	defer: after(); waitFor text()	correct
+931be224	2.2.6	arc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.6	arc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.6	arc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.6	arc	allocator of Nim	defer: after(); return waitFor text()	correct
+931be224	2.2.6	arc	allocator of Nim	defer: after(); result = waitFor text()	correct
+931be224	2.2.6	arc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.6	arc	allocator of Nim	try: waitFor text() finally: after()	correct
+931be224	2.2.6	arc	allocator of Nim	waitFor text()	correct
+931be224	2.2.6	arc	allocator of Nim	defer: after(); await text()	correct
+931be224	2.2.6	arc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.6	arc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.14	orc	sanitizer	defer: after(); waitFor text()	free memory
+931be224	2.2.14	orc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+931be224	2.2.14	orc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+931be224	2.2.14	orc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+931be224	2.2.14	orc	sanitizer	defer: after(); return waitFor text()	correct
+931be224	2.2.14	orc	sanitizer	defer: after(); result = waitFor text()	correct
+931be224	2.2.14	orc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.14	orc	sanitizer	try: waitFor text() finally: after()	correct
+931be224	2.2.14	orc	sanitizer	waitFor text()	correct
+931be224	2.2.14	orc	sanitizer	defer: after(); await text()	correct
+931be224	2.2.14	orc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+931be224	2.2.14	orc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.14	orc	malloc	defer: after(); waitFor text()	correct
+931be224	2.2.14	orc	malloc	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.14	orc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.14	orc	malloc	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.14	orc	malloc	defer: after(); return waitFor text()	correct
+931be224	2.2.14	orc	malloc	defer: after(); result = waitFor text()	correct
+931be224	2.2.14	orc	malloc	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.14	orc	malloc	try: waitFor text() finally: after()	correct
+931be224	2.2.14	orc	malloc	waitFor text()	correct
+931be224	2.2.14	orc	malloc	defer: after(); await text()	correct
+931be224	2.2.14	orc	malloc	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.14	orc	malloc	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.14	orc	allocator of Nim	defer: after(); waitFor text()	correct
+931be224	2.2.14	orc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.14	orc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.14	orc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.14	orc	allocator of Nim	defer: after(); return waitFor text()	correct
+931be224	2.2.14	orc	allocator of Nim	defer: after(); result = waitFor text()	correct
+931be224	2.2.14	orc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.14	orc	allocator of Nim	try: waitFor text() finally: after()	correct
+931be224	2.2.14	orc	allocator of Nim	waitFor text()	correct
+931be224	2.2.14	orc	allocator of Nim	defer: after(); await text()	correct
+931be224	2.2.14	orc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.14	orc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.14	arc	sanitizer	defer: after(); waitFor text()	free memory
+931be224	2.2.14	arc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+931be224	2.2.14	arc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+931be224	2.2.14	arc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+931be224	2.2.14	arc	sanitizer	defer: after(); return waitFor text()	correct
+931be224	2.2.14	arc	sanitizer	defer: after(); result = waitFor text()	correct
+931be224	2.2.14	arc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.14	arc	sanitizer	try: waitFor text() finally: after()	correct
+931be224	2.2.14	arc	sanitizer	waitFor text()	correct
+931be224	2.2.14	arc	sanitizer	defer: after(); await text()	correct
+931be224	2.2.14	arc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+931be224	2.2.14	arc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.14	arc	malloc	defer: after(); waitFor text()	correct
+931be224	2.2.14	arc	malloc	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.14	arc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.14	arc	malloc	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.14	arc	malloc	defer: after(); return waitFor text()	correct
+931be224	2.2.14	arc	malloc	defer: after(); result = waitFor text()	correct
+931be224	2.2.14	arc	malloc	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.14	arc	malloc	try: waitFor text() finally: after()	correct
+931be224	2.2.14	arc	malloc	waitFor text()	correct
+931be224	2.2.14	arc	malloc	defer: after(); await text()	correct
+931be224	2.2.14	arc	malloc	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.14	arc	malloc	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.14	arc	allocator of Nim	defer: after(); waitFor text()	correct
+931be224	2.2.14	arc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.14	arc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.14	arc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.14	arc	allocator of Nim	defer: after(); return waitFor text()	correct
+931be224	2.2.14	arc	allocator of Nim	defer: after(); result = waitFor text()	correct
+931be224	2.2.14	arc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.14	arc	allocator of Nim	try: waitFor text() finally: after()	correct
+931be224	2.2.14	arc	allocator of Nim	waitFor text()	correct
+931be224	2.2.14	arc	allocator of Nim	defer: after(); await text()	correct
+931be224	2.2.14	arc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.14	arc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.16	orc	sanitizer	defer: after(); waitFor text()	free memory
+931be224	2.2.16	orc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+931be224	2.2.16	orc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+931be224	2.2.16	orc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+931be224	2.2.16	orc	sanitizer	defer: after(); return waitFor text()	correct
+931be224	2.2.16	orc	sanitizer	defer: after(); result = waitFor text()	correct
+931be224	2.2.16	orc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.16	orc	sanitizer	try: waitFor text() finally: after()	correct
+931be224	2.2.16	orc	sanitizer	waitFor text()	correct
+931be224	2.2.16	orc	sanitizer	defer: after(); await text()	correct
+931be224	2.2.16	orc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+931be224	2.2.16	orc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.16	orc	malloc	defer: after(); waitFor text()	correct
+931be224	2.2.16	orc	malloc	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.16	orc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.16	orc	malloc	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.16	orc	malloc	defer: after(); return waitFor text()	correct
+931be224	2.2.16	orc	malloc	defer: after(); result = waitFor text()	correct
+931be224	2.2.16	orc	malloc	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.16	orc	malloc	try: waitFor text() finally: after()	correct
+931be224	2.2.16	orc	malloc	waitFor text()	correct
+931be224	2.2.16	orc	malloc	defer: after(); await text()	correct
+931be224	2.2.16	orc	malloc	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.16	orc	malloc	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.16	orc	allocator of Nim	defer: after(); waitFor text()	correct
+931be224	2.2.16	orc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.16	orc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.16	orc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.16	orc	allocator of Nim	defer: after(); return waitFor text()	correct
+931be224	2.2.16	orc	allocator of Nim	defer: after(); result = waitFor text()	correct
+931be224	2.2.16	orc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.16	orc	allocator of Nim	try: waitFor text() finally: after()	correct
+931be224	2.2.16	orc	allocator of Nim	waitFor text()	correct
+931be224	2.2.16	orc	allocator of Nim	defer: after(); await text()	correct
+931be224	2.2.16	orc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.16	orc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.16	arc	sanitizer	defer: after(); waitFor text()	free memory
+931be224	2.2.16	arc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+931be224	2.2.16	arc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+931be224	2.2.16	arc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+931be224	2.2.16	arc	sanitizer	defer: after(); return waitFor text()	correct
+931be224	2.2.16	arc	sanitizer	defer: after(); result = waitFor text()	correct
+931be224	2.2.16	arc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.16	arc	sanitizer	try: waitFor text() finally: after()	correct
+931be224	2.2.16	arc	sanitizer	waitFor text()	correct
+931be224	2.2.16	arc	sanitizer	defer: after(); await text()	correct
+931be224	2.2.16	arc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+931be224	2.2.16	arc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.16	arc	malloc	defer: after(); waitFor text()	correct
+931be224	2.2.16	arc	malloc	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.16	arc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.16	arc	malloc	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.16	arc	malloc	defer: after(); return waitFor text()	correct
+931be224	2.2.16	arc	malloc	defer: after(); result = waitFor text()	correct
+931be224	2.2.16	arc	malloc	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.16	arc	malloc	try: waitFor text() finally: after()	correct
+931be224	2.2.16	arc	malloc	waitFor text()	correct
+931be224	2.2.16	arc	malloc	defer: after(); await text()	correct
+931be224	2.2.16	arc	malloc	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.16	arc	malloc	defer: await sleepAsync(...); return await text()	correct
+931be224	2.2.16	arc	allocator of Nim	defer: after(); waitFor text()	correct
+931be224	2.2.16	arc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+931be224	2.2.16	arc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.2.16	arc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+931be224	2.2.16	arc	allocator of Nim	defer: after(); return waitFor text()	correct
+931be224	2.2.16	arc	allocator of Nim	defer: after(); result = waitFor text()	correct
+931be224	2.2.16	arc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+931be224	2.2.16	arc	allocator of Nim	try: waitFor text() finally: after()	correct
+931be224	2.2.16	arc	allocator of Nim	waitFor text()	correct
+931be224	2.2.16	arc	allocator of Nim	defer: after(); await text()	correct
+931be224	2.2.16	arc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+931be224	2.2.16	arc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.0	orc	sanitizer	defer: after(); waitFor text()	free memory
+931be224	2.4.0	orc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+931be224	2.4.0	orc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+931be224	2.4.0	orc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+931be224	2.4.0	orc	sanitizer	defer: after(); return waitFor text()	correct
+931be224	2.4.0	orc	sanitizer	defer: after(); result = waitFor text()	correct
+931be224	2.4.0	orc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.0	orc	sanitizer	try: waitFor text() finally: after()	correct
+931be224	2.4.0	orc	sanitizer	waitFor text()	correct
+931be224	2.4.0	orc	sanitizer	defer: after(); await text()	correct
+931be224	2.4.0	orc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+931be224	2.4.0	orc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.0	orc	malloc	defer: after(); waitFor text()	correct
+931be224	2.4.0	orc	malloc	defer: after(); let future = text(); waitFor future	correct
+931be224	2.4.0	orc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.4.0	orc	malloc	let value = block: defer: after(); waitFor text()	correct
+931be224	2.4.0	orc	malloc	defer: after(); return waitFor text()	correct
+931be224	2.4.0	orc	malloc	defer: after(); result = waitFor text()	correct
+931be224	2.4.0	orc	malloc	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.0	orc	malloc	try: waitFor text() finally: after()	correct
+931be224	2.4.0	orc	malloc	waitFor text()	correct
+931be224	2.4.0	orc	malloc	defer: after(); await text()	correct
+931be224	2.4.0	orc	malloc	defer: await sleepAsync(...); await text()	correct
+931be224	2.4.0	orc	malloc	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.0	orc	allocator of Nim	defer: after(); waitFor text()	correct
+931be224	2.4.0	orc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+931be224	2.4.0	orc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.4.0	orc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+931be224	2.4.0	orc	allocator of Nim	defer: after(); return waitFor text()	correct
+931be224	2.4.0	orc	allocator of Nim	defer: after(); result = waitFor text()	correct
+931be224	2.4.0	orc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.0	orc	allocator of Nim	try: waitFor text() finally: after()	correct
+931be224	2.4.0	orc	allocator of Nim	waitFor text()	correct
+931be224	2.4.0	orc	allocator of Nim	defer: after(); await text()	correct
+931be224	2.4.0	orc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+931be224	2.4.0	orc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.0	arc	sanitizer	defer: after(); waitFor text()	free memory
+931be224	2.4.0	arc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+931be224	2.4.0	arc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+931be224	2.4.0	arc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+931be224	2.4.0	arc	sanitizer	defer: after(); return waitFor text()	correct
+931be224	2.4.0	arc	sanitizer	defer: after(); result = waitFor text()	correct
+931be224	2.4.0	arc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.0	arc	sanitizer	try: waitFor text() finally: after()	correct
+931be224	2.4.0	arc	sanitizer	waitFor text()	correct
+931be224	2.4.0	arc	sanitizer	defer: after(); await text()	correct
+931be224	2.4.0	arc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+931be224	2.4.0	arc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.0	arc	malloc	defer: after(); waitFor text()	correct
+931be224	2.4.0	arc	malloc	defer: after(); let future = text(); waitFor future	correct
+931be224	2.4.0	arc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.4.0	arc	malloc	let value = block: defer: after(); waitFor text()	correct
+931be224	2.4.0	arc	malloc	defer: after(); return waitFor text()	correct
+931be224	2.4.0	arc	malloc	defer: after(); result = waitFor text()	correct
+931be224	2.4.0	arc	malloc	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.0	arc	malloc	try: waitFor text() finally: after()	correct
+931be224	2.4.0	arc	malloc	waitFor text()	correct
+931be224	2.4.0	arc	malloc	defer: after(); await text()	correct
+931be224	2.4.0	arc	malloc	defer: await sleepAsync(...); await text()	correct
+931be224	2.4.0	arc	malloc	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.0	arc	allocator of Nim	defer: after(); waitFor text()	correct
+931be224	2.4.0	arc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+931be224	2.4.0	arc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.4.0	arc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+931be224	2.4.0	arc	allocator of Nim	defer: after(); return waitFor text()	correct
+931be224	2.4.0	arc	allocator of Nim	defer: after(); result = waitFor text()	correct
+931be224	2.4.0	arc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.0	arc	allocator of Nim	try: waitFor text() finally: after()	correct
+931be224	2.4.0	arc	allocator of Nim	waitFor text()	correct
+931be224	2.4.0	arc	allocator of Nim	defer: after(); await text()	correct
+931be224	2.4.0	arc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+931be224	2.4.0	arc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.2	orc	sanitizer	defer: after(); waitFor text()	free memory
+931be224	2.4.2	orc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+931be224	2.4.2	orc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+931be224	2.4.2	orc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+931be224	2.4.2	orc	sanitizer	defer: after(); return waitFor text()	correct
+931be224	2.4.2	orc	sanitizer	defer: after(); result = waitFor text()	correct
+931be224	2.4.2	orc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.2	orc	sanitizer	try: waitFor text() finally: after()	correct
+931be224	2.4.2	orc	sanitizer	waitFor text()	correct
+931be224	2.4.2	orc	sanitizer	defer: after(); await text()	correct
+931be224	2.4.2	orc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+931be224	2.4.2	orc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.2	orc	malloc	defer: after(); waitFor text()	correct
+931be224	2.4.2	orc	malloc	defer: after(); let future = text(); waitFor future	correct
+931be224	2.4.2	orc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.4.2	orc	malloc	let value = block: defer: after(); waitFor text()	correct
+931be224	2.4.2	orc	malloc	defer: after(); return waitFor text()	correct
+931be224	2.4.2	orc	malloc	defer: after(); result = waitFor text()	correct
+931be224	2.4.2	orc	malloc	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.2	orc	malloc	try: waitFor text() finally: after()	correct
+931be224	2.4.2	orc	malloc	waitFor text()	correct
+931be224	2.4.2	orc	malloc	defer: after(); await text()	correct
+931be224	2.4.2	orc	malloc	defer: await sleepAsync(...); await text()	correct
+931be224	2.4.2	orc	malloc	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.2	orc	allocator of Nim	defer: after(); waitFor text()	correct
+931be224	2.4.2	orc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+931be224	2.4.2	orc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.4.2	orc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+931be224	2.4.2	orc	allocator of Nim	defer: after(); return waitFor text()	correct
+931be224	2.4.2	orc	allocator of Nim	defer: after(); result = waitFor text()	correct
+931be224	2.4.2	orc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.2	orc	allocator of Nim	try: waitFor text() finally: after()	correct
+931be224	2.4.2	orc	allocator of Nim	waitFor text()	correct
+931be224	2.4.2	orc	allocator of Nim	defer: after(); await text()	correct
+931be224	2.4.2	orc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+931be224	2.4.2	orc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.2	arc	sanitizer	defer: after(); waitFor text()	free memory
+931be224	2.4.2	arc	sanitizer	defer: after(); let future = text(); waitFor future	free memory
+931be224	2.4.2	arc	sanitizer	defer: after(); let future = text(); ...; future.read()	free memory
+931be224	2.4.2	arc	sanitizer	let value = block: defer: after(); waitFor text()	free memory
+931be224	2.4.2	arc	sanitizer	defer: after(); return waitFor text()	correct
+931be224	2.4.2	arc	sanitizer	defer: after(); result = waitFor text()	correct
+931be224	2.4.2	arc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.2	arc	sanitizer	try: waitFor text() finally: after()	correct
+931be224	2.4.2	arc	sanitizer	waitFor text()	correct
+931be224	2.4.2	arc	sanitizer	defer: after(); await text()	correct
+931be224	2.4.2	arc	sanitizer	defer: await sleepAsync(...); await text()	free memory
+931be224	2.4.2	arc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.2	arc	malloc	defer: after(); waitFor text()	correct
+931be224	2.4.2	arc	malloc	defer: after(); let future = text(); waitFor future	correct
+931be224	2.4.2	arc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.4.2	arc	malloc	let value = block: defer: after(); waitFor text()	correct
+931be224	2.4.2	arc	malloc	defer: after(); return waitFor text()	correct
+931be224	2.4.2	arc	malloc	defer: after(); result = waitFor text()	correct
+931be224	2.4.2	arc	malloc	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.2	arc	malloc	try: waitFor text() finally: after()	correct
+931be224	2.4.2	arc	malloc	waitFor text()	correct
+931be224	2.4.2	arc	malloc	defer: after(); await text()	correct
+931be224	2.4.2	arc	malloc	defer: await sleepAsync(...); await text()	correct
+931be224	2.4.2	arc	malloc	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.2	arc	allocator of Nim	defer: after(); waitFor text()	correct
+931be224	2.4.2	arc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+931be224	2.4.2	arc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.4.2	arc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+931be224	2.4.2	arc	allocator of Nim	defer: after(); return waitFor text()	correct
+931be224	2.4.2	arc	allocator of Nim	defer: after(); result = waitFor text()	correct
+931be224	2.4.2	arc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.2	arc	allocator of Nim	try: waitFor text() finally: after()	correct
+931be224	2.4.2	arc	allocator of Nim	waitFor text()	correct
+931be224	2.4.2	arc	allocator of Nim	defer: after(); await text()	correct
+931be224	2.4.2	arc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+931be224	2.4.2	arc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.4	orc	sanitizer	defer: after(); waitFor text()	correct
+931be224	2.4.4	orc	sanitizer	defer: after(); let future = text(); waitFor future	correct
+931be224	2.4.4	orc	sanitizer	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.4.4	orc	sanitizer	let value = block: defer: after(); waitFor text()	correct
+931be224	2.4.4	orc	sanitizer	defer: after(); return waitFor text()	correct
+931be224	2.4.4	orc	sanitizer	defer: after(); result = waitFor text()	correct
+931be224	2.4.4	orc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.4	orc	sanitizer	try: waitFor text() finally: after()	correct
+931be224	2.4.4	orc	sanitizer	waitFor text()	correct
+931be224	2.4.4	orc	sanitizer	defer: after(); await text()	correct
+931be224	2.4.4	orc	sanitizer	defer: await sleepAsync(...); await text()	correct
+931be224	2.4.4	orc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.4	orc	malloc	defer: after(); waitFor text()	correct
+931be224	2.4.4	orc	malloc	defer: after(); let future = text(); waitFor future	correct
+931be224	2.4.4	orc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.4.4	orc	malloc	let value = block: defer: after(); waitFor text()	correct
+931be224	2.4.4	orc	malloc	defer: after(); return waitFor text()	correct
+931be224	2.4.4	orc	malloc	defer: after(); result = waitFor text()	correct
+931be224	2.4.4	orc	malloc	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.4	orc	malloc	try: waitFor text() finally: after()	correct
+931be224	2.4.4	orc	malloc	waitFor text()	correct
+931be224	2.4.4	orc	malloc	defer: after(); await text()	correct
+931be224	2.4.4	orc	malloc	defer: await sleepAsync(...); await text()	correct
+931be224	2.4.4	orc	malloc	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.4	orc	allocator of Nim	defer: after(); waitFor text()	correct
+931be224	2.4.4	orc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+931be224	2.4.4	orc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.4.4	orc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+931be224	2.4.4	orc	allocator of Nim	defer: after(); return waitFor text()	correct
+931be224	2.4.4	orc	allocator of Nim	defer: after(); result = waitFor text()	correct
+931be224	2.4.4	orc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.4	orc	allocator of Nim	try: waitFor text() finally: after()	correct
+931be224	2.4.4	orc	allocator of Nim	waitFor text()	correct
+931be224	2.4.4	orc	allocator of Nim	defer: after(); await text()	correct
+931be224	2.4.4	orc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+931be224	2.4.4	orc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.4	arc	sanitizer	defer: after(); waitFor text()	correct
+931be224	2.4.4	arc	sanitizer	defer: after(); let future = text(); waitFor future	correct
+931be224	2.4.4	arc	sanitizer	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.4.4	arc	sanitizer	let value = block: defer: after(); waitFor text()	correct
+931be224	2.4.4	arc	sanitizer	defer: after(); return waitFor text()	correct
+931be224	2.4.4	arc	sanitizer	defer: after(); result = waitFor text()	correct
+931be224	2.4.4	arc	sanitizer	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.4	arc	sanitizer	try: waitFor text() finally: after()	correct
+931be224	2.4.4	arc	sanitizer	waitFor text()	correct
+931be224	2.4.4	arc	sanitizer	defer: after(); await text()	correct
+931be224	2.4.4	arc	sanitizer	defer: await sleepAsync(...); await text()	correct
+931be224	2.4.4	arc	sanitizer	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.4	arc	malloc	defer: after(); waitFor text()	correct
+931be224	2.4.4	arc	malloc	defer: after(); let future = text(); waitFor future	correct
+931be224	2.4.4	arc	malloc	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.4.4	arc	malloc	let value = block: defer: after(); waitFor text()	correct
+931be224	2.4.4	arc	malloc	defer: after(); return waitFor text()	correct
+931be224	2.4.4	arc	malloc	defer: after(); result = waitFor text()	correct
+931be224	2.4.4	arc	malloc	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.4	arc	malloc	try: waitFor text() finally: after()	correct
+931be224	2.4.4	arc	malloc	waitFor text()	correct
+931be224	2.4.4	arc	malloc	defer: after(); await text()	correct
+931be224	2.4.4	arc	malloc	defer: await sleepAsync(...); await text()	correct
+931be224	2.4.4	arc	malloc	defer: await sleepAsync(...); return await text()	correct
+931be224	2.4.4	arc	allocator of Nim	defer: after(); waitFor text()	correct
+931be224	2.4.4	arc	allocator of Nim	defer: after(); let future = text(); waitFor future	correct
+931be224	2.4.4	arc	allocator of Nim	defer: after(); let future = text(); ...; future.read()	correct
+931be224	2.4.4	arc	allocator of Nim	let value = block: defer: after(); waitFor text()	correct
+931be224	2.4.4	arc	allocator of Nim	defer: after(); return waitFor text()	correct
+931be224	2.4.4	arc	allocator of Nim	defer: after(); result = waitFor text()	correct
+931be224	2.4.4	arc	allocator of Nim	defer: after(); let value = waitFor text(); value	correct
+931be224	2.4.4	arc	allocator of Nim	try: waitFor text() finally: after()	correct
+931be224	2.4.4	arc	allocator of Nim	waitFor text()	correct
+931be224	2.4.4	arc	allocator of Nim	defer: after(); await text()	correct
+931be224	2.4.4	arc	allocator of Nim	defer: await sleepAsync(...); await text()	correct
+931be224	2.4.4	arc	allocator of Nim	defer: await sleepAsync(...); return await text()	correct
