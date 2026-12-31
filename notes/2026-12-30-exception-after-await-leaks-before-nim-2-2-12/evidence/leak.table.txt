@@ -1,0 +1,126 @@
+4.6.0	2.2.4	orc	The await completes	0
+4.6.0	2.2.4	orc	An error before the first await	0
+4.6.0	2.2.4	orc	An error after an await	200
+4.6.0	2.2.4	orc	A cancel ends the procedure	212
+4.6.0	2.2.4	orc	A cancel, and except catches it	225
+4.6.0	2.2.4	orc	A cancel, and finally does cleanup	521
+4.6.0	2.2.4	orc	A cancel, and except raises it again	521
+4.6.0	2.2.4	arc	The await completes	0
+4.6.0	2.2.4	arc	An error before the first await	0
+4.6.0	2.2.4	arc	An error after an await	195
+4.6.0	2.2.4	arc	A cancel ends the procedure	195
+4.6.0	2.2.4	arc	A cancel, and except catches it	195
+4.6.0	2.2.4	arc	A cancel, and finally does cleanup	491
+4.6.0	2.2.4	arc	A cancel, and except raises it again	491
+4.6.0	2.2.4	refc	The await completes	0
+4.6.0	2.2.4	refc	An error before the first await	0
+4.6.0	2.2.4	refc	An error after an await	0
+4.6.0	2.2.4	refc	A cancel ends the procedure	0
+4.6.0	2.2.4	refc	A cancel, and except catches it	0
+4.6.0	2.2.4	refc	A cancel, and finally does cleanup	0
+4.6.0	2.2.4	refc	A cancel, and except raises it again	0
+4.6.0	2.2.6	orc	The await completes	0
+4.6.0	2.2.6	orc	An error before the first await	0
+4.6.0	2.2.6	orc	An error after an await	200
+4.6.0	2.2.6	orc	A cancel ends the procedure	212
+4.6.0	2.2.6	orc	A cancel, and except catches it	225
+4.6.0	2.2.6	orc	A cancel, and finally does cleanup	225
+4.6.0	2.2.6	orc	A cancel, and except raises it again	521
+4.6.0	2.2.6	arc	The await completes	0
+4.6.0	2.2.6	arc	An error before the first await	0
+4.6.0	2.2.6	arc	An error after an await	195
+4.6.0	2.2.6	arc	A cancel ends the procedure	195
+4.6.0	2.2.6	arc	A cancel, and except catches it	195
+4.6.0	2.2.6	arc	A cancel, and finally does cleanup	195
+4.6.0	2.2.6	arc	A cancel, and except raises it again	491
+4.6.0	2.2.6	refc	The await completes	0
+4.6.0	2.2.6	refc	An error before the first await	0
+4.6.0	2.2.6	refc	An error after an await	0
+4.6.0	2.2.6	refc	A cancel ends the procedure	0
+4.6.0	2.2.6	refc	A cancel, and except catches it	0
+4.6.0	2.2.6	refc	A cancel, and finally does cleanup	0
+4.6.0	2.2.6	refc	A cancel, and except raises it again	0
+4.6.0	2.2.14	orc	The await completes	0
+4.6.0	2.2.14	orc	An error before the first await	0
+4.6.0	2.2.14	orc	An error after an await	0
+4.6.0	2.2.14	orc	A cancel ends the procedure	0
+4.6.0	2.2.14	orc	A cancel, and except catches it	0
+4.6.0	2.2.14	orc	A cancel, and finally does cleanup	0
+4.6.0	2.2.14	orc	A cancel, and except raises it again	0
+4.6.0	2.2.14	arc	The await completes	0
+4.6.0	2.2.14	arc	An error before the first await	0
+4.6.0	2.2.14	arc	An error after an await	0
+4.6.0	2.2.14	arc	A cancel ends the procedure	0
+4.6.0	2.2.14	arc	A cancel, and except catches it	0
+4.6.0	2.2.14	arc	A cancel, and finally does cleanup	0
+4.6.0	2.2.14	arc	A cancel, and except raises it again	491
+4.6.0	2.2.14	refc	The await completes	0
+4.6.0	2.2.14	refc	An error before the first await	0
+4.6.0	2.2.14	refc	An error after an await	0
+4.6.0	2.2.14	refc	A cancel ends the procedure	0
+4.6.0	2.2.14	refc	A cancel, and except catches it	0
+4.6.0	2.2.14	refc	A cancel, and finally does cleanup	0
+4.6.0	2.2.14	refc	A cancel, and except raises it again	0
+931be224	2.2.4	orc	The await completes	0
+931be224	2.2.4	orc	An error before the first await	0
+931be224	2.2.4	orc	An error after an await	200
+931be224	2.2.4	orc	A cancel ends the procedure	212
+931be224	2.2.4	orc	A cancel, and except catches it	225
+931be224	2.2.4	orc	A cancel, and finally does cleanup	521
+931be224	2.2.4	orc	A cancel, and except raises it again	521
+931be224	2.2.4	arc	The await completes	0
+931be224	2.2.4	arc	An error before the first await	0
+931be224	2.2.4	arc	An error after an await	195
+931be224	2.2.4	arc	A cancel ends the procedure	195
+931be224	2.2.4	arc	A cancel, and except catches it	195
+931be224	2.2.4	arc	A cancel, and finally does cleanup	491
+931be224	2.2.4	arc	A cancel, and except raises it again	491
+931be224	2.2.4	refc	The await completes	0
+931be224	2.2.4	refc	An error before the first await	0
+931be224	2.2.4	refc	An error after an await	0
+931be224	2.2.4	refc	A cancel ends the procedure	0
+931be224	2.2.4	refc	A cancel, and except catches it	0
+931be224	2.2.4	refc	A cancel, and finally does cleanup	0
+931be224	2.2.4	refc	A cancel, and except raises it again	0
+931be224	2.2.6	orc	The await completes	0
+931be224	2.2.6	orc	An error before the first await	0
+931be224	2.2.6	orc	An error after an await	200
+931be224	2.2.6	orc	A cancel ends the procedure	212
+931be224	2.2.6	orc	A cancel, and except catches it	225
+931be224	2.2.6	orc	A cancel, and finally does cleanup	225
+931be224	2.2.6	orc	A cancel, and except raises it again	521
+931be224	2.2.6	arc	The await completes	0
+931be224	2.2.6	arc	An error before the first await	0
+931be224	2.2.6	arc	An error after an await	195
+931be224	2.2.6	arc	A cancel ends the procedure	195
+931be224	2.2.6	arc	A cancel, and except catches it	195
+931be224	2.2.6	arc	A cancel, and finally does cleanup	195
+931be224	2.2.6	arc	A cancel, and except raises it again	491
+931be224	2.2.6	refc	The await completes	0
+931be224	2.2.6	refc	An error before the first await	0
+931be224	2.2.6	refc	An error after an await	0
+931be224	2.2.6	refc	A cancel ends the procedure	0
+931be224	2.2.6	refc	A cancel, and except catches it	0
+931be224	2.2.6	refc	A cancel, and finally does cleanup	0
+931be224	2.2.6	refc	A cancel, and except raises it again	0
+931be224	2.2.14	orc	The await completes	0
+931be224	2.2.14	orc	An error before the first await	0
+931be224	2.2.14	orc	An error after an await	0
+931be224	2.2.14	orc	A cancel ends the procedure	0
+931be224	2.2.14	orc	A cancel, and except catches it	0
+931be224	2.2.14	orc	A cancel, and finally does cleanup	0
+931be224	2.2.14	orc	A cancel, and except raises it again	0
+931be224	2.2.14	arc	The await completes	0
+931be224	2.2.14	arc	An error before the first await	0
+931be224	2.2.14	arc	An error after an await	0
+931be224	2.2.14	arc	A cancel ends the procedure	0
+931be224	2.2.14	arc	A cancel, and except catches it	0
+931be224	2.2.14	arc	A cancel, and finally does cleanup	0
+931be224	2.2.14	arc	A cancel, and except raises it again	491
+931be224	2.2.14	refc	The await completes	0
+931be224	2.2.14	refc	An error before the first await	0
+931be224	2.2.14	refc	An error after an await	0
+931be224	2.2.14	refc	A cancel ends the procedure	0
+931be224	2.2.14	refc	A cancel, and except catches it	0
+931be224	2.2.14	refc	A cancel, and finally does cleanup	0
+931be224	2.2.14	refc	A cancel, and except raises it again	0

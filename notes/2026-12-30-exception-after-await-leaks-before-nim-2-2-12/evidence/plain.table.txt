@@ -1,0 +1,9 @@
+2.2.4	orc	A closure iterator, and except catches the error	168
+2.2.4	arc	A closure iterator, and except catches the error	163
+2.2.4	refc	A closure iterator, and except catches the error	0
+2.2.6	orc	A closure iterator, and except catches the error	168
+2.2.6	arc	A closure iterator, and except catches the error	163
+2.2.6	refc	A closure iterator, and except catches the error	0
+2.2.14	orc	A closure iterator, and except catches the error	0
+2.2.14	arc	A closure iterator, and except catches the error	0
+2.2.14	refc	A closure iterator, and except catches the error	0
