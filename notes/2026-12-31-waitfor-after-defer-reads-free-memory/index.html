@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before Nim 2.4.4, a waitFor after a defer reads freed memory</title>
+<meta name="description" content="With a Nim before 2.4.4, a waitFor of nim-chronos that is the last expression after a defer reads freed memory. Write return waitFor, or use Nim 2.4.4.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>Before Nim 2.4.4, a <code>waitFor</code> after a <code>defer</code> reads freed memory</h1>
+  <p class="meta">December 31, 2026. The cited lines of nim-chronos are at <code>931be224</code>, the head of its branch <code>master</code> on December 30, 2026. The runs used that commit and the release 4.6.0 of nim-chronos, on Linux and x86-64. The cited lines of the Nim compiler are at <code>d93894dc</code>, the commit that repairs this. <span data-verified-commit="931be224d3904f44b7e2d762040831b8cccb8bfd" data-verified-date="2026-12-31">On December 31, 2026, the statements of this page were compared with <code>931be224</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="measured" data-d="d-runs">With a Nim before 2.4.4, <code>waitFor f()</code> as the last expression after a <code>defer</code> reads the value of the future after the future is free. <code>return waitFor f()</code> does not.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+
+<p class="result"><span data-b="measured" data-d="d-runs">With Nim 2.2.4, 2.2.6, 2.2.14, 2.2.16, 2.4.0 and 2.4.2, the address sanitizer reports a read of freed memory for 5 of the 12 forms of the table, in each of 24 builds. With Nim 2.4.4 it reports none.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="measured" data-d="d-runs">Without the sanitizer, the 672 runs of all the forms gave the correct value.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A procedure has a <code>defer</code>, and its last expression is <code>waitFor f()</code>. Can the caller use the value?</p>
+<p><span data-b="measured" data-d="d-runs">Not with a Nim before 2.4.4.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="inferred">The program can continue with the correct value, with a wrong value or with a crash, because the memory of the value is free when the program reads it.<sup class="basis">inferred</sup></span></p>
+<p data-b="none">What to do with the answer:</p>
+<ul data-b="none">
+  <li>Write <code>return waitFor f()</code>, or put the value into a <code>let</code> and make the variable the last expression. Nim 2.4.4 needs no such change.</li>
+  <li>Do the same for <code>future.read()</code>, for a <code>block</code> that has a <code>defer</code> and gives a value, and for an <code>await</code> after a <code>defer</code> that has an <code>await</code>.</li>
+  <li>If a test passes and the address sanitizer reports <code>heap-use-after-free</code> in such a procedure, examine the last expression first. The library is correct there.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">Nim is a programming language, and Chronos is a library for asynchronous code in Nim. A future is an object that gets a value later. <code>waitFor f()</code> runs the event loop until the future has its value, and then it gives that value. <code>defer: x</code> does <code>x</code> at the end of the block that contains it.</p>
+<p data-b="none">In Nim, a function with the result type <code>lent T</code> gives a reference to a value that is in another object. It does not give a copy.</p>
+<p data-b="none">The address sanitizer is an option of the C compiler. A program that has it stops with a report when it reads memory that is free.</p>
+<p data-b="none">ORC, ARC and refc are three memory managers of Nim. They usually get memory from an allocator that is a part of Nim. With the option <code>-d:useMalloc</code>, they get it from the C library.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<ol>
+  <li><span data-b="read" data-c="c-lent"><code>waitFor</code> has the result type <code>lent T</code>.<sup class="basis"><a href="#c-lent">1</a></sup></span> <span data-b="read" data-c="c-lent c-read">It gives a reference to the value in the future.<sup class="basis"><a href="#c-lent">1</a>, <a href="#c-read">2</a></sup></span> <span data-b="inferred">The future is a temporary value or a variable of the block, so the program frees it at the end of the block.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="read" data-c="c-leaves">The earlier compiler could follow the reference only after the full block. This was too late, because the reference can be to a temporary value of the block, or to a place that the <code>defer</code> frees.<sup class="basis"><a href="#c-leaves">3</a></sup></span> <span data-b="read" data-c="c-old">Its code for this case put the read inside only for a block, and only at the last statement.<sup class="basis"><a href="#c-old">5</a></sup></span> <span data-b="inferred">Here the block ends with the <code>try</code> of the <code>defer</code>, and the freed place is the future. So the program copies the value from a future that does not exist.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="read" data-c="c-leaves">Since the repair, the compiler follows the reference inside the block, at each expression that gives its value.<sup class="basis"><a href="#c-leaves">3</a></sup></span> <span data-b="read" data-c="c-test">A test of the compiler has this rule for a procedure with a <code>defer</code>.<sup class="basis"><a href="#c-test">4</a></sup></span></li>
+</ol>
+<p><span data-b="inferred">With <code>return</code>, <code>result =</code> or a <code>let</code>, the copy is a statement inside the scope, so it comes before the end of the future.<sup class="basis">inferred</sup></span> <span data-b="measured" data-d="d-runs">A <code>try</code> with a <code>finally</code> in the source is correct too.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="inferred">The compiler gives a type to that <code>try</code> as an expression, and it puts the copy inside. It changes a <code>defer</code> into a <code>try</code> after that step.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="measured" data-d="d-runs">An <code>async</code> procedure has the property only when the <code>defer</code> itself has an <code>await</code>.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="inferred">There, the procedure stops between the expression and the read, and it keeps only the reference during that time.<sup class="basis">inferred</sup></span></p>
+<p><span data-b="read" data-c="c-plain">The program <code>plain.nim</code> has the same sequence with no library.<sup class="basis"><a href="#c-plain">6</a></sup></span> <span data-b="measured" data-d="d-plain">The sanitizer reports the same read for this program with each of the 6 earlier versions of Nim, and not with 2.4.4.<sup class="basis"><a href="#d-plain">run</a></sup></span> <span data-b="measured" data-d="d-plain">With ARC and <code>-d:useMalloc</code>, and with no sanitizer, those versions print a wrong text.<sup class="basis"><a href="#d-plain">run</a></sup></span>
+ <span data-b="inferred">So the cause is in the compiler, and each function with the result type <code>lent T</code> can have the property.<sup class="basis">inferred</sup></span></p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p><span data-b="measured" data-d="d-runs">The runs have 84 builds: 2 versions of Chronos (4.6.0 and 931be224), 7 versions of Nim (2.2.4, 2.2.6, 2.2.14, 2.2.16, 2.4.0, 2.4.2 and 2.4.4), the memory managers ORC and ARC, and three kinds of a build. The kinds are the address sanitizer, the option <code>-d:useMalloc</code>, and the allocator of Nim.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+<p><span data-b="read" data-c="c-text"><code>text</code> waits for 1 ms and gives a string.<sup class="basis"><a href="#c-text">7</a></sup></span> <span data-b="read" data-c="c-after"><code>after</code> does nothing.<sup class="basis"><a href="#c-after">8</a></sup></span></p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The result of each form with the address sanitizer. All the builds of a column gave the same result</caption>
+  <thead><tr><th>The body of the procedure</th><th>Nim before 2.4.4</th><th>Nim 2.4.4</th></tr></thead>
+  <tbody>
+    <tr><td><code>defer: after(); waitFor text()</code></td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td><code>defer: after(); let future = text(); waitFor future</code></td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td><code>defer: after(); let future = text(); ...; future.read()</code></td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td><code>let value = block: defer: after(); waitFor text()</code></td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td><code>defer: after(); return waitFor text()</code></td><td>correct</td><td>correct</td></tr>
+    <tr><td><code>defer: after(); result = waitFor text()</code></td><td>correct</td><td>correct</td></tr>
+    <tr><td><code>defer: after(); let value = waitFor text(); value</code></td><td>correct</td><td>correct</td></tr>
+    <tr><td><code>try: waitFor text() finally: after()</code></td><td>correct</td><td>correct</td></tr>
+    <tr><td><code>waitFor text()</code></td><td>correct</td><td>correct</td></tr>
+    <tr><td><code>defer: after(); await text()</code></td><td>correct</td><td>correct</td></tr>
+    <tr><td><code>defer: await sleepAsync(...); await text()</code></td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td><code>defer: await sleepAsync(...); return await text()</code></td><td>correct</td><td>correct</td></tr>
+
+  </tbody>
+</table>
+</div>
+<div class="scroll">
+<table id="d-plain" data-b="measured">
+  <caption>The result of <code>plain.nim</code> for each kind of a build</caption>
+  <thead><tr><th>Kind of the build</th><th>Memory manager</th><th>Nim before 2.4.4</th><th>Nim 2.4.4</th></tr></thead>
+  <tbody>
+    <tr><td>address sanitizer</td><td>ORC</td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td>address sanitizer</td><td>ARC</td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td><code>-d:useMalloc</code></td><td>ORC</td><td>correct</td><td>correct</td></tr>
+    <tr><td><code>-d:useMalloc</code></td><td>ARC</td><td><strong>a wrong text</strong></td><td>correct</td></tr>
+    <tr><td>allocator of Nim</td><td>ORC</td><td>correct</td><td>correct</td></tr>
+    <tr><td>allocator of Nim</td><td>ARC</td><td>correct</td><td>correct</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/ends.nim">ends.nim</a>, <a href="evidence/plain.nim">plain.nim</a>, <a href="evidence/probe.py">probe.py</a>, <a href="evidence/results.table.txt">results.table.txt</a> and <a href="evidence/plain.table.txt">plain.table.txt</a>. The first lines of <code>probe.py</code> give its command.</p>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li>The runs do not have the memory manager refc.</li>
+  <li>Versions of Nim that the list above does not name have no run. A later release of the branch 2.2 can have the repair too.</li>
+  <li>The value of each form is a string. A value with no memory of its own, for example an integer, is also in the future, but no run has one.</li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-lent" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncfutures.nim#L642-652"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncfutures.nim#L642-L652">asyncfutures.nim, lines 642 to 652</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>proc waitFor*[T: not void](fut: Future[T]): lent T {.raises: [CatchableError].} =
+  ## Blocks the current thread of execution until `fut` has finished, returning
+  ## its value.
+  ##
+  ## If the future failed or was cancelled, the corresponding exception will be
+  ## raised.
+  ##
+  ## Must not be called recursively (from inside `async` procedures).
+  ##
+  ## See also `await`, `Future.read`
+  pollFor(fut).readFinished()</code></pre></li>
+<li id="c-read" data-cite="status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncfutures.nim#L564-569"><a href="https://github.com/status-im/nim-chronos/blob/931be224d3904f44b7e2d762040831b8cccb8bfd/chronos/internal/asyncfutures.nim#L564-L569">asyncfutures.nim, lines 564 to 569</a>, at <code>931be224</code> of <code>status-im/nim-chronos</code><pre><code>proc readFinished[T: not void](fut: Future[T]): lent T {.
+    raises: [CatchableError].} =
+  # Read a future that is known to be finished, avoiding the extra exception
+  # effect.
+  internalRaiseIfError(fut, fut)
+  fut.internalValue</code></pre></li>
+<li id="c-leaves" data-cite="nim-lang/Nim@d93894dc6993abdf72aed5fe1ddb4a7d081d146b:compiler/transf.nim#L1195-1202"><a href="https://github.com/nim-lang/Nim/blob/d93894dc6993abdf72aed5fe1ddb4a7d081d146b/compiler/transf.nim#L1195-L1202">transf.nim, lines 1195 to 1202</a>, at <code>d93894dc</code> of <code>nim-lang/Nim</code><pre><code>proc derefLeaves(n: PNode; typ: PType): PNode =
+  ## Turns ``deref(construct)`` of an expression-based control flow construct
+  ## into ``construct`` of type ``T`` with ``deref(leaf)`` for every leaf
+  ## expression. Dereferencing the construct as a whole happens too late: a
+  ## borrowed leaf can outlive what it borrows from, for example a temporary
+  ## of the branch or a location that a ``defer`` frees (bugs #20107, #21540,
+  ## #26567). Every later pass (closure iterators, injectdestructors) then
+  ## sees an ordinary construct whose leaves are copied.</code></pre></li>
+<li id="c-test" data-cite="nim-lang/Nim@d93894dc6993abdf72aed5fe1ddb4a7d081d146b:tests/destructor/t26567.nim#L1-35"><a href="https://github.com/nim-lang/Nim/blob/d93894dc6993abdf72aed5fe1ddb4a7d081d146b/tests/destructor/t26567.nim#L1-L35">t26567.nim, lines 1 to 35</a>, at <code>d93894dc</code> of <code>nim-lang/Nim</code><pre><code>discard """
+  matrix: "--mm:orc"
+  output: '''
+@[1, 2, 3]
+@[1, 2, 3]
+@[4, 5]
+@[1, 2, 3]
+@[1, 2, 3]
+'''
+"""
+
+# bug #26567: the `lent` value of a value producing construct must not
+# outlive what it borrows from
+
+type
+  Obj = object
+    s: seq[int]
+  A = ref Obj
+
+proc `=destroy`(o: Obj) =
+  # make a dangling read visible:
+  if o.s.len &gt; 0: (addr o.s[0])[] = -1
+  `=destroy`(o.s)
+
+proc mk(x: varargs[int]): seq[int] =
+  # not a constant seq: the destructor writes to it
+  for it in x: result.add it
+
+proc view(o: A): lent seq[int] = o.s
+
+proc p(): seq[int] =
+  defer: discard
+  view(A(s: mk(1, 2, 3)))
+
+echo p()</code></pre></li>
+<li id="c-old" data-cite="nim-lang/Nim@781dbb14e14b21e80f952bab710fdc354b109a34:compiler/transf.nim#L1184-1191" data-history="1"><a href="https://github.com/nim-lang/Nim/blob/781dbb14e14b21e80f952bab710fdc354b109a34/compiler/transf.nim#L1184-L1191">transf.nim, lines 1184 to 1191</a>, at <code>781dbb14</code> of <code>nim-lang/Nim</code><pre><code>proc transformDerefBlock(c: PTransf, n: PNode): PNode =
+  # We transform (block: x)[] to (block: x[])
+  let e0 = n[0]
+  result = shallowCopy(e0)
+  result.typ = n.typ
+  for i in 0 ..&lt; e0.len - 1:
+    result[i] = e0[i]
+  result[e0.len-1] = newTreeIT(nkHiddenDeref, n.info, n.typ, e0[e0.len-1])</code></pre></li>
+<li id="c-plain" data-cite="fcecin/fcecin.github.io@88a8b7c8ecab936c73f72c259db111c9e611f27d:notes/2026-12-31-waitfor-after-defer-reads-free-memory/evidence/plain.nim#L2-13"><a href="https://github.com/fcecin/fcecin.github.io/blob/88a8b7c8ecab936c73f72c259db111c9e611f27d/notes/2026-12-31-waitfor-after-defer-reads-free-memory/evidence/plain.nim#L2-L13">plain.nim, lines 2 to 13</a>, at <code>88a8b7c8</code> of <code>fcecin/fcecin.github.io</code><pre><code>type Box = ref object
+  text: string
+
+proc make(): Box = Box(text: "the correct" &amp; " value")
+proc view(box: Box): lent string = box.text
+proc after() = discard
+
+proc last(): string =
+  defer: after()
+  view(make())
+
+echo last()</code></pre></li>
+<li id="c-text" data-cite="fcecin/fcecin.github.io@88a8b7c8ecab936c73f72c259db111c9e611f27d:notes/2026-12-31-waitfor-after-defer-reads-free-memory/evidence/ends.nim#L5-7"><a href="https://github.com/fcecin/fcecin.github.io/blob/88a8b7c8ecab936c73f72c259db111c9e611f27d/notes/2026-12-31-waitfor-after-defer-reads-free-memory/evidence/ends.nim#L5-L7">ends.nim, lines 5 to 7</a>, at <code>88a8b7c8</code> of <code>fcecin/fcecin.github.io</code><pre><code>proc text(): Future[string] {.async.} =
+  await sleepAsync(1.milliseconds)
+  return "the correct" &amp; " value"</code></pre></li>
+<li id="c-after" data-cite="fcecin/fcecin.github.io@88a8b7c8ecab936c73f72c259db111c9e611f27d:notes/2026-12-31-waitfor-after-defer-reads-free-memory/evidence/ends.nim#L9"><a href="https://github.com/fcecin/fcecin.github.io/blob/88a8b7c8ecab936c73f72c259db111c9e611f27d/notes/2026-12-31-waitfor-after-defer-reads-free-memory/evidence/ends.nim#L9">ends.nim, line 9</a>, at <code>88a8b7c8</code> of <code>fcecin/fcecin.github.io</code><pre><code>proc after() = discard</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

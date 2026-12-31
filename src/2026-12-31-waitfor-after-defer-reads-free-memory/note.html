@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before Nim 2.4.4, a waitFor after a defer reads freed memory</title>
+<meta name="description" content="With a Nim before 2.4.4, a waitFor of nim-chronos that is the last expression after a defer reads freed memory. Write return waitFor, or use Nim 2.4.4.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>Before Nim 2.4.4, a <code>waitFor</code> after a <code>defer</code> reads freed memory</h1>
+  <p class="meta">December 31, 2026. The cited lines of nim-chronos are at <code>931be224</code>, the head of its branch <code>master</code> on December 30, 2026. The runs used that commit and the release 4.6.0 of nim-chronos, on Linux and x86-64. The cited lines of the Nim compiler are at <code>d93894dc</code>, the commit that repairs this. <span data-verified-commit="931be224d3904f44b7e2d762040831b8cccb8bfd" data-verified-date="2026-12-31">On December 31, 2026, the statements of this page were compared with <code>931be224</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property">{{include property.html}}</p>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A procedure has a <code>defer</code>, and its last expression is <code>waitFor f()</code>. Can the caller use the value?</p>
+<p>{{m d-runs|Not with a Nim before 2.4.4.}} {{i|The program can continue with the correct value, with a wrong value or with a crash, because the memory of the value is free when the program reads it.}}</p>
+<p data-b="none">What to do with the answer:</p>
+<ul data-b="none">
+  <li>Write <code>return waitFor f()</code>, or put the value into a <code>let</code> and make the variable the last expression. Nim 2.4.4 needs no such change.</li>
+  <li>Do the same for <code>future.read()</code>, for a <code>block</code> that has a <code>defer</code> and gives a value, and for an <code>await</code> after a <code>defer</code> that has an <code>await</code>.</li>
+  <li>If a test passes and the address sanitizer reports <code>heap-use-after-free</code> in such a procedure, examine the last expression first. The library is correct there.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">Nim is a programming language, and Chronos is a library for asynchronous code in Nim. A future is an object that gets a value later. <code>waitFor f()</code> runs the event loop until the future has its value, and then it gives that value. <code>defer: x</code> does <code>x</code> at the end of the block that contains it.</p>
+<p data-b="none">In Nim, a function with the result type <code>lent T</code> gives a reference to a value that is in another object. It does not give a copy.</p>
+<p data-b="none">The address sanitizer is an option of the C compiler. A program that has it stops with a report when it reads memory that is free.</p>
+<p data-b="none">ORC, ARC and refc are three memory managers of Nim. They usually get memory from an allocator that is a part of Nim. With the option <code>-d:useMalloc</code>, they get it from the C library.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<ol>
+  <li>{{r c-lent|<code>waitFor</code> has the result type <code>lent T</code>.}} {{r c-lent c-read|It gives a reference to the value in the future.}} {{i|The future is a temporary value or a variable of the block, so the program frees it at the end of the block.}}</li>
+  <li>{{r c-leaves|The earlier compiler could follow the reference only after the full block. This was too late, because the reference can be to a temporary value of the block, or to a place that the <code>defer</code> frees.}} {{r c-old|Its code for this case put the read inside only for a block, and only at the last statement.}} {{i|Here the block ends with the <code>try</code> of the <code>defer</code>, and the freed place is the future. So the program copies the value from a future that does not exist.}}</li>
+  <li>{{r c-leaves|Since the repair, the compiler follows the reference inside the block, at each expression that gives its value.}} {{r c-test|A test of the compiler has this rule for a procedure with a <code>defer</code>.}}</li>
+</ol>
+<p>{{i|With <code>return</code>, <code>result =</code> or a <code>let</code>, the copy is a statement inside the scope, so it comes before the end of the future.}} {{m d-runs|A <code>try</code> with a <code>finally</code> in the source is correct too.}} {{i|The compiler gives a type to that <code>try</code> as an expression, and it puts the copy inside. It changes a <code>defer</code> into a <code>try</code> after that step.}}</p>
+<p>{{m d-runs|An <code>async</code> procedure has the property only when the <code>defer</code> itself has an <code>await</code>.}} {{i|There, the procedure stops between the expression and the read, and it keeps only the reference during that time.}}</p>
+<p>{{r c-plain|The program <code>plain.nim</code> has the same sequence with no library.}} {{include plain.html}} {{i|So the cause is in the compiler, and each function with the result type <code>lent T</code> can have the property.}}</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{include builds.html}}</p>
+<p>{{r c-text|<code>text</code> waits for 1 ms and gives a string.}} {{r c-after|<code>after</code> does nothing.}}</p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The result of each form with the address sanitizer. All the builds of a column gave the same result</caption>
+  <thead><tr><th>The body of the procedure</th><th>Nim before 2.4.4</th><th>Nim 2.4.4</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<div class="scroll">
+<table id="d-plain" data-b="measured">
+  <caption>The result of <code>plain.nim</code> for each kind of a build</caption>
+  <thead><tr><th>Kind of the build</th><th>Memory manager</th><th>Nim before 2.4.4</th><th>Nim 2.4.4</th></tr></thead>
+  <tbody>
+{{include plain-rows.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/ends.nim">ends.nim</a>, <a href="evidence/plain.nim">plain.nim</a>, <a href="evidence/probe.py">probe.py</a>, <a href="evidence/results.table.txt">results.table.txt</a> and <a href="evidence/plain.table.txt">plain.table.txt</a>. The first lines of <code>probe.py</code> give its command.</p>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li>The runs do not have the memory manager refc.</li>
+  <li>Versions of Nim that the list above does not name have no run. A later release of the branch 2.2 can have the repair too.</li>
+  <li>The value of each form is a string. A value with no memory of its own, for example an integer, is also in the future, but no run has one.</li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-lent status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncfutures.nim:642-652}}
+{{cite c-read status-im/nim-chronos@931be224d3904f44b7e2d762040831b8cccb8bfd:chronos/internal/asyncfutures.nim:564-569}}
+{{cite c-leaves nim-lang/Nim@d93894dc6993abdf72aed5fe1ddb4a7d081d146b:compiler/transf.nim:1195-1202}}
+{{cite c-test nim-lang/Nim@d93894dc6993abdf72aed5fe1ddb4a7d081d146b:tests/destructor/t26567.nim:1-35}}
+{{cite c-old nim-lang/Nim@781dbb14e14b21e80f952bab710fdc354b109a34:compiler/transf.nim:1184-1191 history}}
+{{cite c-plain fcecin/fcecin.github.io@88a8b7c8ecab936c73f72c259db111c9e611f27d:notes/2026-12-31-waitfor-after-defer-reads-free-memory/evidence/plain.nim:2-13}}
+{{cite c-text fcecin/fcecin.github.io@88a8b7c8ecab936c73f72c259db111c9e611f27d:notes/2026-12-31-waitfor-after-defer-reads-free-memory/evidence/ends.nim:5-7}}
+{{cite c-after fcecin/fcecin.github.io@88a8b7c8ecab936c73f72c259db111c9e611f27d:notes/2026-12-31-waitfor-after-defer-reads-free-memory/evidence/ends.nim:9}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

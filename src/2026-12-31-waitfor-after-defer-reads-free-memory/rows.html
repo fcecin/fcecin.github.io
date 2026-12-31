@@ -1,0 +1,12 @@
+    <tr><td><code>defer: after(); waitFor text()</code></td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td><code>defer: after(); let future = text(); waitFor future</code></td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td><code>defer: after(); let future = text(); ...; future.read()</code></td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td><code>let value = block: defer: after(); waitFor text()</code></td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td><code>defer: after(); return waitFor text()</code></td><td>correct</td><td>correct</td></tr>
+    <tr><td><code>defer: after(); result = waitFor text()</code></td><td>correct</td><td>correct</td></tr>
+    <tr><td><code>defer: after(); let value = waitFor text(); value</code></td><td>correct</td><td>correct</td></tr>
+    <tr><td><code>try: waitFor text() finally: after()</code></td><td>correct</td><td>correct</td></tr>
+    <tr><td><code>waitFor text()</code></td><td>correct</td><td>correct</td></tr>
+    <tr><td><code>defer: after(); await text()</code></td><td>correct</td><td>correct</td></tr>
+    <tr><td><code>defer: await sleepAsync(...); await text()</code></td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td><code>defer: await sleepAsync(...); return await text()</code></td><td>correct</td><td>correct</td></tr>
