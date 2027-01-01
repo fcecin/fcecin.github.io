@@ -63,5 +63,5 @@ way_label = {'same command': 'no other change', '-f': '<code>-f</code> in the se
     '{{m d-runs|' f'With these two releases, a second build with the address sanitizer gives no report for a program that reads after the end of an array.' '}} '
     '{{m d-ways|With <code>-f</code> in the second build, the program gives the report.}}\n')
 (here / 'property.html').write_text(
-    '{{m d-runs d-ways|' f'In Nim {names(bad)}, <code>nim c</code> uses the old object file of a module when only an option of the C compiler changed. '
-    'Use <code>-f</code>, or a <code>--nimcache</code> for each set of C options.}}\n')
+    '{{m d-runs|' f'In Nim {names(bad)}, <code>nim c</code> uses the old object file of a module when only an option of the C compiler changed.}} '
+    '{{n|Use <code>-f</code>, or a <code>--nimcache</code> for each set of C options.}}\n')
