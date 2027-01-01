@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nim 2.2.14 and 2.2.16 keep an object file when only a C option changes</title>
+<meta name="description" content="With Nim 2.2.14 and 2.2.16, a build with a new C option can use the object files of the last build. A build with the address sanitizer then finds nothing. Use -f or a new nimcache.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>Nim 2.2.14 and 2.2.16 keep an object file when only a C option changes</h1>
+  <p class="meta">December 31, 2026. The runs used the releases of Nim for Linux and x86-64, with gcc 13.3. The cited lines are those of the release 2.2.14, at <code>c5c23375</code>, and of the release 2.4.4, at <code>fb70e19b</code>. <span data-verified-commit="5942964b9850e36c324115105beb1cf986c953b7" data-verified-date="2026-12-31">On December 31, 2026, the cited lines of the release 2.4.4 were compared with <code>5942964b</code>, the head of the branch <code>devel</code>, and they are the same there.</span></p>
+</header>
+<main>
+
+<p class="property">{{include property.html}}</p>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A program has a build in its <code>nimcache</code>. Before the next <code>nim c</code>, only an option of the C compiler changes, in the command or in a <code>{.passC.}</code> pragma. Does the new program have the new option?</p>
+<p>{{m d-runs|Not with Nim 2.2.14 and 2.2.16.}} {{i|The largest risk is a build with a sanitizer, because a program with no checks looks like a program with no fault.}}</p>
+<p data-b="none">What to do with the answer:</p>
+<ul data-b="none">
+  <li>Give each set of C options its own <code>--nimcache</code>. The other releases do not need this, and it causes no problem there.</li>
+  <li>With one cache, add <code>-f</code> to the first build after a change of a C option. This is also necessary after a change of a <code>{.passC.}</code> pragma in a source file.</li>
+  <li>Before you believe a clean run with a sanitizer, put a fault in the program and see its report.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">Nim is a programming language. Its compiler writes a C file for each module, and then a C compiler makes an object file from each C file. The directory <code>nimcache</code> keeps the two files for the next build.</p>
+<p data-b="none"><code>--passC</code> and the pragma <code>{.passC.}</code> give an option to the C compiler. The pragma <code>{.compile.}</code> adds a C file of the project to the program. <code>--passL</code> gives an option to the linker.</p>
+<p data-b="none"><code>-f</code> tells Nim to make all the files again. <code>--nimcache</code> gives the directory of the cache. <code>--compileOnly</code> tells Nim to write the C files and not to start the C compiler. <code>-d:useMalloc</code> tells a program to get its memory from the C library, and the sanitizer needs this to see the end of an array.</p>
+<p data-b="none">The address sanitizer is an option of the C compiler. A program that has it stops with a report when it reads memory outside an array.</p>
+</section>
+
+<section>
+<h2>Why the two releases do this, and the others do not</h2>
+<ol>
+  <li>{{r c-should|Nim keeps an object file when the new text of the C file is equal to the old one and the object file is newer.}} {{i|So a change of an option has an effect only if it changes the text of the C file.}}</li>
+  <li>{{r c-header|The first lines of a C file have the command of the C compiler as a comment, but not when the option <code>--compileOnly</code> is on.}} {{i|In the C files of this test, this comment is the only text that an option of the C compiler changes.}}</li>
+  <li>{{r c-default|Nim 2.2.14 has the option <code>spawnCodegen</code> on for its commands that compile to C and C++.}} {{r c-call c-spawn|If four other options are off, it then starts a second Nim process to write the C files, and it gives <code>--compileOnly</code> to this process.}} {{m d-runs|The C files of the two releases have no comment with the command, and the releases before 2.2.14 do not have this option.}}</li>
+  <li>{{r c-new|In Nim 2.4.4, the comment does not depend on <code>--compileOnly</code>. A text in the code gives the reason, which is that Nim must compile a file again when its command changes.}} {{i|So a later change of the Nim compiler must keep the command in the text of the C file, or compare the command in a different way.}}</li>
+</ol>
+<p>{{m d-runs|The C file of a <code>{.compile.}</code> pragma gets the new option with each release.}} {{r c-footprint|Nim keeps a hash for such a file, and the hash includes the command.}} {{i|So one program can have files with the old option and files with the new one.}}</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{include versions.html}} {{r c-probe|Each run builds a program two times, and the program of the second build shows if it has the change.}} {{m d-runs|All the releases of one column gave the same results.}}</p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The result of the second build, with the same cache and no other change. The option gives a value to a C macro, and the program prints the value</caption>
+  <thead><tr><th>The change before the second build</th>{{include heads.html}}</tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<div class="scroll">
+<table id="d-ways" data-b="measured">
+  <caption>The second program with Nim 2.2.14 and 2.2.16, for each way to do the second build</caption>
+  <thead><tr><th>The way</th><th><code>--passC</code></th><th><code>{.passC.}</code></th><th>Address sanitizer</th></tr></thead>
+  <tbody>
+{{include ways.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/app.nim">app.nim</a>, <a href="evidence/flags.nim">flags.nim</a>, <a href="evidence/part.c">part.c</a>, <a href="evidence/over.nim">over.nim</a>, <a href="evidence/probe.py">probe.py</a> and <a href="evidence/results.table.txt">results.table.txt</a>. The first lines of <code>probe.py</code> tell how to run it. To see the problem with no script, build <code>over.nim</code> two times:</p>
+<pre data-b="none"><code>nim c -d:useMalloc over.nim
+nim c -d:useMalloc --passC:-fsanitize=address --passL:-fsanitize=address over.nim
+./over    # Nim 2.2.14 prints the number after the array, and no report</code></pre>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li>A change of a C header with no change of an option is a different subject, and no run here has it.</li>
+  <li>The quoted code has an earlier case for a module with no change, and the runs do not show when Nim comes to it.</li>
+  <li>The runs use <code>nim c</code>. The command <code>nim r</code> and the C++ backend have no run.</li>
+  <li>On December 31, 2026, 2.2.16 is the newest release of the branch 2.2. A later one can be different.</li>
+  <li>The cited function of 2.4.4 writes no command with the option <code>mergeableCcode</code> and in one stage of an incremental build. No run has these two cases.</li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-should nim-lang/Nim@c5c2337564e347bb8252a510c79a74817a670231:compiler/cgen.nim:2241-2261 history}}
+{{cite c-header nim-lang/Nim@c5c2337564e347bb8252a510c79a74817a670231:compiler/cgen.nim:1506-1514 history}}
+{{cite c-default nim-lang/Nim@c5c2337564e347bb8252a510c79a74817a670231:compiler/commands.nim:512-518 history}}
+{{cite c-call nim-lang/Nim@c5c2337564e347bb8252a510c79a74817a670231:compiler/main.nim:137-139 history}}
+{{cite c-spawn nim-lang/Nim@c5c2337564e347bb8252a510c79a74817a670231:compiler/extccomp.nim:1228-1240 history}}
+{{cite c-footprint nim-lang/Nim@c5c2337564e347bb8252a510c79a74817a670231:compiler/extccomp.nim:679-696 history}}
+{{cite c-new nim-lang/Nim@fb70e19b9ad56e973408e95ddbf90eced9c41ce9:compiler/cgen.nim:2409-2438}}
+{{cite c-probe fcecin/fcecin.github.io@6cdc11e945d4c87d867df72400e3891546188017:notes/2026-12-31-nim-2-2-14-keeps-an-object-file-when-a-c-option-changes/evidence/probe.py:2-24}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>
