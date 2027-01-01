@@ -1,0 +1,181 @@
+nim	manager	mode	form	status	failures
+2.2.4	orc	compatibility	a check that is true	0	0
+2.2.4	orc	compatibility	a check that is false	1	1
+2.2.4	orc	compatibility	a call of fail	1	1
+2.2.4	orc	compatibility	an exception	1	1
+2.2.4	orc	compatibility	a require that is false	1	1
+2.2.4	orc	collect	a check that is true	0	0
+2.2.4	orc	collect	a check that is false	0	1
+2.2.4	orc	collect	a call of fail	0	1
+2.2.4	orc	collect	an exception	0	1
+2.2.4	orc	collect	a require that is false	1	1
+2.2.4	orc	collect, with the remedy	a check that is true	0	0
+2.2.4	orc	collect, with the remedy	a check that is false	1	1
+2.2.4	orc	collect, with the remedy	a call of fail	1	1
+2.2.4	orc	collect, with the remedy	an exception	1	1
+2.2.4	orc	collect, with the remedy	a require that is false	1	1
+2.2.4	arc	compatibility	a check that is true	0	0
+2.2.4	arc	compatibility	a check that is false	1	1
+2.2.4	arc	compatibility	a call of fail	1	1
+2.2.4	arc	compatibility	an exception	1	1
+2.2.4	arc	compatibility	a require that is false	1	1
+2.2.4	arc	collect	a check that is true	0	0
+2.2.4	arc	collect	a check that is false	0	1
+2.2.4	arc	collect	a call of fail	0	1
+2.2.4	arc	collect	an exception	0	1
+2.2.4	arc	collect	a require that is false	1	1
+2.2.4	arc	collect, with the remedy	a check that is true	0	0
+2.2.4	arc	collect, with the remedy	a check that is false	1	1
+2.2.4	arc	collect, with the remedy	a call of fail	1	1
+2.2.4	arc	collect, with the remedy	an exception	1	1
+2.2.4	arc	collect, with the remedy	a require that is false	1	1
+2.2.4	refc	compatibility	a check that is true	0	0
+2.2.4	refc	compatibility	a check that is false	1	1
+2.2.4	refc	compatibility	a call of fail	1	1
+2.2.4	refc	compatibility	an exception	1	1
+2.2.4	refc	compatibility	a require that is false	1	1
+2.2.4	refc	collect	a check that is true	0	0
+2.2.4	refc	collect	a check that is false	0	1
+2.2.4	refc	collect	a call of fail	0	1
+2.2.4	refc	collect	an exception	0	1
+2.2.4	refc	collect	a require that is false	1	1
+2.2.4	refc	collect, with the remedy	a check that is true	0	0
+2.2.4	refc	collect, with the remedy	a check that is false	1	1
+2.2.4	refc	collect, with the remedy	a call of fail	1	1
+2.2.4	refc	collect, with the remedy	an exception	1	1
+2.2.4	refc	collect, with the remedy	a require that is false	1	1
+2.2.14	orc	compatibility	a check that is true	0	0
+2.2.14	orc	compatibility	a check that is false	1	1
+2.2.14	orc	compatibility	a call of fail	1	1
+2.2.14	orc	compatibility	an exception	1	1
+2.2.14	orc	compatibility	a require that is false	1	1
+2.2.14	orc	collect	a check that is true	0	0
+2.2.14	orc	collect	a check that is false	0	1
+2.2.14	orc	collect	a call of fail	0	1
+2.2.14	orc	collect	an exception	0	1
+2.2.14	orc	collect	a require that is false	1	1
+2.2.14	orc	collect, with the remedy	a check that is true	0	0
+2.2.14	orc	collect, with the remedy	a check that is false	1	1
+2.2.14	orc	collect, with the remedy	a call of fail	1	1
+2.2.14	orc	collect, with the remedy	an exception	1	1
+2.2.14	orc	collect, with the remedy	a require that is false	1	1
+2.2.14	arc	compatibility	a check that is true	0	0
+2.2.14	arc	compatibility	a check that is false	1	1
+2.2.14	arc	compatibility	a call of fail	1	1
+2.2.14	arc	compatibility	an exception	1	1
+2.2.14	arc	compatibility	a require that is false	1	1
+2.2.14	arc	collect	a check that is true	0	0
+2.2.14	arc	collect	a check that is false	0	1
+2.2.14	arc	collect	a call of fail	0	1
+2.2.14	arc	collect	an exception	0	1
+2.2.14	arc	collect	a require that is false	1	1
+2.2.14	arc	collect, with the remedy	a check that is true	0	0
+2.2.14	arc	collect, with the remedy	a check that is false	1	1
+2.2.14	arc	collect, with the remedy	a call of fail	1	1
+2.2.14	arc	collect, with the remedy	an exception	1	1
+2.2.14	arc	collect, with the remedy	a require that is false	1	1
+2.2.14	refc	compatibility	a check that is true	0	0
+2.2.14	refc	compatibility	a check that is false	1	1
+2.2.14	refc	compatibility	a call of fail	1	1
+2.2.14	refc	compatibility	an exception	1	1
+2.2.14	refc	compatibility	a require that is false	1	1
+2.2.14	refc	collect	a check that is true	0	0
+2.2.14	refc	collect	a check that is false	0	1
+2.2.14	refc	collect	a call of fail	0	1
+2.2.14	refc	collect	an exception	0	1
+2.2.14	refc	collect	a require that is false	1	1
+2.2.14	refc	collect, with the remedy	a check that is true	0	0
+2.2.14	refc	collect, with the remedy	a check that is false	1	1
+2.2.14	refc	collect, with the remedy	a call of fail	1	1
+2.2.14	refc	collect, with the remedy	an exception	1	1
+2.2.14	refc	collect, with the remedy	a require that is false	1	1
+2.2.16	orc	compatibility	a check that is true	0	0
+2.2.16	orc	compatibility	a check that is false	1	1
+2.2.16	orc	compatibility	a call of fail	1	1
+2.2.16	orc	compatibility	an exception	1	1
+2.2.16	orc	compatibility	a require that is false	1	1
+2.2.16	orc	collect	a check that is true	0	0
+2.2.16	orc	collect	a check that is false	0	1
+2.2.16	orc	collect	a call of fail	0	1
+2.2.16	orc	collect	an exception	0	1
+2.2.16	orc	collect	a require that is false	1	1
+2.2.16	orc	collect, with the remedy	a check that is true	0	0
+2.2.16	orc	collect, with the remedy	a check that is false	1	1
+2.2.16	orc	collect, with the remedy	a call of fail	1	1
+2.2.16	orc	collect, with the remedy	an exception	1	1
+2.2.16	orc	collect, with the remedy	a require that is false	1	1
+2.2.16	arc	compatibility	a check that is true	0	0
+2.2.16	arc	compatibility	a check that is false	1	1
+2.2.16	arc	compatibility	a call of fail	1	1
+2.2.16	arc	compatibility	an exception	1	1
+2.2.16	arc	compatibility	a require that is false	1	1
+2.2.16	arc	collect	a check that is true	0	0
+2.2.16	arc	collect	a check that is false	0	1
+2.2.16	arc	collect	a call of fail	0	1
+2.2.16	arc	collect	an exception	0	1
+2.2.16	arc	collect	a require that is false	1	1
+2.2.16	arc	collect, with the remedy	a check that is true	0	0
+2.2.16	arc	collect, with the remedy	a check that is false	1	1
+2.2.16	arc	collect, with the remedy	a call of fail	1	1
+2.2.16	arc	collect, with the remedy	an exception	1	1
+2.2.16	arc	collect, with the remedy	a require that is false	1	1
+2.2.16	refc	compatibility	a check that is true	0	0
+2.2.16	refc	compatibility	a check that is false	1	1
+2.2.16	refc	compatibility	a call of fail	1	1
+2.2.16	refc	compatibility	an exception	1	1
+2.2.16	refc	compatibility	a require that is false	1	1
+2.2.16	refc	collect	a check that is true	0	0
+2.2.16	refc	collect	a check that is false	0	1
+2.2.16	refc	collect	a call of fail	0	1
+2.2.16	refc	collect	an exception	0	1
+2.2.16	refc	collect	a require that is false	1	1
+2.2.16	refc	collect, with the remedy	a check that is true	0	0
+2.2.16	refc	collect, with the remedy	a check that is false	1	1
+2.2.16	refc	collect, with the remedy	a call of fail	1	1
+2.2.16	refc	collect, with the remedy	an exception	1	1
+2.2.16	refc	collect, with the remedy	a require that is false	1	1
+2.4.4	orc	compatibility	a check that is true	0	0
+2.4.4	orc	compatibility	a check that is false	1	1
+2.4.4	orc	compatibility	a call of fail	1	1
+2.4.4	orc	compatibility	an exception	1	1
+2.4.4	orc	compatibility	a require that is false	1	1
+2.4.4	orc	collect	a check that is true	0	0
+2.4.4	orc	collect	a check that is false	0	1
+2.4.4	orc	collect	a call of fail	0	1
+2.4.4	orc	collect	an exception	0	1
+2.4.4	orc	collect	a require that is false	1	1
+2.4.4	orc	collect, with the remedy	a check that is true	0	0
+2.4.4	orc	collect, with the remedy	a check that is false	1	1
+2.4.4	orc	collect, with the remedy	a call of fail	1	1
+2.4.4	orc	collect, with the remedy	an exception	1	1
+2.4.4	orc	collect, with the remedy	a require that is false	1	1
+2.4.4	arc	compatibility	a check that is true	0	0
+2.4.4	arc	compatibility	a check that is false	1	1
+2.4.4	arc	compatibility	a call of fail	1	1
+2.4.4	arc	compatibility	an exception	1	1
+2.4.4	arc	compatibility	a require that is false	1	1
+2.4.4	arc	collect	a check that is true	0	0
+2.4.4	arc	collect	a check that is false	0	1
+2.4.4	arc	collect	a call of fail	0	1
+2.4.4	arc	collect	an exception	0	1
+2.4.4	arc	collect	a require that is false	1	1
+2.4.4	arc	collect, with the remedy	a check that is true	0	0
+2.4.4	arc	collect, with the remedy	a check that is false	1	1
+2.4.4	arc	collect, with the remedy	a call of fail	1	1
+2.4.4	arc	collect, with the remedy	an exception	1	1
+2.4.4	arc	collect, with the remedy	a require that is false	1	1
+2.4.4	refc	compatibility	a check that is true	0	0
+2.4.4	refc	compatibility	a check that is false	1	1
+2.4.4	refc	compatibility	a call of fail	1	1
+2.4.4	refc	compatibility	an exception	1	1
+2.4.4	refc	compatibility	a require that is false	1	1
+2.4.4	refc	collect	a check that is true	0	0
+2.4.4	refc	collect	a check that is false	0	1
+2.4.4	refc	collect	a call of fail	0	1
+2.4.4	refc	collect	an exception	0	1
+2.4.4	refc	collect	a require that is false	1	1
+2.4.4	refc	collect, with the remedy	a check that is true	0	0
+2.4.4	refc	collect, with the remedy	a check that is false	1	1
+2.4.4	refc	collect, with the remedy	a call of fail	1	1
+2.4.4	refc	collect, with the remedy	an exception	1	1
+2.4.4	refc	collect, with the remedy	a require that is false	1	1
