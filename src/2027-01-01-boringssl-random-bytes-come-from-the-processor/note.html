@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On an Intel processor, each RAND_bytes of BoringSSL uses random bytes of the processor</title>
+<meta name="description" content="On an Intel processor with RDRAND, each RAND_bytes of BoringSSL uses bytes of that instruction. Constant results from the random calls of the system do not make a run repeat. The variable OPENSSL_ia32cap can remove RDRAND from the features that BoringSSL uses.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>On an Intel processor, each <code>RAND_bytes</code> of BoringSSL uses random bytes of the processor</h1>
+  <p class="meta">January 1, 2027. The runs used nim-boringssl at <code>beaa95d7</code>, the head of its branch <code>master</code> on that day, and BoringSSL at <code>6bdc970d</code>. {{r c-module|The source of this BoringSSL is the repository <code>iftech/boringssl</code>, which nim-boringssl includes as a submodule.}} They used Nim 2.2.14 on Linux, on an Intel processor with RDRAND. <span data-verified-commit="beaa95d71cbda430c0906871eaacbf43e7170406" data-verified-date="2027-01-01">On January 1, 2027, the statements of this page were compared with <code>beaa95d7</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property">{{include property.html}}</p>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">You want a program with BoringSSL to do the same in each run, for example in a simulation or in the repeat of a failure. You replace the random calls of the system with calls that give known bytes. Does the program then repeat?</p>
+<p>{{m d-runs|It does not, on this processor.}} {{i|A trace of the system calls does not show the cause, because RDRAND is an instruction and not a system call.}} {{r c-seed|BoringSSL has one generator for each thread, and it takes the seed of this generator from the system.}} {{r c-rand c-generate|It also gives 32 more bytes to the generator at the start of each call, and these come from RDRAND.}}</p>
+<p data-b="none">What to do with the answer:</p>
+<ul data-b="none">
+  <li>Set the variable <code>OPENSSL_ia32cap=~0x4000000000000000</code> for the process, and also replace the random calls of the system. {{m d-runs|Each of the two alone is not sufficient.}}</li>
+  <li>{{r c-setup|BoringSSL reads the variable when it examines the processor.}} Give it to the process from the start.</li>
+  <li>Use the variable only for a test. {{r c-why|The bytes of RDRAND protect a process that calls <code>fork</code>, and a virtual machine that somebody copies.}} {{i|Without them, two copies of one virtual machine could give the same random bytes.}}</li>
+  <li>The build of the program needs no change. This is different from <a href="../2026-12-31-bearssl-seed-comes-from-the-processor/">BearSSL, which has a definition for the build</a>.</li>
+  <li>To see if two runs are equal, compare the bytes that they send on the network, and not only the text that they print. Two runs with different keys can print the same text.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">BoringSSL is a library for cryptography and TLS. nim-boringssl lets a program in Nim call it. {{r c-lsquic|The repository nim-lsquic has the package lsquic, which needs nim-boringssl.}} {{r c-libp2p|nim-libp2p needs the package lsquic.}} {{i|So a program with nim-libp2p that uses QUIC can have this property.}}</p>
+<p data-b="none">RDRAND is an instruction of x86 processors that gives random bits. <code>getrandom</code> is the system call of Linux that gives random bytes. The C library has the functions <code>getrandom</code> and <code>getentropy</code> for it, and the function <code>syscall</code>, which makes a system call with a given number.</p>
+<p data-b="none">A generator makes all its bytes from a seed and from the additional data of each call. The same seed and the same additional data give the same bytes.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<ol>
+  <li>{{r c-name c-name2|<code>RAND_bytes</code> calls <code>BCM_rand_bytes</code>, which calls <code>BCM_rand_bytes_with_additional_data</code>.}} {{r c-rand|At the start, this function fills 32 bytes of additional data with RDRAND. If the processor has no fast RDRAND or the instruction fails, it uses zeros or bytes of the system.}} {{r c-generate|It gives this additional data to the generator.}}</li>
+  <li>{{r c-fast|BoringSSL uses RDRAND here only on an Intel processor, because it assumes that the instruction is slow on the others.}} {{i|So a test can repeat on an AMD processor and not on an Intel processor.}}</li>
+  <li>{{r c-capable|The feature is the bit 30 of the second word of the features of the processor.}} {{r c-value c-apply|A value of <code>OPENSSL_ia32cap</code> that starts with <code>~</code> removes its bits from the first two words.}} {{i|The bit 30 of the second word is the bit 62 of the value, which is <code>0x4000000000000000</code>.}}</li>
+  <li>{{r c-from c-sysrand c-system|The seed comes from <code>CRYPTO_sysrand</code>. If the system has <code>getrandom</code>, this function calls <code>syscall</code> with the number of <code>getrandom</code>. If not, it reads a file.}} {{i|So it is not sufficient to replace only the function <code>getrandom</code> of the C library.}}</li>
+</ol>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p data-b="none">The program <code>bytes.nim</code> prints the first 8 bytes that <code>RAND_bytes</code> gives in a new process. Those bytes are the result of a run. The library <code>fixed.c</code> replaces <code>getrandom</code>, <code>getentropy</code> and <code>syscall</code> with functions that always give the same random bytes. <code>LD_PRELOAD</code> loads it before the C library.</p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The number of different results of <code>bytes.nim</code></caption>
+  <thead><tr><th>Random calls</th><th><code>OPENSSL_ia32cap</code></th><th>Different results</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/bytes.nim">bytes.nim</a>, <a href="evidence/fixed.c">fixed.c</a>, <a href="evidence/probe.py">probe.py</a> and <a href="evidence/bytes.table.txt">bytes.table.txt</a>. The first lines of <code>probe.py</code> give its commands.</p>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li>The runs used one Intel processor. No run used a processor of AMD or ARM. The sentence about AMD is a conclusion from the source.</li>
+  <li>No run used nim-libp2p or nim-lsquic.</li>
+  <li>The runs did not use the form of BoringSSL for FIPS, a standard of the United States for cryptography. {{r c-from|The cited function for the seed is the one of the other form.}}</li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-module vacp2p/nim-boringssl@beaa95d71cbda430c0906871eaacbf43e7170406:.gitmodules:1-4}}
+{{cite c-name iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/rand/rand.cc:25-28}}
+{{cite c-name2 iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/fipsmodule/rand/rand.cc.inc:482-486}}
+{{cite c-rand iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/fipsmodule/rand/rand.cc.inc:341-368}}
+{{cite c-why iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/fipsmodule/rand/rand.cc.inc:68-74}}
+{{cite c-fast iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/fipsmodule/rand/internal.h:71-78}}
+{{cite c-generate iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/fipsmodule/rand/rand.cc.inc:459-462}}
+{{cite c-seed iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/fipsmodule/rand/rand.cc.inc:44-48}}
+{{cite c-capable iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/internal.h:1261-1266}}
+{{cite c-value iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/cpu_intel.cc:130-148}}
+{{cite c-apply iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/cpu_intel.cc:118-120}}
+{{cite c-setup iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/cpu_intel.cc:276-285}}
+{{cite c-from iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/fipsmodule/rand/rand.cc.inc:328-339}}
+{{cite c-sysrand iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/rand/urandom.cc:122-142}}
+{{cite c-system iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/rand/urandom.cc:46-50}}
+{{cite c-lsquic vacp2p/nim-lsquic@c2c9a969e8100e1959b47c42078b2c1005489b14:lsquic.nimble:1-15}}
+{{cite c-libp2p vacp2p/nim-libp2p@09addc3903faf02faa8f2133e87b4ac930d8ee8b:libp2p.nimble:9-14}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Each line: the date, the commit of the code, the result, and the work that read the note.
+2027-01-01	93da07e89dcb2dbe7f965787da9e149f30e54d08	still true	A test environment that must repeat its random bytes

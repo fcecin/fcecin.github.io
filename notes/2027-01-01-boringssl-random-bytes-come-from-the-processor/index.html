@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On an Intel processor, each RAND_bytes of BoringSSL uses random bytes of the processor</title>
+<meta name="description" content="On an Intel processor with RDRAND, each RAND_bytes of BoringSSL uses bytes of that instruction. Constant results from the random calls of the system do not make a run repeat. The variable OPENSSL_ia32cap can remove RDRAND from the features that BoringSSL uses.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>On an Intel processor, each <code>RAND_bytes</code> of BoringSSL uses random bytes of the processor</h1>
+  <p class="meta">January 1, 2027. The runs used nim-boringssl at <code>beaa95d7</code>, the head of its branch <code>master</code> on that day, and BoringSSL at <code>6bdc970d</code>. <span data-b="read" data-c="c-module">The source of this BoringSSL is the repository <code>iftech/boringssl</code>, which nim-boringssl includes as a submodule.<sup class="basis"><a href="#c-module">1</a></sup></span> They used Nim 2.2.14 on Linux, on an Intel processor with RDRAND. <span data-verified-commit="beaa95d71cbda430c0906871eaacbf43e7170406" data-verified-date="2027-01-01">On January 1, 2027, the statements of this page were compared with <code>beaa95d7</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="read" data-c="c-name c-name2 c-rand c-fast">On an Intel processor with RDRAND, each call of <code>RAND_bytes</code> of BoringSSL uses bytes of that instruction.<sup class="basis"><a href="#c-name">2</a>, <a href="#c-name2">3</a>, <a href="#c-rand">4</a>, <a href="#c-fast">6</a></sup></span> <span data-b="measured" data-d="d-runs">So constant results from the random calls of the system do not make a run repeat.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+
+<p class="result"><span data-b="measured" data-d="d-runs">With constant results from the random calls of the system, 20 runs gave 20 different results. With a value of <code>OPENSSL_ia32cap</code> that removes RDRAND, 20 runs gave 1 result.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">You want a program with BoringSSL to do the same in each run, for example in a simulation or in the repeat of a failure. You replace the random calls of the system with calls that give known bytes. Does the program then repeat?</p>
+<p><span data-b="measured" data-d="d-runs">It does not, on this processor.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="inferred">A trace of the system calls does not show the cause, because RDRAND is an instruction and not a system call.<sup class="basis">inferred</sup></span> <span data-b="read" data-c="c-seed">BoringSSL has one generator for each thread, and it takes the seed of this generator from the system.<sup class="basis"><a href="#c-seed">8</a></sup></span> <span data-b="read" data-c="c-rand c-generate">It also gives 32 more bytes to the generator at the start of each call, and these come from RDRAND.<sup class="basis"><a href="#c-rand">4</a>, <a href="#c-generate">7</a></sup></span></p>
+<p data-b="none">What to do with the answer:</p>
+<ul data-b="none">
+  <li>Set the variable <code>OPENSSL_ia32cap=~0x4000000000000000</code> for the process, and also replace the random calls of the system. <span data-b="measured" data-d="d-runs">Each of the two alone is not sufficient.<sup class="basis"><a href="#d-runs">run</a></sup></span></li>
+  <li><span data-b="read" data-c="c-setup">BoringSSL reads the variable when it examines the processor.<sup class="basis"><a href="#c-setup">12</a></sup></span> Give it to the process from the start.</li>
+  <li>Use the variable only for a test. <span data-b="read" data-c="c-why">The bytes of RDRAND protect a process that calls <code>fork</code>, and a virtual machine that somebody copies.<sup class="basis"><a href="#c-why">5</a></sup></span> <span data-b="inferred">Without them, two copies of one virtual machine could give the same random bytes.<sup class="basis">inferred</sup></span></li>
+  <li>The build of the program needs no change. This is different from <a href="../2026-12-31-bearssl-seed-comes-from-the-processor/">BearSSL, which has a definition for the build</a>.</li>
+  <li>To see if two runs are equal, compare the bytes that they send on the network, and not only the text that they print. Two runs with different keys can print the same text.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">BoringSSL is a library for cryptography and TLS. nim-boringssl lets a program in Nim call it. <span data-b="read" data-c="c-lsquic">The repository nim-lsquic has the package lsquic, which needs nim-boringssl.<sup class="basis"><a href="#c-lsquic">16</a></sup></span> <span data-b="read" data-c="c-libp2p">nim-libp2p needs the package lsquic.<sup class="basis"><a href="#c-libp2p">17</a></sup></span> <span data-b="inferred">So a program with nim-libp2p that uses QUIC can have this property.<sup class="basis">inferred</sup></span></p>
+<p data-b="none">RDRAND is an instruction of x86 processors that gives random bits. <code>getrandom</code> is the system call of Linux that gives random bytes. The C library has the functions <code>getrandom</code> and <code>getentropy</code> for it, and the function <code>syscall</code>, which makes a system call with a given number.</p>
+<p data-b="none">A generator makes all its bytes from a seed and from the additional data of each call. The same seed and the same additional data give the same bytes.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<ol>
+  <li><span data-b="read" data-c="c-name c-name2"><code>RAND_bytes</code> calls <code>BCM_rand_bytes</code>, which calls <code>BCM_rand_bytes_with_additional_data</code>.<sup class="basis"><a href="#c-name">2</a>, <a href="#c-name2">3</a></sup></span> <span data-b="read" data-c="c-rand">At the start, this function fills 32 bytes of additional data with RDRAND. If the processor has no fast RDRAND or the instruction fails, it uses zeros or bytes of the system.<sup class="basis"><a href="#c-rand">4</a></sup></span> <span data-b="read" data-c="c-generate">It gives this additional data to the generator.<sup class="basis"><a href="#c-generate">7</a></sup></span></li>
+  <li><span data-b="read" data-c="c-fast">BoringSSL uses RDRAND here only on an Intel processor, because it assumes that the instruction is slow on the others.<sup class="basis"><a href="#c-fast">6</a></sup></span> <span data-b="inferred">So a test can repeat on an AMD processor and not on an Intel processor.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="read" data-c="c-capable">The feature is the bit 30 of the second word of the features of the processor.<sup class="basis"><a href="#c-capable">9</a></sup></span> <span data-b="read" data-c="c-value c-apply">A value of <code>OPENSSL_ia32cap</code> that starts with <code>~</code> removes its bits from the first two words.<sup class="basis"><a href="#c-value">10</a>, <a href="#c-apply">11</a></sup></span> <span data-b="inferred">The bit 30 of the second word is the bit 62 of the value, which is <code>0x4000000000000000</code>.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="read" data-c="c-from c-sysrand c-system">The seed comes from <code>CRYPTO_sysrand</code>. If the system has <code>getrandom</code>, this function calls <code>syscall</code> with the number of <code>getrandom</code>. If not, it reads a file.<sup class="basis"><a href="#c-from">13</a>, <a href="#c-sysrand">14</a>, <a href="#c-system">15</a></sup></span> <span data-b="inferred">So it is not sufficient to replace only the function <code>getrandom</code> of the C library.<sup class="basis">inferred</sup></span></li>
+</ol>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p data-b="none">The program <code>bytes.nim</code> prints the first 8 bytes that <code>RAND_bytes</code> gives in a new process. Those bytes are the result of a run. The library <code>fixed.c</code> replaces <code>getrandom</code>, <code>getentropy</code> and <code>syscall</code> with functions that always give the same random bytes. <code>LD_PRELOAD</code> loads it before the C library.</p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The number of different results of <code>bytes.nim</code></caption>
+  <thead><tr><th>Random calls</th><th><code>OPENSSL_ia32cap</code></th><th>Different results</th></tr></thead>
+  <tbody>
+    <tr><td>Of the system</td><td>Not set</td><td>20 of 20</td></tr>
+    <tr><td>Of the system</td><td><code>~0x4000000000000000</code></td><td>20 of 20</td></tr>
+    <tr><td>Constant</td><td>Not set</td><td>20 of 20</td></tr>
+    <tr><td>Constant</td><td><code>~0x4000000000000000</code></td><td>1 of 20</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/bytes.nim">bytes.nim</a>, <a href="evidence/fixed.c">fixed.c</a>, <a href="evidence/probe.py">probe.py</a> and <a href="evidence/bytes.table.txt">bytes.table.txt</a>. The first lines of <code>probe.py</code> give its commands.</p>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li>The runs used one Intel processor. No run used a processor of AMD or ARM. The sentence about AMD is a conclusion from the source.</li>
+  <li>No run used nim-libp2p or nim-lsquic.</li>
+  <li>The runs did not use the form of BoringSSL for FIPS, a standard of the United States for cryptography. <span data-b="read" data-c="c-from">The cited function for the seed is the one of the other form.<sup class="basis"><a href="#c-from">13</a></sup></span></li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-module" data-cite="vacp2p/nim-boringssl@beaa95d71cbda430c0906871eaacbf43e7170406:.gitmodules#L1-4"><a href="https://github.com/vacp2p/nim-boringssl/blob/beaa95d71cbda430c0906871eaacbf43e7170406/.gitmodules#L1-L4">.gitmodules, lines 1 to 4</a>, at <code>beaa95d7</code> of <code>vacp2p/nim-boringssl</code><pre><code>[submodule "boringssl"]
+	path = boringssl
+	url = https://github.com/iftech/boringssl.git
+	branch = main</code></pre></li>
+<li id="c-name" data-cite="iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/rand/rand.cc#L25-28"><a href="https://github.com/iftech/boringssl/blob/6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca/crypto/rand/rand.cc#L25-L28">rand.cc, lines 25 to 28</a>, at <code>6bdc970d</code> of <code>iftech/boringssl</code><pre><code>int RAND_bytes(uint8_t *buf, size_t len) {
+  BCM_rand_bytes(buf, len);
+  return 1;
+}</code></pre></li>
+<li id="c-name2" data-cite="iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/fipsmodule/rand/rand.cc.inc#L482-486"><a href="https://github.com/iftech/boringssl/blob/6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca/crypto/fipsmodule/rand/rand.cc.inc#L482-L486">rand.cc.inc, lines 482 to 486</a>, at <code>6bdc970d</code> of <code>iftech/boringssl</code><pre><code>bcm_infallible bssl::BCM_rand_bytes(uint8_t *out, size_t out_len) {
+  static const uint8_t kZeroAdditionalData[32] = {0};
+  BCM_rand_bytes_with_additional_data(out, out_len, kZeroAdditionalData);
+  return bcm_infallible::approved;
+}</code></pre></li>
+<li id="c-rand" data-cite="iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/fipsmodule/rand/rand.cc.inc#L341-368"><a href="https://github.com/iftech/boringssl/blob/6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca/crypto/fipsmodule/rand/rand.cc.inc#L341-L368">rand.cc.inc, lines 341 to 368</a>, at <code>6bdc970d</code> of <code>iftech/boringssl</code><pre><code>bcm_infallible bssl::BCM_rand_bytes_with_additional_data(
+    uint8_t *out, size_t out_len, const uint8_t user_additional_data[32]) {
+  if (out_len == 0) {
+    return bcm_infallible::approved;
+  }
+
+  const uint64_t fork_generation = CRYPTO_get_fork_generation();
+  const int fork_unsafe_buffering = rand_fork_unsafe_buffering_enabled();
+
+  // Additional data is mixed into every CTR-DRBG call to protect against the
+  // application calling `fork`. We do not over-read this information and don't
+  // reseed with it so, from the point of view of FIPS, this doesn't provide
+  // “prediction resistance”. But, in practice, it does.
+  uint8_t additional_data[32];
+  // Intel chips have fast RDRAND instructions while, in other cases, RDRAND can
+  // be _slower_ than a system call.
+  if (!have_fast_rdrand() ||
+      !rdrand(additional_data, sizeof(additional_data))) {
+    // Without a hardware RNG to save us from address-space duplication, the OS
+    // entropy is used. This can be expensive (one read per `RAND_bytes` call)
+    // and so is disabled when we have fork detection, or if the application has
+    // promised not to fork.
+    if (fork_generation != 0 || fork_unsafe_buffering) {
+      OPENSSL_memset(additional_data, 0, sizeof(additional_data));
+    } else {
+      CRYPTO_sysrand(additional_data, sizeof(additional_data));
+    }
+  }</code></pre></li>
+<li id="c-why" data-cite="iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/fipsmodule/rand/rand.cc.inc#L68-74"><a href="https://github.com/iftech/boringssl/blob/6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca/crypto/fipsmodule/rand/rand.cc.inc#L68-L74">rand.cc.inc, lines 68 to 74</a>, at <code>6bdc970d</code> of <code>iftech/boringssl</code><pre><code>// The thread-local DRBGs mean that we have to worry about the process fork()ing
+// or the underlying VM getting cloned. Thus we try to mix entropy into each
+// generation from the thread-local DRBGs. The hardware may provide a
+// low-latency RNG. (Intel's rdrand instruction is the canonical example of
+// this.) If available, that'll be used for this additional data. Otherwise
+// we'll draw from the OS if it doesn't provide other fork-detection APIs.
+//</code></pre></li>
+<li id="c-fast" data-cite="iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/fipsmodule/rand/internal.h#L71-78"><a href="https://github.com/iftech/boringssl/blob/6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca/crypto/fipsmodule/rand/internal.h#L71-L78">internal.h, lines 71 to 78</a>, at <code>6bdc970d</code> of <code>iftech/boringssl</code><pre><code>inline int have_rdrand() { return CRYPTO_is_RDRAND_capable(); }
+
+// have_fast_rdrand returns true if RDRAND is supported and it's reasonably
+// fast. Concretely the latter is defined by whether the chip is Intel (fast) or
+// not (assumed slow).
+inline int have_fast_rdrand() {
+  return CRYPTO_is_RDRAND_capable() &amp;&amp; CRYPTO_is_intel_cpu();
+}</code></pre></li>
+<li id="c-generate" data-cite="iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/fipsmodule/rand/rand.cc.inc#L459-462"><a href="https://github.com/iftech/boringssl/blob/6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca/crypto/fipsmodule/rand/rand.cc.inc#L459-L462">rand.cc.inc, lines 459 to 462</a>, at <code>6bdc970d</code> of <code>iftech/boringssl</code><pre><code>    if (!CTR_DRBG_generate(&amp;state-&gt;drbg, out, todo, additional_data,
+                           first_call ? sizeof(additional_data) : 0)) {
+      abort();
+    }</code></pre></li>
+<li id="c-seed" data-cite="iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/fipsmodule/rand/rand.cc.inc#L44-48"><a href="https://github.com/iftech/boringssl/blob/6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca/crypto/fipsmodule/rand/rand.cc.inc#L44-L48">rand.cc.inc, lines 44 to 48</a>, at <code>6bdc970d</code> of <code>iftech/boringssl</code><pre><code>// Each thread gets its own, thread-local DRBG. These are `rand_thread_state`
+// objects. In non-FIPS mode these are seeded from the operating system. It's
+// assumed that the operating system always has an unfailing source of entropy
+// which is accessed via `CRYPTO_sysrand`. (If the operating system entropy
+// source fails, it's up to `CRYPTO_sysrand` to abort the process—we don't try</code></pre></li>
+<li id="c-capable" data-cite="iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/internal.h#L1261-1266"><a href="https://github.com/iftech/boringssl/blob/6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca/crypto/internal.h#L1261-L1266">internal.h, lines 1261 to 1266</a>, at <code>6bdc970d</code> of <code>iftech/boringssl</code><pre><code>inline int CRYPTO_is_RDRAND_capable() {
+  // We intentionally do not check `__RDRND__` here. On some AMD processors, we
+  // will act as if the hardware is RDRAND-incapable, even it actually supports
+  // it. See cpu_intel.c.
+  return (OPENSSL_get_ia32cap(1) &amp; (1u &lt;&lt; 30)) != 0;
+}</code></pre></li>
+<li id="c-value" data-cite="iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/cpu_intel.cc#L130-148"><a href="https://github.com/iftech/boringssl/blob/6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca/crypto/cpu_intel.cc#L130-L148">cpu_intel.cc, lines 130 to 148</a>, at <code>6bdc970d</code> of <code>iftech/boringssl</code><pre><code>void bssl::OPENSSL_adjust_ia32cap(uint32_t cap[4], const char *env) {
+  // OPENSSL_ia32cap can contain zero, one or two values, separated with a ':'.
+  // Each value is a 64-bit, unsigned value which may start with "0x" to
+  // indicate a hex value. Prior to the 64-bit value, a '~' or '|' may be given.
+  //
+  // If the '~' prefix is present:
+  //   the value is inverted and ANDed with the probed CPUID result
+  // If the '|' prefix is present:
+  //   the value is ORed with the probed CPUID result
+  // Otherwise:
+  //   the value is taken as the result of the CPUID
+  //
+  // The first value determines OPENSSL_ia32cap_P[0] and [1]. The second [2]
+  // and [3].
+  handle_cpu_env(cap, env, /*is_last=*/false);
+  env = strchr(env, ':');
+  if (env != nullptr) {
+    handle_cpu_env(cap + 2, env + 1, /*is_last=*/true);
+  }</code></pre></li>
+<li id="c-apply" data-cite="iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/cpu_intel.cc#L118-120"><a href="https://github.com/iftech/boringssl/blob/6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca/crypto/cpu_intel.cc#L118-L120">cpu_intel.cc, lines 118 to 120</a>, at <code>6bdc970d</code> of <code>iftech/boringssl</code><pre><code>  if (invert_op) {
+    out[0] &amp;= ~v;
+    out[1] &amp;= ~(v &gt;&gt; 32);</code></pre></li>
+<li id="c-setup" data-cite="iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/cpu_intel.cc#L276-285"><a href="https://github.com/iftech/boringssl/blob/6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca/crypto/cpu_intel.cc#L276-L285">cpu_intel.cc, lines 276 to 285</a>, at <code>6bdc970d</code> of <code>iftech/boringssl</code><pre><code>  OPENSSL_ia32cap_P[0] = edx;
+  OPENSSL_ia32cap_P[1] = ecx;
+  OPENSSL_ia32cap_P[2] = extended_features[0];
+  OPENSSL_ia32cap_P[3] = extended_features[1];
+
+  const char *env = getenv("OPENSSL_ia32cap");
+  if (env != nullptr) {
+    OPENSSL_adjust_ia32cap(OPENSSL_ia32cap_P, env);
+  }
+}</code></pre></li>
+<li id="c-from" data-cite="iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/fipsmodule/rand/rand.cc.inc#L328-339"><a href="https://github.com/iftech/boringssl/blob/6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca/crypto/fipsmodule/rand/rand.cc.inc#L328-L339">rand.cc.inc, lines 328 to 339</a>, at <code>6bdc970d</code> of <code>iftech/boringssl</code><pre><code>#else
+
+// rand_get_seed fills `seed` with system entropy in a non-FIPS build.
+static void rand_get_seed(struct rand_thread_state *state,
+                          uint8_t seed[CTR_DRBG_ENTROPY_LEN],
+                          uint8_t additional_input[CTR_DRBG_SEED_LEN],
+                          size_t *out_additional_input_len) {
+  CRYPTO_sysrand(seed, CTR_DRBG_ENTROPY_LEN);
+  *out_additional_input_len = 0;
+}
+
+#endif</code></pre></li>
+<li id="c-sysrand" data-cite="iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/rand/urandom.cc#L122-142"><a href="https://github.com/iftech/boringssl/blob/6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca/crypto/rand/urandom.cc#L122-L142">urandom.cc, lines 122 to 142</a>, at <code>6bdc970d</code> of <code>iftech/boringssl</code><pre><code>// CRYPTO_sysrand writes `len` bytes of entropy into `out`.
+void bssl::CRYPTO_sysrand(uint8_t *out, size_t len) {
+  if (len == 0) {
+    return;
+  }
+
+  CRYPTO_init_sysrand();
+
+  // Clear `errno` so it has defined value if `read` or `getrandom`
+  // "successfully" returns zero.
+  errno = 0;
+  while (len &gt; 0) {
+    ssize_t r;
+
+    if (urandom_fd == kHaveGetrandom) {
+      r = boringssl_getrandom(out, len, 0);
+    } else {
+      do {
+        r = read(urandom_fd, out, len);
+      } while (r == -1 &amp;&amp; errno == EINTR);
+    }</code></pre></li>
+<li id="c-system" data-cite="iftech/boringssl@6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca:crypto/rand/urandom.cc#L46-50"><a href="https://github.com/iftech/boringssl/blob/6bdc970dd29e6db923a07c3b6d0c9e8a3193c5ca/crypto/rand/urandom.cc#L46-L50">urandom.cc, lines 46 to 50</a>, at <code>6bdc970d</code> of <code>iftech/boringssl</code><pre><code>ssize_t boringssl_getrandom(void *buf, size_t buf_len, unsigned flags) {
+  ssize_t ret;
+  do {
+    ret = syscall(__NR_getrandom, buf, buf_len, flags);
+  } while (ret == -1 &amp;&amp; errno == EINTR);</code></pre></li>
+<li id="c-lsquic" data-cite="vacp2p/nim-lsquic@c2c9a969e8100e1959b47c42078b2c1005489b14:lsquic.nimble#L1-15"><a href="https://github.com/vacp2p/nim-lsquic/blob/c2c9a969e8100e1959b47c42078b2c1005489b14/lsquic.nimble#L1-L15">lsquic.nimble, lines 1 to 15</a>, at <code>c2c9a969</code> of <code>vacp2p/nim-lsquic</code><pre><code>packageName = "lsquic"
+version = "0.14.0"
+author = "Status Research &amp; Development GmbH"
+description = "Nim wrapper around the lsquic library"
+license = "MIT"
+installDirs = @["libs", "scripts"]
+installFiles = @["lsquic.nim"]
+
+requires "nim &gt;= 2.2.6"
+requires "zlib"
+requires "stew &gt;= 0.4.0"
+requires "chronos &gt;= 4.0.4"
+requires "unittest2"
+requires "chronicles &gt;= 0.11.0"
+requires "https://github.com/vacp2p/nim-boringssl &gt;= 0.0.17"</code></pre></li>
+<li id="c-libp2p" data-cite="vacp2p/nim-libp2p@09addc3903faf02faa8f2133e87b4ac930d8ee8b:libp2p.nimble#L9-14"><a href="https://github.com/vacp2p/nim-libp2p/blob/09addc3903faf02faa8f2133e87b4ac930d8ee8b/libp2p.nimble#L9-L14">libp2p.nimble, lines 9 to 14</a>, at <code>09addc39</code> of <code>vacp2p/nim-libp2p</code><pre><code>
+requires "nim &gt;= 2.2.14",
+  "nimcrypto &gt;= 0.6.0", "bearssl &gt;= 0.2.7",
+  "https://github.com/vacp2p/nim-boringssl &gt;= 0.0.17", "chronicles &gt;= 0.12.3",
+  "chronos &gt;= 4.6.0", "metrics &gt;= 0.2.2", "secp256k1", "stew &gt;= 0.4.2", "results",
+  "serialization &gt;= 0.5.0", "json_serialization &gt;= 0.4.4", "lsquic &gt;= 0.14.0",</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>
