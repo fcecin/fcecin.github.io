@@ -15,7 +15,7 @@
 </header>
 <main>
 
-<p class="property"><span data-b="measured" data-d="d-runs">In Nim 2.2.14 and 2.2.16, <code>nim c</code> uses the old object file of a module when only an option of the C compiler changed. Use <code>-f</code>, or a <code>--nimcache</code> for each set of C options.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+<p class="property"><span data-b="measured" data-d="d-runs">In Nim 2.2.14 and 2.2.16, <code>nim c</code> uses the old object file of a module when only an option of the C compiler changed.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="none">Use <code>-f</code>, or a <code>--nimcache</code> for each set of C options.</span>
 </p>
 
 <p class="result"><span data-b="measured" data-d="d-runs">With Nim 2.2.14 and 2.2.16, a second <code>nim c</code> with a new value in <code>--passC</code> gives a program with the old value. With each of the 8 other releases in the test, it gives the new value.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="measured" data-d="d-runs">With these two releases, a second build with the address sanitizer gives no report for a program that reads after the end of an array.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="measured" data-d="d-ways">With <code>-f</code> in the second build, the program gives the report.<sup class="basis"><a href="#d-ways">run</a></sup></span>
@@ -29,7 +29,7 @@
 <p><span data-b="measured" data-d="d-runs">Not with Nim 2.2.14 and 2.2.16.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="inferred">The largest risk is a build with a sanitizer, because a program with no checks looks like a program with no fault.<sup class="basis">inferred</sup></span></p>
 <p data-b="none">What to do with the answer:</p>
 <ul data-b="none">
-  <li>Give each set of C options its own <code>--nimcache</code>. This is also correct with the other releases.</li>
+  <li>Give each set of C options its own <code>--nimcache</code>. The other releases do not need this, and it causes no problem there.</li>
   <li>With one cache, add <code>-f</code> to the first build after a change of a C option. This is also necessary after a change of a <code>{.passC.}</code> pragma in a source file.</li>
   <li>Before you believe a clean run with a sanitizer, put a fault in the program and see its report.</li>
 </ul>
@@ -46,10 +46,10 @@
 <section>
 <h2>Why the two releases do this, and the others do not</h2>
 <ol>
-  <li><span data-b="read" data-c="c-should">Nim keeps an object file when the new text of the C file is equal to the old one and the object file is newer.<sup class="basis"><a href="#c-should">1</a></sup></span> <span data-b="inferred">A build with <code>nim c</code> usually comes to this case. So a change of an option has an effect only if it changes the text of the C file.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="read" data-c="c-should">Nim keeps an object file when the new text of the C file is equal to the old one and the object file is newer.<sup class="basis"><a href="#c-should">1</a></sup></span> <span data-b="inferred">So a change of an option has an effect only if it changes the text of the C file.<sup class="basis">inferred</sup></span></li>
   <li><span data-b="read" data-c="c-header">The first lines of a C file have the command of the C compiler as a comment, but not when the option <code>--compileOnly</code> is on.<sup class="basis"><a href="#c-header">2</a></sup></span> <span data-b="inferred">In the C files of this test, this comment is the only text that an option of the C compiler changes.<sup class="basis">inferred</sup></span></li>
-  <li><span data-b="read" data-c="c-default">Nim 2.2.14 has the option <code>spawnCodegen</code> on for its commands that compile to C and C++.<sup class="basis"><a href="#c-default">3</a></sup></span> <span data-b="read" data-c="c-call c-spawn">It then starts a second Nim process to write the C files, and it gives <code>--compileOnly</code> to this process.<sup class="basis"><a href="#c-call">4</a>, <a href="#c-spawn">5</a></sup></span> <span data-b="measured" data-d="d-runs">The C files of the two releases have no comment with the command, and the releases before 2.2.14 do not have this option.<sup class="basis"><a href="#d-runs">run</a></sup></span></li>
-  <li><span data-b="read" data-c="c-new">In Nim 2.4.4, the comment does not depend on <code>--compileOnly</code>. A text in the code gives the reason, which is that Nim must compile a file again when its command changes.<sup class="basis"><a href="#c-new">7</a></sup></span> <span data-b="inferred">So a later change of the code must keep the command in the text of the C file, or compare the command in a different way.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="read" data-c="c-default">Nim 2.2.14 has the option <code>spawnCodegen</code> on for its commands that compile to C and C++.<sup class="basis"><a href="#c-default">3</a></sup></span> <span data-b="read" data-c="c-call c-spawn">If four other options are off, it then starts a second Nim process to write the C files, and it gives <code>--compileOnly</code> to this process.<sup class="basis"><a href="#c-call">4</a>, <a href="#c-spawn">5</a></sup></span> <span data-b="measured" data-d="d-runs">The C files of the two releases have no comment with the command, and the releases before 2.2.14 do not have this option.<sup class="basis"><a href="#d-runs">run</a></sup></span></li>
+  <li><span data-b="read" data-c="c-new">In Nim 2.4.4, the comment does not depend on <code>--compileOnly</code>. A text in the code gives the reason, which is that Nim must compile a file again when its command changes.<sup class="basis"><a href="#c-new">7</a></sup></span> <span data-b="inferred">So a later change of the Nim compiler must keep the command in the text of the C file, or compare the command in a different way.<sup class="basis">inferred</sup></span></li>
 </ol>
 <p><span data-b="measured" data-d="d-runs">The C file of a <code>{.compile.}</code> pragma gets the new option with each release.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="read" data-c="c-footprint">Nim keeps a hash for such a file, and the hash includes the command.<sup class="basis"><a href="#c-footprint">6</a></sup></span> <span data-b="inferred">So one program can have files with the old option and files with the new one.<sup class="basis">inferred</sup></span></p>
 </section>
@@ -57,18 +57,18 @@
 <section>
 <h2>The evidence</h2>
 <p><span data-b="measured" data-d="d-runs">The runs have 10 releases of Nim: 2.2.4, 2.2.6, 2.2.8, 2.2.10, 2.2.12, 2.2.14, 2.2.16, 2.4.0, 2.4.2 and 2.4.4.<sup class="basis"><a href="#d-runs">run</a></sup></span>
- <span data-b="read" data-c="c-probe">Each run builds a program two times, and the program of the second build shows if it has the change.<sup class="basis"><a href="#c-probe">8</a></sup></span> <span data-b="measured" data-d="d-runs">The results were equal for all the releases of a column.<sup class="basis"><a href="#d-runs">run</a></sup></span></p>
+ <span data-b="read" data-c="c-probe">Each run builds a program two times, and the program of the second build shows if it has the change.<sup class="basis"><a href="#c-probe">8</a></sup></span> <span data-b="measured" data-d="d-runs">All the releases of one column gave the same results.<sup class="basis"><a href="#d-runs">run</a></sup></span></p>
 <div class="scroll">
 <table id="d-runs" data-b="measured">
-  <caption>The result of the second build, with the same cache and no other change. The value is that of a C macro that the option gives</caption>
+  <caption>The result of the second build, with the same cache and no other change. The option gives a value to a C macro, and the program prints the value</caption>
   <thead><tr><th>The change before the second build</th><th>Nim 2.2.4 to 2.2.12</th><th>Nim 2.2.14 and 2.2.16</th><th>Nim 2.4.0 to 2.4.4</th>
 </tr></thead>
   <tbody>
     <tr><td>A new value in <code>--passC</code></td><td>new value</td><td><strong>old value</strong></td><td>new value</td></tr>
     <tr><td>A new value in <code>{.passC.}</code> of an imported module</td><td>new value</td><td><strong>old value</strong></td><td>new value</td></tr>
-    <tr><td>The options of the address sanitizer, for a program that reads after the end of an array</td><td>a report</td><td><strong>no report</strong></td><td>a report</td></tr>
+    <tr><td>The options of the address sanitizer after a build with no sanitizer, for a program that reads after the end of an array</td><td>a report</td><td><strong>no report</strong></td><td>a report</td></tr>
     <tr><td>The C file of <code>{.compile.}</code>, after a new value in <code>--passC</code> or <code>{.passC.}</code></td><td>new value</td><td>new value</td><td>new value</td></tr>
-    <tr><td>The object file of the module, in each of the three cases</td><td>a new file</td><td><strong>the old file</strong></td><td>a new file</td></tr>
+    <tr><td>The object file of the Nim module, in the three cases of the rows 1 to 3</td><td>a new file</td><td><strong>the old file</strong></td><td>a new file</td></tr>
     <tr><td>The command of the C compiler is a comment in the C file</td><td>yes</td><td><strong>no</strong></td><td>yes</td></tr>
     <tr><td>The compiler has the option <code>--spawnCodegen</code></td><td>no</td><td>yes</td><td>yes</td></tr>
 
@@ -91,16 +91,17 @@
 <p data-b="none">The files of the runs are <a href="evidence/app.nim">app.nim</a>, <a href="evidence/flags.nim">flags.nim</a>, <a href="evidence/part.c">part.c</a>, <a href="evidence/over.nim">over.nim</a>, <a href="evidence/probe.py">probe.py</a> and <a href="evidence/results.table.txt">results.table.txt</a>. The first lines of <code>probe.py</code> tell how to run it. To see the problem with no script, build <code>over.nim</code> two times:</p>
 <pre data-b="none"><code>nim c -d:useMalloc over.nim
 nim c -d:useMalloc --passC:-fsanitize=address --passL:-fsanitize=address over.nim
-./over    # Nim 2.2.14 gives a number and no report</code></pre>
+./over    # Nim 2.2.14 prints the number after the array, and no report</code></pre>
 </section>
 
 <section>
 <h2>Limits</h2>
 <ul data-b="none">
   <li>A change of a C header with no change of an option is a different subject, and no run here has it.</li>
+  <li>The quoted code has an earlier case for a module with no change, and the runs do not show when Nim comes to it.</li>
   <li>The runs use <code>nim c</code>. The command <code>nim r</code> and the C++ backend have no run.</li>
   <li>On December 31, 2026, 2.2.16 is the newest release of the branch 2.2. A later one can be different.</li>
-  <li>The cited function of 2.4.4 writes no such comment with the option <code>mergeableCcode</code>, and no run has this option.</li>
+  <li>The cited function of 2.4.4 writes no command with the option <code>mergeableCcode</code> and in one stage of an incremental build. No run has these two cases.</li>
 </ul>
 </section>
 
