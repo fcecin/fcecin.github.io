@@ -1,0 +1,120 @@
+2.2.4	option	same command	new	new	made	comment
+2.2.4	option	-f	new	new	made	comment
+2.2.4	option	new cache	new	new	made	comment
+2.2.4	option	spawnCodegen off	-	-	-	-
+2.2.4	pragma	same command	new	new	made	comment
+2.2.4	pragma	-f	new	new	made	comment
+2.2.4	pragma	new cache	new	new	made	comment
+2.2.4	pragma	spawnCodegen off	-	-	-	-
+2.2.4	sanitizer	same command	new	-	made	comment
+2.2.4	sanitizer	-f	new	-	made	comment
+2.2.4	sanitizer	new cache	new	-	made	comment
+2.2.4	sanitizer	spawnCodegen off	-	-	-	-
+2.2.6	option	same command	new	new	made	comment
+2.2.6	option	-f	new	new	made	comment
+2.2.6	option	new cache	new	new	made	comment
+2.2.6	option	spawnCodegen off	-	-	-	-
+2.2.6	pragma	same command	new	new	made	comment
+2.2.6	pragma	-f	new	new	made	comment
+2.2.6	pragma	new cache	new	new	made	comment
+2.2.6	pragma	spawnCodegen off	-	-	-	-
+2.2.6	sanitizer	same command	new	-	made	comment
+2.2.6	sanitizer	-f	new	-	made	comment
+2.2.6	sanitizer	new cache	new	-	made	comment
+2.2.6	sanitizer	spawnCodegen off	-	-	-	-
+2.2.8	option	same command	new	new	made	comment
+2.2.8	option	-f	new	new	made	comment
+2.2.8	option	new cache	new	new	made	comment
+2.2.8	option	spawnCodegen off	-	-	-	-
+2.2.8	pragma	same command	new	new	made	comment
+2.2.8	pragma	-f	new	new	made	comment
+2.2.8	pragma	new cache	new	new	made	comment
+2.2.8	pragma	spawnCodegen off	-	-	-	-
+2.2.8	sanitizer	same command	new	-	made	comment
+2.2.8	sanitizer	-f	new	-	made	comment
+2.2.8	sanitizer	new cache	new	-	made	comment
+2.2.8	sanitizer	spawnCodegen off	-	-	-	-
+2.2.10	option	same command	new	new	made	comment
+2.2.10	option	-f	new	new	made	comment
+2.2.10	option	new cache	new	new	made	comment
+2.2.10	option	spawnCodegen off	-	-	-	-
+2.2.10	pragma	same command	new	new	made	comment
+2.2.10	pragma	-f	new	new	made	comment
+2.2.10	pragma	new cache	new	new	made	comment
+2.2.10	pragma	spawnCodegen off	-	-	-	-
+2.2.10	sanitizer	same command	new	-	made	comment
+2.2.10	sanitizer	-f	new	-	made	comment
+2.2.10	sanitizer	new cache	new	-	made	comment
+2.2.10	sanitizer	spawnCodegen off	-	-	-	-
+2.2.12	option	same command	new	new	made	comment
+2.2.12	option	-f	new	new	made	comment
+2.2.12	option	new cache	new	new	made	comment
+2.2.12	option	spawnCodegen off	-	-	-	-
+2.2.12	pragma	same command	new	new	made	comment
+2.2.12	pragma	-f	new	new	made	comment
+2.2.12	pragma	new cache	new	new	made	comment
+2.2.12	pragma	spawnCodegen off	-	-	-	-
+2.2.12	sanitizer	same command	new	-	made	comment
+2.2.12	sanitizer	-f	new	-	made	comment
+2.2.12	sanitizer	new cache	new	-	made	comment
+2.2.12	sanitizer	spawnCodegen off	-	-	-	-
+2.2.14	option	same command	old	new	kept	no comment
+2.2.14	option	-f	new	new	made	no comment
+2.2.14	option	new cache	new	new	made	no comment
+2.2.14	option	spawnCodegen off	new	new	made	comment
+2.2.14	pragma	same command	old	new	kept	no comment
+2.2.14	pragma	-f	new	new	made	no comment
+2.2.14	pragma	new cache	new	new	made	no comment
+2.2.14	pragma	spawnCodegen off	new	new	made	comment
+2.2.14	sanitizer	same command	old	-	kept	no comment
+2.2.14	sanitizer	-f	new	-	made	no comment
+2.2.14	sanitizer	new cache	new	-	made	no comment
+2.2.14	sanitizer	spawnCodegen off	new	-	made	comment
+2.2.16	option	same command	old	new	kept	no comment
+2.2.16	option	-f	new	new	made	no comment
+2.2.16	option	new cache	new	new	made	no comment
+2.2.16	option	spawnCodegen off	new	new	made	comment
+2.2.16	pragma	same command	old	new	kept	no comment
+2.2.16	pragma	-f	new	new	made	no comment
+2.2.16	pragma	new cache	new	new	made	no comment
+2.2.16	pragma	spawnCodegen off	new	new	made	comment
+2.2.16	sanitizer	same command	old	-	kept	no comment
+2.2.16	sanitizer	-f	new	-	made	no comment
+2.2.16	sanitizer	new cache	new	-	made	no comment
+2.2.16	sanitizer	spawnCodegen off	new	-	made	comment
+2.4.0	option	same command	new	new	made	comment
+2.4.0	option	-f	new	new	made	comment
+2.4.0	option	new cache	new	new	made	comment
+2.4.0	option	spawnCodegen off	new	new	made	comment
+2.4.0	pragma	same command	new	new	made	comment
+2.4.0	pragma	-f	new	new	made	comment
+2.4.0	pragma	new cache	new	new	made	comment
+2.4.0	pragma	spawnCodegen off	new	new	made	comment
+2.4.0	sanitizer	same command	new	-	made	comment
+2.4.0	sanitizer	-f	new	-	made	comment
+2.4.0	sanitizer	new cache	new	-	made	comment
+2.4.0	sanitizer	spawnCodegen off	new	-	made	comment
+2.4.2	option	same command	new	new	made	comment
+2.4.2	option	-f	new	new	made	comment
+2.4.2	option	new cache	new	new	made	comment
+2.4.2	option	spawnCodegen off	new	new	made	comment
+2.4.2	pragma	same command	new	new	made	comment
+2.4.2	pragma	-f	new	new	made	comment
+2.4.2	pragma	new cache	new	new	made	comment
+2.4.2	pragma	spawnCodegen off	new	new	made	comment
+2.4.2	sanitizer	same command	new	-	made	comment
+2.4.2	sanitizer	-f	new	-	made	comment
+2.4.2	sanitizer	new cache	new	-	made	comment
+2.4.2	sanitizer	spawnCodegen off	new	-	made	comment
+2.4.4	option	same command	new	new	made	comment
+2.4.4	option	-f	new	new	made	comment
+2.4.4	option	new cache	new	new	made	comment
+2.4.4	option	spawnCodegen off	new	new	made	comment
+2.4.4	pragma	same command	new	new	made	comment
+2.4.4	pragma	-f	new	new	made	comment
+2.4.4	pragma	new cache	new	new	made	comment
+2.4.4	pragma	spawnCodegen off	new	new	made	comment
+2.4.4	sanitizer	same command	new	-	made	comment
+2.4.4	sanitizer	-f	new	-	made	comment
+2.4.4	sanitizer	new cache	new	-	made	comment
+2.4.4	sanitizer	spawnCodegen off	new	-	made	comment
