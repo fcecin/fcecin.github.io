@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In collect mode, a failed test of unittest2 gives the exit status 0</title>
+<meta name="description" content="With -d:unittest2Compat=false, a test program of unittest2 ends with the status 0 when a check fails. A script that reads only the status sees a success. A module with one exit procedure gives the correct status.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>In collect mode, a failed test of <code>unittest2</code> gives the exit status 0</h1>
+  <p class="meta">December 31, 2026. The cited lines and the runs of unittest2 are at <code>59ec2889</code>, the head of its branch <code>master</code> on that date. The cited lines of Nim are at <code>5942964b</code>, the head of its branch <code>devel</code> on that date. The runs are on Linux and x86-64. <span data-verified-commit="59ec288906efe3c2e422f1ab74d4f402a457069b" data-verified-date="2026-12-31">On December 31, 2026, the statements of this page were compared with <code>59ec2889</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="measured" data-d="d-runs">In the collect mode of unittest2, a test program ends with the status 0 when a <code>check</code> fails, a test calls <code>fail()</code>, or a test raises an exception.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+
+<p class="result"><span data-b="measured" data-d="d-runs">With <code>-d:unittest2Compat=false</code>, 3 of the 4 ways to fail end the program with the status 0. The output of the program reports the failure. Only a <code>require</code> that is false gives the status 1. In the default mode, each failure gives the status 1.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A script runs a test program and examines its exit status. Can you turn on the collect mode of unittest2 for this program?</p>
+<p><span data-b="measured" data-d="d-runs">Not without a module such as the one in “The remedy”.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="inferred">The script sees a success when a test fails, and the same is true for <code>nim c -r</code> and for a job of a CI service.<sup class="basis">inferred</sup></span></p>
+<p data-b="none">What to do with the answer:</p>
+<ul data-b="none">
+  <li>Import a module such as <a href="evidence/failstatus.nim">failstatus.nim</a> before the first module that imports unittest2. It gives the correct status.</li>
+  <li>Or examine the line <code>[Summary]</code> of the output, and not the status. <span data-b="measured" data-d="d-runs">It has a text such as <code>0 OK, 1 FAILED</code> in each mode.<sup class="basis"><a href="#d-runs">run</a></sup></span></li>
+  <li>After you turn the mode on, make one test fail and look at the status.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">Nim is a programming language, and unittest2 is a library for its tests. The exit status is the number that a program gives to the program that started it. The number 0 is a success. In a test, <code>check</code> notes that a condition is false, and the test goes on. <code>fail()</code> notes a failure with no condition. <code>require</code> is a <code>check</code> that stops the program.</p>
+<p><span data-b="read" data-c="c-modes">In its default mode, the compatibility mode, unittest2 runs each test at the place where the test is in the module. In the collect mode, a first pass finds all the tests, and a second pass runs them.<sup class="basis"><a href="#c-modes">1</a></sup></span> <span data-b="read" data-c="c-compat c-collect">The option <code>-d:unittest2Compat=false</code> selects the collect mode.<sup class="basis"><a href="#c-compat">2</a>, <a href="#c-collect">3</a></sup></span></p>
+<p data-b="none">An exit procedure is one that the program gives to <code>addExitProc</code> of Nim or to <code>atexit</code> of C. It runs when the program ends. <code>quit</code> of Nim ends the program with a call of <code>exit</code> of C. ORC, ARC and refc are the memory managers of Nim.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<ol>
+  <li><span data-b="read" data-c="c-run">In the collect mode, unittest2 gives the procedure that runs all the tests to <code>addExitProc</code>.<sup class="basis"><a href="#c-run">4</a></sup></span> <span data-b="read" data-c="c-atexit">The first call of <code>addExitProc</code> gives a procedure to <code>atexit</code> of the C library, and that one runs all the exit procedures.<sup class="basis"><a href="#c-atexit">9</a></sup></span></li>
+  <li><span data-b="read" data-c="c-main c-result c-variable">The <code>main</code> function of a Nim program returns the value of the variable <code>programResult</code>.<sup class="basis"><a href="#c-main">11</a>, <a href="#c-result">12</a>, <a href="#c-variable">13</a></sup></span> <span data-b="inferred">This value is the exit status. The C library gets it from <code>main</code>, and only then it runs the exit procedures with the tests.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="read" data-c="c-fail c-set">A failure writes 1 to <code>programResult</code>.<sup class="basis"><a href="#c-fail">5</a>, <a href="#c-set">10</a></sup></span> <span data-b="inferred">This is too late, because nothing reads the variable again.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="read" data-c="c-require c-calls c-abort">A <code>require</code> that is false also calls <code>quit(1)</code>.<sup class="basis"><a href="#c-require">6</a>, <a href="#c-calls">8</a>, <a href="#c-abort">7</a></sup></span> <span data-b="inferred">The second call of <code>exit</code> gives a new status, so this failure has the correct one.<sup class="basis">inferred</sup></span></li>
+</ol>
+</section>
+
+<section>
+<h2>The remedy</h2>
+<p><span data-b="read" data-c="c-remedy">The module <code>failstatus.nim</code> has one exit procedure, which calls <code>quit</code> with the status that the tests wrote.<sup class="basis"><a href="#c-remedy">14</a></sup></span> <span data-b="read" data-c="c-atexit">Nim runs the last exit procedure first.<sup class="basis"><a href="#c-atexit">9</a></sup></span> <span data-b="inferred">The module must thus come before unittest2 in the order of the imports.<sup class="basis">inferred</sup></span> <span data-b="measured" data-d="d-runs">With this module, each kind of a test gives the correct status.<sup class="basis"><a href="#d-runs">run</a></sup></span> <span data-b="inferred">This is a second call of <code>exit</code>, so a different C library can give a different result.<sup class="basis">inferred</sup></span></p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p><span data-b="measured" data-d="d-runs">The runs have the versions 2.2.4, 2.2.14, 2.2.16 and 2.4.4 of Nim and the memory managers ORC, ARC and refc. Each of the 180 programs has one test, and the output of each program with a test that fails reports one failure.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The exit status of a program with one test. All the versions of Nim and all the memory managers gave the same status</caption>
+  <thead><tr><th>The test has</th><th>Default mode</th><th>Collect mode</th><th>Collect mode with <code>failstatus.nim</code></th></tr></thead>
+  <tbody>
+    <tr><td>A check that is true</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>A check that is false</td><td>1</td><td><strong>0</strong></td><td>1</td></tr>
+    <tr><td>A call of fail</td><td>1</td><td><strong>0</strong></td><td>1</td></tr>
+    <tr><td>An exception</td><td>1</td><td><strong>0</strong></td><td>1</td></tr>
+    <tr><td>A require that is false</td><td>1</td><td>1</td><td>1</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/status.nim">status.nim</a>, <a href="evidence/failstatus.nim">failstatus.nim</a>, <a href="evidence/probe.py">probe.py</a> and <a href="evidence/results.table.txt">results.table.txt</a>. The first lines of <code>probe.py</code> give its command.</p>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li><span data-b="read" data-c="c-collect">The options <code>unittest2PreviewIsolate</code> and <code>unittest2ListTests</code> also select the collect mode.<sup class="basis"><a href="#c-collect">3</a></sup></span> No run has one of them.</li>
+  <li>The runs are only on Linux with glibc.</li>
+  <li>In the collect mode, a test also cannot use the global variables of its module with ORC and ARC. <a href="../2026-12-31-collected-tests-run-after-the-end-of-globals/">A different note</a> has this.</li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-modes" data-cite="status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:book/src/operation-modes.md#L7-29"><a href="https://github.com/status-im/nim-unittest2/blob/59ec288906efe3c2e422f1ab74d4f402a457069b/book/src/operation-modes.md#L7-L29">operation-modes.md, lines 7 to 29</a>, at <code>59ec2889</code> of <code>status-im/nim-unittest2</code><pre><code>This is the default behavior (`-d:unittest2Compat=true`).
+
+In this mode, `unittest2` behaves like the standard `unittest` module: each test is executed immediately when its `test` block is reached. There is no separate discovery phase.
+
+- **Pros:** Full compatibility with existing `unittest` code.
+- **Cons:** Limited reporting (cannot know total test count upfront), no support for advanced features like test listing or process isolation.
+
+## Collect-and-Run Mode (Two Phase)
+
+Enable with:
+
+```sh
+nim c -d:unittest2Compat=false -r test.nim
+```
+
+```admonish note
+`-d:unittest2Compat=false` is required to enable this mode.
+```
+
+In this mode, `unittest2` execution is split into two phases:
+
+1. **Discovery:** The program runs, but `test` blocks are only registered, not executed.
+2. **Execution:** Once discovery is complete, `unittest2` iterates through all registered suites and tests, executing them and reporting results.</code></pre></li>
+<li id="c-compat" data-cite="status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim#L50-56"><a href="https://github.com/status-im/nim-unittest2/blob/59ec288906efe3c2e422f1ab74d4f402a457069b/unittest2.nim#L50-L56">unittest2.nim, lines 50 to 56</a>, at <code>59ec2889</code> of <code>status-im/nim-unittest2</code><pre><code>  unittest2Compat {.booldefine.} = true # This will be disabled in the future
+    ## Compatibility mode for `unittest` for easier porting and improved
+    ## backwards compatibility - no stability guarantees.
+    ## Set with `-d:unittest2Compat=false` to disable.
+  unittest2NoCollect {.booldefine.} = false
+    ## Disable test collection mode where tests are enumerated before they are
+    ## run - in particular, this affects the order in which tests and suites</code></pre></li>
+<li id="c-collect" data-cite="status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim#L94-95"><a href="https://github.com/status-im/nim-unittest2/blob/59ec288906efe3c2e422f1ab74d4f402a457069b/unittest2.nim#L94-L95">unittest2.nim, lines 94 to 95</a>, at <code>59ec2889</code> of <code>status-im/nim-unittest2</code><pre><code>const
+  collect = (not unittest2NoCollect and not unittest2Compat) or unittest2PreviewIsolate or unittest2ListTests</code></pre></li>
+<li id="c-run" data-cite="status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim#L1605-1643"><a href="https://github.com/status-im/nim-unittest2/blob/59ec288906efe3c2e422f1ab74d4f402a457069b/unittest2.nim#L1605-L1643">unittest2.nim, lines 1605 to 1643</a>, at <code>59ec2889</code> of <code>status-im/nim-unittest2</code><pre><code>when collect:
+  proc runScheduledTests() {.noconv.} =
+    ## Execute discovered tests, optionally listing them instead of running.
+    # Tests can be added inside tests - this is weird and only partially
+    # supported
+    while tests.len &gt; 0:
+      var tmp = move(tests)
+      when unittest2ListTests:
+        for suiteName, suite in tmp:
+          if suite.len == 0: continue
+          echo "Suite: ", suiteName
+          for test in suite:
+            echo "\tTest: ", test.testName
+            echo "\tFile: ", test.filename, ":", test.lineInfo
+      else:
+        suiteRunStarted(tmp)
+        for suiteName, suite in tmp:
+          if suite.len == 0: continue
+
+          suiteStarted(suiteName)
+          for test in suite:
+            when isolate:
+              if not isolated:
+                runIsolated(test)
+              else:
+                runDirect(test)
+            else:
+              runDirect(test)
+
+          suiteEnded()
+
+        suiteRunEnded()
+    when not unittest2ListTests:
+      testRunEnded()
+
+  addExitProc(runScheduledTests)
+
+else:
+  addExitProc(proc() {.noconv.} = testRunEnded())</code></pre></li>
+<li id="c-fail" data-cite="status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim#L1114-1140"><a href="https://github.com/status-im/nim-unittest2/blob/59ec288906efe3c2e422f1ab74d4f402a457069b/unittest2.nim#L1114-L1140">unittest2.nim, lines 1114 to 1140</a>, at <code>59ec2889</code> of <code>status-im/nim-unittest2</code><pre><code>template fail* =
+  ## Print out the checkpoints encountered so far and quit if ``abortOnError``
+  ## is true. Otherwise, erase the checkpoints and indicate the test has
+  ## failed (change exit code and test status). This template is useful
+  ## for debugging, but is otherwise mostly used internally. Example:
+  ##
+  ## .. code-block:: nim
+  ##
+  ##  checkpoint("Checkpoint A")
+  ##  complicatedProcInThread()
+  ##  fail()
+  ##
+  ## outputs "Checkpoint A" before quitting.
+  when nimvm:
+    echo "Tests failed"
+    {.cast(gcsafe).}:
+      for msg in items(checkpointsVm):
+        echo("    ")
+        echo(msg)
+        echo("\n")
+    quit 1
+  else:
+    bind testStarted
+
+    testStatus = TestStatus.FAILED
+
+    exitProcs.setProgramResult(1)</code></pre></li>
+<li id="c-require" data-cite="status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim#L1466-1477"><a href="https://github.com/status-im/nim-unittest2/blob/59ec288906efe3c2e422f1ab74d4f402a457069b/unittest2.nim#L1466-L1477">unittest2.nim, lines 1466 to 1477</a>, at <code>59ec2889</code> of <code>status-im/nim-unittest2</code><pre><code>template require*(conditions: untyped) =
+  ## Same as `check` except any failed test causes the program to quit
+  ## immediately. Any teardown statements are not executed, but the failed
+  ## test output is still generated before quitting.
+  when nimvm:
+    check conditions
+  else:
+    let savedAbortOnError = abortOnError
+    block:
+      abortOnError = true
+      check conditions
+    abortOnError = savedAbortOnError</code></pre></li>
+<li id="c-abort" data-cite="status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim#L316-332"><a href="https://github.com/status-im/nim-unittest2/blob/59ec288906efe3c2e422f1ab74d4f402a457069b/unittest2.nim#L316-L332">unittest2.nim, lines 316 to 332</a>, at <code>59ec2889</code> of <code>status-im/nim-unittest2</code><pre><code>proc abortTestRun() =
+  ## Report the current test as failed, then quit.
+  # Broadcast the failure as a test result so it is printed even though
+  # the test body is aborted before the normal testEnded call.
+  testEnded(TestResult(
+    suiteName: currentSuite,
+    testName: currentTestName,
+    status: testStatus,
+    duration: getMonoTime() - currentTestStart
+  ))
+  when collect:
+    # Scheduled tests run from an exit proc: `quit` won't get to `testRunEnded`
+    if isRunningTest:
+      suiteEnded()
+      suiteRunEnded()
+      testRunEnded()
+  quit(1)</code></pre></li>
+<li id="c-calls" data-cite="status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim#L1153-1156"><a href="https://github.com/status-im/nim-unittest2/blob/59ec288906efe3c2e422f1ab74d4f402a457069b/unittest2.nim#L1153-L1156">unittest2.nim, lines 1153 to 1156</a>, at <code>59ec2889</code> of <code>status-im/nim-unittest2</code><pre><code>      else:
+        formatter.failureOccurred(checkpoints, "")
+
+    if abortOnError: abortTestRun()</code></pre></li>
+<li id="c-atexit" data-cite="nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/std/exitprocs.nim#L39-64"><a href="https://github.com/nim-lang/Nim/blob/5942964b9850e36c324115105beb1cf986c953b7/lib/std/exitprocs.nim#L39-L64">exitprocs.nim, lines 39 to 64</a>, at <code>5942964b</code> of <code>nim-lang/Nim</code><pre><code>else:
+  proc addAtExit(quitProc: proc() {.noconv.}) {.
+    importc: "atexit", header: "&lt;stdlib.h&gt;".}
+
+proc callClosures() {.noconv.} =
+  withLock gFunsLock:
+    for i in countdown(gFuns.len-1, 0):
+      let fun = gFuns[i]
+      case fun.kind
+      of kClosure: fun.fun1()
+      of kNoconv: fun.fun2()
+    gFuns.setLen(0)
+
+template fun() =
+  if gFuns.len == 0:
+    addAtExit(callClosures)
+
+proc addExitProc*(cl: proc () {.closure.}) =
+  ## Adds/registers a quit procedure. Each call to `addExitProc` registers
+  ## another quit procedure. They are executed on a last-in, first-out basis.
+  # Support for `addExitProc` is done by Ansi C's facilities here.
+  # In case of an unhandled exception the exit handlers should
+  # not be called explicitly! The user may decide to do this manually though.
+  withLock gFunsLock:
+    fun()
+    gFuns.add Fun(kind: kClosure, fun1: cl)</code></pre></li>
+<li id="c-set" data-cite="nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/std/exitprocs.nim#L81-87"><a href="https://github.com/nim-lang/Nim/blob/5942964b9850e36c324115105beb1cf986c953b7/lib/std/exitprocs.nim#L81-L87">exitprocs.nim, lines 81 to 87</a>, at <code>5942964b</code> of <code>nim-lang/Nim</code><pre><code>  proc setProgramResult*(a: int) =
+    when defined(js) and defined(nodejs):
+      {.emit: """
+process.exitCode = `a`;
+""".}
+    else:
+      programResult = a</code></pre></li>
+<li id="c-main" data-cite="nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:compiler/cgen.nim#L2566-2573"><a href="https://github.com/nim-lang/Nim/blob/5942964b9850e36c324115105beb1cf986c953b7/compiler/cgen.nim#L2566-L2573">cgen.nim, lines 2566 to 2573</a>, at <code>5942964b</code> of <code>nim-lang/Nim</code><pre><code>proc genPosixCMain(m: BModule) =
+  m.s[cfsProcs].addProcHeader("main", CInt, cProcParams(
+    (name: "argc", typ: CInt),
+    (name: "args", typ: ptrType(ptrType(CChar)))))
+  m.s[cfsProcs].finishProcHeaderWithBody():
+    m.s[cfsProcs].addAssignment("cmdLine", "args")
+    m.s[cfsProcs].addAssignment("cmdCount", "argc")
+    genMainProcsWithResult(m)</code></pre></li>
+<li id="c-result" data-cite="nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:compiler/cgen.nim#L2525-2530"><a href="https://github.com/nim-lang/Nim/blob/5942964b9850e36c324115105beb1cf986c953b7/compiler/cgen.nim#L2525-L2530">cgen.nim, lines 2525 to 2530</a>, at <code>5942964b</code> of <code>nim-lang/Nim</code><pre><code>proc genMainProcsWithResult(m: BModule) =
+  genMainProcs(m)
+  if m.config.cmd != cmdNifC:
+    var res = "nim_program_result"
+    if m.hcrOn: res = cDeref(res)
+    m.s[cfsProcs].addReturn(res)</code></pre></li>
+<li id="c-variable" data-cite="nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system.nim#L1146-1147"><a href="https://github.com/nim-lang/Nim/blob/5942964b9850e36c324115105beb1cf986c953b7/lib/system.nim#L1146-L1147">system.nim, lines 1146 to 1147</a>, at <code>5942964b</code> of <code>nim-lang/Nim</code><pre><code>when not defined(js) and hostOS != "standalone":
+  var programResult* {.compilerproc, exportc: "nim_program_result".}: int</code></pre></li>
+<li id="c-remedy" data-cite="fcecin/fcecin.github.io@b255ded7d739f2f9b622c36fa5d88a596bc1205f:notes/2026-12-31-collect-mode-gives-status-zero-for-a-failed-test/evidence/failstatus.nim#L1-4"><a href="https://github.com/fcecin/fcecin.github.io/blob/b255ded7d739f2f9b622c36fa5d88a596bc1205f/notes/2026-12-31-collect-mode-gives-status-zero-for-a-failed-test/evidence/failstatus.nim#L1-L4">failstatus.nim, lines 1 to 4</a>, at <code>b255ded7</code> of <code>fcecin/fcecin.github.io</code><pre><code>## Import this module before the first module that imports unittest2. Its exit procedure is then
+## the first one of the list, so it runs after the tests, and it gives the status of the tests.
+import std/exitprocs
+addExitProc(proc () = quit(getProgramResult()))</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

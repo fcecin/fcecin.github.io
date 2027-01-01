@@ -1,0 +1,11 @@
+    <tr><td>A variable of the module</td><td><strong>freed memory</strong></td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td>A let of the module</td><td><strong>freed memory</strong></td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td>A ref object of the module</td><td><strong>freed memory</strong></td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td>A variable of a different module</td><td><strong>freed memory</strong></td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td>A variable of the suite</td><td><strong>freed memory</strong></td><td>correct</td><td><strong>freed memory</strong>, and correct with Nim 2.4.4</td></tr>
+    <tr><td>A variable of setup</td><td>correct</td><td>correct</td><td>correct</td></tr>
+    <tr><td>A variable of the test</td><td>correct</td><td>correct</td><td>correct</td></tr>
+    <tr><td>A variable with threadvar</td><td>correct</td><td>correct</td><td>correct</td></tr>
+    <tr><td>A variable with cursor</td><td><strong>freed memory</strong></td><td><strong>freed memory</strong></td><td>correct</td></tr>
+    <tr><td>A const of the module</td><td>correct</td><td>correct</td><td>correct</td></tr>
+    <tr><td>A number of the module</td><td>correct</td><td>correct</td><td>correct</td></tr>

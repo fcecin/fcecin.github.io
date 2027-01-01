@@ -1,0 +1,1 @@
+{{m d-runs|In the collect mode of unittest2, the tests run after Nim destroyed the global variables of the modules. With ORC and ARC, a test that reads a global <code>seq</code>, <code>string</code> or <code>ref</code> reads freed memory.}}

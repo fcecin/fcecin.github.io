@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In collect mode, unittest2 runs the tests after Nim frees the global variables</title>
+<meta name="description" content="With -d:unittest2Compat=false, unittest2 runs the tests from an exit procedure. With ORC and ARC, Nim has destroyed the global variables of the modules then. Make the values in setup or in the test.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>In collect mode, <code>unittest2</code> runs the tests after Nim frees the global variables</h1>
+  <p class="meta">December 31, 2026. The cited lines and the runs of unittest2 are at <code>59ec2889</code>, the head of its branch <code>master</code> on that date. The cited lines of Nim are at <code>5942964b</code>, the head of its branch <code>devel</code> on that date. The runs are on Linux and x86-64. <span data-verified-commit="59ec288906efe3c2e422f1ab74d4f402a457069b" data-verified-date="2026-12-31">On December 31, 2026, the statements of this page were compared with <code>59ec2889</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property">{{include property.html}}</p>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A test module has <code>let keys = makeKeys()</code> at its top level, and its tests read <code>keys</code>. Can you turn on the collect mode of unittest2?</p>
+<p>{{m d-runs|Not with ORC or ARC.}} {{i|The test can then show a wrong value, stop with an error, or pass, because the memory is free when the test reads it.}} <span data-b="none">ORC is the usual memory manager of Nim 2.</span></p>
+<p data-b="none">What to do with the answer:</p>
+<ul data-b="none">
+  <li>Make the value in <code>setup</code>, in the test, or in a procedure that the test calls. A <code>const</code> is good too.</li>
+  <li>For the variables of a suite, the option <code>-d:unittest2ProcSuite=true</code> is sufficient. It does not help a variable of the module.</li>
+  <li>For the variables of the modules, <code>quit(0)</code> at the end of the main module is sufficient. This does not hide a failure that the status shows now, because <a href="../2026-12-31-collect-mode-gives-status-zero-for-a-failed-test/">the collect mode gives the status 0 for a failed test without it too</a>.</li>
+  <li>If a test fails only with <code>-d:unittest2Compat=false</code>, examine its global variables before you examine the order of the tests.</li>
+  <li>A procedure that you give to <code>addExitProc</code> must not read such a variable either.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">Nim is a programming language, and unittest2 is a library for its tests. A module is one source file. A variable at the top level of a module is a global variable, and so is a variable of a <code>suite</code> block. A variable with <code>threadvar</code> has one value in each thread. A variable with <code>cursor</code> refers to a value and does not own it. An exit procedure is one that the program gives to <code>addExitProc</code>. It runs when the program ends.</p>
+<p>{{r c-modes|In its default mode, the compatibility mode, unittest2 runs each test at the place where the test is in the module. In the collect mode, a first pass finds all the tests, and a second pass runs them.}} {{r c-compat c-collect|The option <code>-d:unittest2Compat=false</code> selects the collect mode.}}</p>
+<p data-b="none">ORC and ARC are memory managers of Nim. The compiler puts a destructor into the program at each place where a value ends, and the destructor frees the memory of the value. refc is an older memory manager. The address sanitizer is an option of the C compiler. A program that has it stops with a report when it reads memory that is free.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<ol>
+  <li>{{r c-run|In the collect mode, unittest2 gives the procedure that runs all the tests to <code>addExitProc</code>.}} {{r c-atexit|The first call of <code>addExitProc</code> gives a procedure to <code>atexit</code> of the C library, and that one runs all the exit procedures.}} {{i|The tests thus start after the <code>main</code> function of the program returns.}}</li>
+  <li>{{r c-vars|The compiler puts the destructors of the global variables into one list for the program. A variable with <code>threadvar</code> or <code>cursor</code> is not in the list.}} {{i|In the test with <code>cursor</code>, the value that the variable refers to is a different global value of the program, and its destructor is in the list.}}</li>
+  <li>{{r c-end|For an ordinary program, it adds that list to the end of the main module.}} {{i|This code runs before <code>main</code> returns, so it runs before the exit procedures.}}</li>
+</ol>
+<p>{{r c-global|The documentation of unittest2 says that the global variables get their values one time, before the first test, and that a test that changes them must set them again in <code>setup</code>.}} {{i|It does not say that the variables lose these values before the first test with ORC and ARC.}}</p>
+<p>{{m d-plain|A program with no test library has the property too.}} {{m d-plain|If its main module ends with <code>quit(0)</code>, the exit procedure reads the correct value.}} {{i|The call of <code>quit</code> comes before the destructors at the end of the module, so they do not run.}} {{m d-runs|With the versions of Nim before 2.4.4, <code>quit(0)</code> does not help a variable of a suite.}} {{i|Those versions destroy the variable at the end of its suite. Nim 2.4.4 destroys it at the end of the program.}}</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{include builds.html}} {{r c-forms|Each of these programs has one test that compares a variable with the value that the program put into it.}} <span data-b="none">“Correct” in the tables means that the values are equal and that the sanitizer has no report.</span></p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The result of the test with ORC and ARC and the address sanitizer. The versions of Nim gave the same result, except in the cell that names a version</caption>
+  <thead><tr><th>The variable that the test reads</th><th>Collect mode</th><th>Collect mode with <code>unittest2ProcSuite</code></th><th>Collect mode, <code>quit(0)</code> at the end of the main module</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<p>{{include refc.html}}</p>
+<div class="scroll">
+<table id="d-plain" data-b="measured">
+  <caption>The result of <code>plain.nim</code>, where a procedure of <code>addExitProc</code> reads a global <code>seq</code></caption>
+  <thead><tr><th>The end of the main module</th><th>ORC and ARC</th><th>refc</th></tr></thead>
+  <tbody>
+{{include plain-rows.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/forms.nim">forms.nim</a>, <a href="evidence/other.nim">other.nim</a>, <a href="evidence/plain.nim">plain.nim</a>, <a href="evidence/probe.py">probe.py</a> and <a href="evidence/results.table.txt">results.table.txt</a>. The first lines of <code>probe.py</code> give its command.</p>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li>The programs with refc do not have the address sanitizer.</li>
+  <li>The collect mode has an option that runs each test in a process of its own, <code>unittest2PreviewIsolate</code>. No run has it.</li>
+  <li>The runs do not have threads. A variable with <code>threadvar</code> has its value only in the thread that wrote it.</li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-compat status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim:50-56}}
+{{cite c-collect status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim:94-95}}
+{{cite c-run status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim:1605-1643}}
+{{cite c-modes status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:book/src/operation-modes.md:7-29}}
+{{cite c-global status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:book/src/operation-modes.md:47-48}}
+{{cite c-atexit nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/std/exitprocs.nim:39-64}}
+{{cite c-vars nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:compiler/injectdestructors.nim:819-825}}
+{{cite c-end nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:compiler/cgen.nim:3543-3559}}
+{{cite c-forms fcecin/fcecin.github.io@b255ded7d739f2f9b622c36fa5d88a596bc1205f:notes/2026-12-31-collected-tests-run-after-the-end-of-globals/evidence/forms.nim:8-64}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

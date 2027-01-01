@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In collect mode, a failed test of unittest2 gives the exit status 0</title>
+<meta name="description" content="With -d:unittest2Compat=false, a test program of unittest2 ends with the status 0 when a check fails. A script that reads only the status sees a success. A module with one exit procedure gives the correct status.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>In collect mode, a failed test of <code>unittest2</code> gives the exit status 0</h1>
+  <p class="meta">December 31, 2026. The cited lines and the runs of unittest2 are at <code>59ec2889</code>, the head of its branch <code>master</code> on that date. The cited lines of Nim are at <code>5942964b</code>, the head of its branch <code>devel</code> on that date. The runs are on Linux and x86-64. <span data-verified-commit="59ec288906efe3c2e422f1ab74d4f402a457069b" data-verified-date="2026-12-31">On December 31, 2026, the statements of this page were compared with <code>59ec2889</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property">{{include property.html}}</p>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">A script runs a test program and examines its exit status. Can you turn on the collect mode of unittest2 for this program?</p>
+<p>{{m d-runs|Not without a module such as the one in “The remedy”.}} {{i|The script sees a success when a test fails, and the same is true for <code>nim c -r</code> and for a job of a CI service.}}</p>
+<p data-b="none">What to do with the answer:</p>
+<ul data-b="none">
+  <li>Import a module such as <a href="evidence/failstatus.nim">failstatus.nim</a> before the first module that imports unittest2. It gives the correct status.</li>
+  <li>Or examine the line <code>[Summary]</code> of the output, and not the status. {{m d-runs|It has a text such as <code>0 OK, 1 FAILED</code> in each mode.}}</li>
+  <li>After you turn the mode on, make one test fail and look at the status.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">Nim is a programming language, and unittest2 is a library for its tests. The exit status is the number that a program gives to the program that started it. The number 0 is a success. In a test, <code>check</code> notes that a condition is false, and the test goes on. <code>fail()</code> notes a failure with no condition. <code>require</code> is a <code>check</code> that stops the program.</p>
+<p>{{r c-modes|In its default mode, the compatibility mode, unittest2 runs each test at the place where the test is in the module. In the collect mode, a first pass finds all the tests, and a second pass runs them.}} {{r c-compat c-collect|The option <code>-d:unittest2Compat=false</code> selects the collect mode.}}</p>
+<p data-b="none">An exit procedure is one that the program gives to <code>addExitProc</code> of Nim or to <code>atexit</code> of C. It runs when the program ends. <code>quit</code> of Nim ends the program with a call of <code>exit</code> of C. ORC, ARC and refc are the memory managers of Nim.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<ol>
+  <li>{{r c-run|In the collect mode, unittest2 gives the procedure that runs all the tests to <code>addExitProc</code>.}} {{r c-atexit|The first call of <code>addExitProc</code> gives a procedure to <code>atexit</code> of the C library, and that one runs all the exit procedures.}}</li>
+  <li>{{r c-main c-result c-variable|The <code>main</code> function of a Nim program returns the value of the variable <code>programResult</code>.}} {{i|This value is the exit status. The C library gets it from <code>main</code>, and only then it runs the exit procedures with the tests.}}</li>
+  <li>{{r c-fail c-set|A failure writes 1 to <code>programResult</code>.}} {{i|This is too late, because nothing reads the variable again.}}</li>
+  <li>{{r c-require c-calls c-abort|A <code>require</code> that is false also calls <code>quit(1)</code>.}} {{i|The second call of <code>exit</code> gives a new status, so this failure has the correct one.}}</li>
+</ol>
+</section>
+
+<section>
+<h2>The remedy</h2>
+<p>{{r c-remedy|The module <code>failstatus.nim</code> has one exit procedure, which calls <code>quit</code> with the status that the tests wrote.}} {{r c-atexit|Nim runs the last exit procedure first.}} {{i|The module must thus come before unittest2 in the order of the imports.}} {{m d-runs|With this module, each kind of a test gives the correct status.}} {{i|This is a second call of <code>exit</code>, so a different C library can give a different result.}}</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{include builds.html}}</p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The exit status of a program with one test. All the versions of Nim and all the memory managers gave the same status</caption>
+  <thead><tr><th>The test has</th><th>Default mode</th><th>Collect mode</th><th>Collect mode with <code>failstatus.nim</code></th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/status.nim">status.nim</a>, <a href="evidence/failstatus.nim">failstatus.nim</a>, <a href="evidence/probe.py">probe.py</a> and <a href="evidence/results.table.txt">results.table.txt</a>. The first lines of <code>probe.py</code> give its command.</p>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li>{{r c-collect|The options <code>unittest2PreviewIsolate</code> and <code>unittest2ListTests</code> also select the collect mode.}} No run has one of them.</li>
+  <li>The runs are only on Linux with glibc.</li>
+  <li>In the collect mode, a test also cannot use the global variables of its module with ORC and ARC. <a href="../2026-12-31-collected-tests-run-after-the-end-of-globals/">A different note</a> has this.</li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-modes status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:book/src/operation-modes.md:7-29}}
+{{cite c-compat status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim:50-56}}
+{{cite c-collect status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim:94-95}}
+{{cite c-run status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim:1605-1643}}
+{{cite c-fail status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim:1114-1140}}
+{{cite c-require status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim:1466-1477}}
+{{cite c-abort status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim:316-332}}
+{{cite c-calls status-im/nim-unittest2@59ec288906efe3c2e422f1ab74d4f402a457069b:unittest2.nim:1153-1156}}
+{{cite c-atexit nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/std/exitprocs.nim:39-64}}
+{{cite c-set nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/std/exitprocs.nim:81-87}}
+{{cite c-main nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:compiler/cgen.nim:2566-2573}}
+{{cite c-result nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:compiler/cgen.nim:2525-2530}}
+{{cite c-variable nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system.nim:1146-1147}}
+{{cite c-remedy fcecin/fcecin.github.io@b255ded7d739f2f9b622c36fa5d88a596bc1205f:notes/2026-12-31-collect-mode-gives-status-zero-for-a-failed-test/evidence/failstatus.nim:1-4}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>
