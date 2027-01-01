@@ -1,0 +1,1 @@
+{{m d-runs|With ORC and ARC from Nim 2.2.12, a thread of C code must call <code>setupForeignThreadGc</code> before it makes a value of Nim. A thread of any kind that makes a value after <code>tearDownForeignThreadGc</code> stops the program.}}

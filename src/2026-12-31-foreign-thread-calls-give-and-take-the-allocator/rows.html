@@ -1,0 +1,8 @@
+    <tr><td>A thread of C code. No call of the two procedures</td><td>correct</td><td><strong>SIGSEGV</strong></td><td><strong>SIGSEGV</strong></td></tr>
+    <tr><td>A thread of C code. Setup at its start, teardown at its end</td><td>correct</td><td>correct</td><td>correct</td></tr>
+    <tr><td>A thread of C code. Setup and teardown around each procedure of Nim</td><td>correct</td><td>correct</td><td>correct</td></tr>
+    <tr><td>A thread of C code. Setup before each procedure of Nim, no teardown</td><td>correct</td><td>correct</td><td>correct</td></tr>
+    <tr><td>A thread of C code. A procedure of Nim after the teardown</td><td>correct</td><td><strong>SIGSEGV</strong></td><td><strong>SIGSEGV</strong></td></tr>
+    <tr><td>A thread of C code. A second pair of calls in the first pair</td><td>correct</td><td><strong>SIGSEGV</strong></td><td><strong>SIGSEGV</strong></td></tr>
+    <tr><td>The main thread. Setup, teardown, and then a procedure of Nim</td><td>correct</td><td><strong>SIGSEGV</strong></td><td>correct</td></tr>
+    <tr><td>A thread from <code>createThread</code>. Setup, teardown, and then a procedure of Nim</td><td>correct</td><td><strong>SIGSEGV</strong></td><td>correct</td></tr>

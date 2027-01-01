@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Nim 2.2.12, tearDownForeignThreadGc removes the allocator of any thread</title>
+<meta name="description" content="With ORC and ARC, setupForeignThreadGc and tearDownForeignThreadGc did nothing before Nim 2.2.12. Now a thread of C code must call the first one, and a thread of Nim or the main thread that calls the second one stops the program when it makes its next value.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>From Nim 2.2.12, <code>tearDownForeignThreadGc</code> removes the allocator of any thread</h1>
+  <p class="meta">December 31, 2026. The cited lines are at <code>5942964b</code>, the head of the branch <code>devel</code> of Nim on that date, and at the tags <code>v2.2.10</code> and <code>v2.2.12</code>. Releases of Nim compiled the programs of the runs, on Linux and x86-64. <span data-verified-commit="5942964b9850e36c324115105beb1cf986c953b7" data-verified-date="2026-12-31">On December 31, 2026, the statements of this page were compared with <code>5942964b</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property"><span data-b="measured" data-d="d-runs">With ORC and ARC from Nim 2.2.12, a thread of C code must call <code>setupForeignThreadGc</code> before it makes a value of Nim. A thread of any kind that makes a value after <code>tearDownForeignThreadGc</code> stops the program.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+
+<p class="result"><span data-b="measured" data-d="d-runs">5 of the 8 cases of the first table end with SIGSEGV from Nim 2.2.12. The same 5 cases give a correct result with the releases from 2.2.4 to 2.2.10.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">C code calls a procedure of your Nim library, or a C library calls a callback that you wrote in Nim. With ORC, where do you put <code>setupForeignThreadGc</code> and <code>tearDownForeignThreadGc</code>?</p>
+<ul data-b="none">
+  <li>Call <code>setupForeignThreadGc</code> at the start of each procedure that C code can call. <span data-b="read" data-c="c-acquire c-init">A second call in the same thread does nothing.<sup class="basis"><a href="#c-acquire">6</a>, <a href="#c-init">7</a></sup></span></li>
+  <li>Call <code>tearDownForeignThreadGc</code> only as the last Nim code of a thread that C code made. Do not put it in a template around a callback if the callback can also run in a thread of Nim or in the main thread.</li>
+  <li>Do not remove the teardown from a thread of C code that ends, because its memory then stays in the process. The second table has the numbers.</li>
+  <li>If an older program has no call of the first procedure, add it before you change to Nim 2.2.12 or later.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">ORC, ARC and refc are memory managers of Nim. ORC is the usual one of Nim 2. The allocator is the part of Nim that gives memory to a new value, and each thread has an allocator of its own. SIGSEGV is the signal for an access to memory that the program does not have. It stops the program.</p>
+<p data-b="none">A thread of C code is one that <code>pthread_create</code> or a C library made. The code of Nim calls it a foreign thread. A callback is a procedure that other code calls later. In this note, “setup” is <code>setupForeignThreadGc</code> and “teardown” is <code>tearDownForeignThreadGc</code>.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<ol>
+  <li><span data-b="read" data-c="c-nop">In Nim 2.2.10 with ORC and ARC, the two calls are empty templates.<sup class="basis"><a href="#c-nop">1</a></sup></span></li>
+  <li><span data-b="read" data-c="c-first c-pair">From Nim 2.2.12, setup gets an allocator for the thread, and teardown gives the allocator of the thread back to a pool.<sup class="basis"><a href="#c-first">2</a>, <a href="#c-pair">3</a></sup></span> <span data-b="read" data-c="c-when">This is so with the allocator of Nim, with threads, and with ORC and ARC, which use destructors. An option such as <code>-d:useMalloc</code> selects a different allocator.<sup class="basis"><a href="#c-when">4</a></sup></span></li>
+  <li><span data-b="read" data-c="c-thread">The code of <code>createThread</code> gives a thread of Nim its allocator with the same procedure that setup calls.<sup class="basis"><a href="#c-thread">5</a></sup></span> <span data-b="inferred">Setup does nothing in such a thread, because the thread has an allocator.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="read" data-c="c-release c-init">The procedure that gives the allocator back has no count of the setups, and it does not examine the kind of the thread. A comment there says that nothing may allocate after this point.<sup class="basis"><a href="#c-release">8</a>, <a href="#c-init">7</a></sup></span></li>
+  <li><span data-b="read" data-c="c-refc">With refc, teardown returns immediately if the thread is not a foreign one.<sup class="basis"><a href="#c-refc">9</a></sup></span> <span data-b="inferred">So a teardown in the main thread or in a thread of Nim does no damage with refc, and it does with ORC.<sup class="basis">inferred</sup></span></li>
+</ol>
+<p><span data-b="read" data-c="c-doc">The documentation says that setup starts the memory manager only one time for each thread, and that teardown without a setup does nothing.<sup class="basis"><a href="#c-doc">10</a></sup></span> <span data-b="measured" data-d="d-runs">With ORC, a setup and a teardown in the main thread or in a thread of Nim have an effect, because the next value that the thread makes stops the program.<sup class="basis"><a href="#d-runs">run</a></sup></span></p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p><span data-b="measured" data-d="d-runs">The releases 2.2.4, 2.2.6, 2.2.8, 2.2.10, 2.2.12, 2.2.14, 2.2.16, 2.4.0 and 2.4.4 of Nim compiled 360 programs, 10 programs for each of 4 forms of the memory. The forms are ORC, ARC, ORC with <code>-d:useMalloc</code>, and refc. ORC and ARC gave the same results. With <code>-d:useMalloc</code>, each case is correct in each release.<sup class="basis"><a href="#d-runs">run</a></sup></span>
+ <span data-b="read" data-c="c-probe">In each case, a procedure of Nim makes a <code>seq</code> of 1,000 numbers two times.<sup class="basis"><a href="#c-probe">11</a></sup></span> <span data-b="none">“Correct” means that the program gives the two lengths and ends with no signal.</span></p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The result of each case</caption>
+  <thead><tr><th>The case</th><th>ORC and ARC, Nim 2.2.4 to 2.2.10</th><th>ORC and ARC, Nim 2.2.12 to 2.4.4</th><th>refc, all releases</th></tr></thead>
+  <tbody>
+    <tr><td>A thread of C code. No call of the two procedures</td><td>correct</td><td><strong>SIGSEGV</strong></td><td><strong>SIGSEGV</strong></td></tr>
+    <tr><td>A thread of C code. Setup at its start, teardown at its end</td><td>correct</td><td>correct</td><td>correct</td></tr>
+    <tr><td>A thread of C code. Setup and teardown around each procedure of Nim</td><td>correct</td><td>correct</td><td>correct</td></tr>
+    <tr><td>A thread of C code. Setup before each procedure of Nim, no teardown</td><td>correct</td><td>correct</td><td>correct</td></tr>
+    <tr><td>A thread of C code. A procedure of Nim after the teardown</td><td>correct</td><td><strong>SIGSEGV</strong></td><td><strong>SIGSEGV</strong></td></tr>
+    <tr><td>A thread of C code. A second pair of calls in the first pair</td><td>correct</td><td><strong>SIGSEGV</strong></td><td><strong>SIGSEGV</strong></td></tr>
+    <tr><td>The main thread. Setup, teardown, and then a procedure of Nim</td><td>correct</td><td><strong>SIGSEGV</strong></td><td>correct</td></tr>
+    <tr><td>A thread from <code>createThread</code>. Setup, teardown, and then a procedure of Nim</td><td>correct</td><td><strong>SIGSEGV</strong></td><td>correct</td></tr>
+
+  </tbody>
+</table>
+</div>
+<div class="scroll">
+<table id="d-growth" data-b="measured">
+  <caption>The memory of the process after 300 threads of C code, one after the other. Each calls setup and adds 100,000 numbers to a <code>seq</code>. The value is <code>VmRSS</code> of <code>/proc/self/status</code></caption>
+  <thead><tr><th>The end of a thread</th><th>ORC and ARC, Nim 2.2.4 to 2.2.10</th><th>ORC and ARC, Nim 2.2.12 to 2.4.4</th><th>refc, all releases</th></tr></thead>
+  <tbody>
+    <tr><td>No teardown</td><td>600 to 610 MiB</td><td>614 MiB</td><td>905 to 908 MiB</td></tr>
+    <tr><td>Teardown at the end of each thread</td><td>600 to 609 MiB</td><td>4 MiB</td><td>1 MiB</td></tr>
+
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/foreign.nim">foreign.nim</a>, <a href="evidence/growth.nim">growth.nim</a>, <a href="evidence/probe.py">probe.py</a> and <a href="evidence/results.table.txt">results.table.txt</a>. The first lines of <code>probe.py</code> tell you how to start it.</p>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li>The runs are only on Linux and x86-64.</li>
+  <li>No run has the release 2.4.2, the head of <code>devel</code>, or a program with <code>--app:lib</code>.</li>
+  <li>The programs call the two procedures directly. They do not show which libraries do so in a thread that they did not make.</li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+<li id="c-nop" data-cite="nim-lang/Nim@bfeb3146d1638b39f69007a4ae5a23e23ae4e5ef:lib/system/arc.nim#L279-285"><a href="https://github.com/nim-lang/Nim/blob/bfeb3146d1638b39f69007a4ae5a23e23ae4e5ef/lib/system/arc.nim#L279-L285">arc.nim, lines 279 to 285</a>, at <code>bfeb3146</code> of <code>nim-lang/Nim</code><pre><code>template setupForeignThreadGc* =
+  ## With `--mm:arc` a nop.
+  discard
+
+template tearDownForeignThreadGc* =
+  ## With `--mm:arc` a nop.
+  discard</code></pre></li>
+<li id="c-first" data-cite="nim-lang/Nim@8e8fbf60693418dc95bb0d762fd660231d08a583:lib/system/threadimpl.nim#L22-27"><a href="https://github.com/nim-lang/Nim/blob/8e8fbf60693418dc95bb0d762fd660231d08a583/lib/system/threadimpl.nim#L22-L27">threadimpl.nim, lines 22 to 27</a>, at <code>8e8fbf60</code> of <code>nim-lang/Nim</code><pre><code>when hasThreadLocalAllocator and not emulatedThreadVars:
+  proc setupForeignThreadGc*() {.gcsafe, raises: [].} =
+    initThreadAllocator()
+
+  proc tearDownForeignThreadGc*() {.gcsafe, raises: [].} =
+    releaseThreadAllocator()</code></pre></li>
+<li id="c-pair" data-cite="nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system/threadimpl.nim#L22-27"><a href="https://github.com/nim-lang/Nim/blob/5942964b9850e36c324115105beb1cf986c953b7/lib/system/threadimpl.nim#L22-L27">threadimpl.nim, lines 22 to 27</a>, at <code>5942964b</code> of <code>nim-lang/Nim</code><pre><code>when usesThreadLocalAllocator and not emulatedThreadVars:
+  proc setupForeignThreadGc*() {.gcsafe, raises: [].} =
+    initThreadAllocator()
+
+  proc tearDownForeignThreadGc*() {.gcsafe, raises: [].} =
+    releaseThreadAllocator()</code></pre></li>
+<li id="c-when" data-cite="nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system.nim#L1170-1180"><a href="https://github.com/nim-lang/Nim/blob/5942964b9850e36c324115105beb1cf986c953b7/lib/system.nim#L1170-L1180">system.nim, lines 1170 to 1180</a>, at <code>5942964b</code> of <code>nim-lang/Nim</code><pre><code>  hasDefaultAllocator =
+    hasAlloc and
+    not (defined(useNimRtl) or defined(useMalloc) or defined(gcRegions) or
+         defined(nogc) or defined(boehmgc) or defined(gogc))
+  hasThreadLocalAllocator =
+    hasDefaultAllocator and hasThreadSupport and defined(gcDestructors)
+  usesThreadLocalAllocator =
+    hasThreadLocalAllocator or
+    (defined(useNimRtl) and hasAlloc and hasThreadSupport and defined(gcDestructors) and
+     not (defined(useMalloc) or defined(gcRegions) or defined(nogc) or
+          defined(boehmgc) or defined(gogc)))</code></pre></li>
+<li id="c-thread" data-cite="nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system/threadimpl.nim#L91-109"><a href="https://github.com/nim-lang/Nim/blob/5942964b9850e36c324115105beb1cf986c953b7/lib/system/threadimpl.nim#L91-L109">threadimpl.nim, lines 91 to 109</a>, at <code>5942964b</code> of <code>nim-lang/Nim</code><pre><code>proc threadProcWrapStackFrame[TArg](thrd: ptr Thread[TArg]) {.raises: [].} =
+  when usesThreadLocalAllocator:
+    initThreadAllocator()
+  when defined(boehmgc):
+    boehmGC_call_with_stack_base(threadProcWrapDispatch[TArg], thrd)
+  elif not defined(nogc) and not defined(gogc) and not defined(gcRegions) and not usesDestructors:
+    var p {.volatile.}: pointer
+    # init the GC for refc/markandsweep
+    nimGC_setStackBottom(addr(p))
+    when declared(initGC):
+      initGC()
+    when declared(threadType):
+      threadType = ThreadType.NimThread
+    threadProcWrapDispatch[TArg](thrd)
+    when declared(deallocOsPages): deallocOsPages()
+  else:
+    threadProcWrapDispatch(thrd)
+    when usesThreadLocalAllocator:
+      releaseThreadAllocator()</code></pre></li>
+<li id="c-acquire" data-cite="nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system/alloc.nim#L545-547"><a href="https://github.com/nim-lang/Nim/blob/5942964b9850e36c324115105beb1cf986c953b7/lib/system/alloc.nim#L545-L547">alloc.nim, lines 545 to 547</a>, at <code>5942964b</code> of <code>nim-lang/Nim</code><pre><code>  proc acquireMemRegion(a: var MemRegion) {.raises: [], gcsafe.} =
+    if a.regionHandle != nil:
+      return</code></pre></li>
+<li id="c-init" data-cite="nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system/alloc.nim#L1376-1381"><a href="https://github.com/nim-lang/Nim/blob/5942964b9850e36c324115105beb1cf986c953b7/lib/system/alloc.nim#L1376-L1381">alloc.nim, lines 1376 to 1381</a>, at <code>5942964b</code> of <code>nim-lang/Nim</code><pre><code>  when hasThreadLocalAllocator:
+    proc initThreadAllocator() {.rtl, raises: [].} =
+      acquireMemRegion(allocator)
+
+    proc releaseThreadAllocator() {.rtl, raises: [].} =
+      releaseMemRegion(allocator)</code></pre></li>
+<li id="c-release" data-cite="nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system/alloc.nim#L565-581"><a href="https://github.com/nim-lang/Nim/blob/5942964b9850e36c324115105beb1cf986c953b7/lib/system/alloc.nim#L565-L581">alloc.nim, lines 565 to 581</a>, at <code>5942964b</code> of <code>nim-lang/Nim</code><pre><code>  proc releaseMemRegion(a: var MemRegion) {.raises: [], gcsafe.} =
+    # Zeroing `a` also clears `a.regionHandle`, which is what keeps a late
+    # `dealloc` on this thread correct: the ownership test can no longer match,
+    # so the cell is routed to its real owner's handle instead of to a region
+    # that is about to be reused. A late *alloc* on the other hand would mint
+    # chunks with a nil owner, so nothing may allocate after this point --
+    # `afterThreadRuns` has already run by the time `threadProcWrapStackFrame`
+    # gets here.
+    if a.regionHandle == nil:
+      return
+    let handle = a.regionHandle
+    moveMemRegion(addr handle.region, addr a)
+
+    acquireSys(regionPoolLock)
+    handle.next = regionPool
+    regionPool = handle
+    releaseSys(regionPoolLock)</code></pre></li>
+<li id="c-refc" data-cite="nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system/gc_common.nim#L181-194"><a href="https://github.com/nim-lang/Nim/blob/5942964b9850e36c324115105beb1cf986c953b7/lib/system/gc_common.nim#L181-L194">gc_common.nim, lines 181 to 194</a>, at <code>5942964b</code> of <code>nim-lang/Nim</code><pre><code>elif declared(threadType):
+  proc setupForeignThreadGc*() {.gcsafe.} =
+    if threadType == ThreadType.None:
+      var stackTop {.volatile.}: pointer
+      nimGC_setStackBottom(addr(stackTop))
+      initGC()
+      threadType = ThreadType.ForeignThread
+
+  proc tearDownForeignThreadGc*() {.gcsafe.} =
+    if threadType != ThreadType.ForeignThread:
+      return
+    when declared(deallocOsPages): deallocOsPages()
+    threadType = ThreadType.None
+    when declared(gch): zeroMem(addr gch, sizeof(gch))</code></pre></li>
+<li id="c-doc" data-cite="nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system/gc_common.nim#L162-180"><a href="https://github.com/nim-lang/Nim/blob/5942964b9850e36c324115105beb1cf986c953b7/lib/system/gc_common.nim#L162-L180">gc_common.nim, lines 162 to 180</a>, at <code>5942964b</code> of <code>nim-lang/Nim</code><pre><code>when defined(nimdoc):
+  proc setupForeignThreadGc*() {.gcsafe.} =
+    ## Call this if you registered a callback that will be run from a thread not
+    ## under your control. This has a cheap thread-local guard, so the GC for
+    ## this thread will only be initialized once per thread, no matter how often
+    ## it is called.
+    ##
+    ## This function is available only when `--threads:on` and `--tlsEmulation:off`
+    ## switches are used
+    discard
+
+  proc tearDownForeignThreadGc*() {.gcsafe.} =
+    ## Call this to tear down the GC, previously initialized by `setupForeignThreadGc`.
+    ## If GC has not been previously initialized, or has already been torn down, the
+    ## call does nothing.
+    ##
+    ## This function is available only when `--threads:on` and `--tlsEmulation:off`
+    ## switches are used
+    discard</code></pre></li>
+<li id="c-probe" data-cite="fcecin/fcecin.github.io@be3c157c896468307fe262220d200c4b35076020:notes/2026-12-31-foreign-thread-calls-give-and-take-the-allocator/evidence/foreign.nim#L1-48"><a href="https://github.com/fcecin/fcecin.github.io/blob/be3c157c896468307fe262220d200c4b35076020/notes/2026-12-31-foreign-thread-calls-give-and-take-the-allocator/evidence/foreign.nim#L1-L48">foreign.nim, lines 1 to 48</a>, at <code>be3c157c</code> of <code>fcecin/fcecin.github.io</code><pre><code>## A thread of C code calls a procedure of Nim that makes a value. `-d:form=NAME` selects the calls
+## of `setupForeignThreadGc` and `tearDownForeignThreadGc` around it.
+const form {.strdefine.} = ""
+
+proc setUp() {.exportc, cdecl.} = setupForeignThreadGc()
+proc tearDown() {.exportc, cdecl.} = tearDownForeignThreadGc()
+proc work(n: cint): cint {.exportc, cdecl.} =
+  var numbers = newSeq[int](0)
+  for i in 1 .. n: numbers.add i
+  cint(numbers.len)
+proc runThread(form: cstring): cint {.importc, cdecl.}
+
+{.emit: """
+#include &lt;pthread.h&gt;
+#include &lt;string.h&gt;
+extern void setUp(void); extern void tearDown(void); extern int work(int);
+static void *thread(void *form) {
+  int n = 0;
+  if (!strcmp(form, "none")) n = work(1000) + work(1000);
+  if (!strcmp(form, "each")) { setUp(); n = work(1000); tearDown(); setUp(); n += work(1000); tearDown(); }
+  if (!strcmp(form, "once")) { setUp(); n = work(1000) + work(1000); tearDown(); }
+  if (!strcmp(form, "only-setup")) { setUp(); n = work(1000); setUp(); n += work(1000); }
+  if (!strcmp(form, "after-down")) { setUp(); n = work(1000); tearDown(); n += work(1000); }
+  if (!strcmp(form, "nested")) { setUp(); setUp(); n = work(1000); tearDown(); n += work(1000); tearDown(); }
+  return (void *)(long)n;
+}
+int runThread(char *form) {
+  pthread_t t; void *result = 0;
+  pthread_create(&amp;t, 0, thread, form);
+  pthread_join(t, &amp;result);
+  return (int)(long)result;
+}
+""".}
+
+proc inside(n: ptr cint) {.thread.} =
+  ## A thread that Nim made. A callback in this thread uses the two calls.
+  setUp(); n[] = work(1000); tearDown(); n[] += work(1000)
+
+var total: cint
+when form == "main":
+  setUp(); total = work(1000); tearDown(); total += work(1000)
+elif form == "nim-thread":
+  var nimThread: Thread[ptr cint]
+  createThread(nimThread, inside, addr total)
+  joinThread(nimThread)
+else:
+  total = runThread(form)
+stdout.write form, " ", total, "\n"</code></pre></li>
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>

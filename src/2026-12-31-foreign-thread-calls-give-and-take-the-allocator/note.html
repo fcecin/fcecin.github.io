@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Nim 2.2.12, tearDownForeignThreadGc removes the allocator of any thread</title>
+<meta name="description" content="With ORC and ARC, setupForeignThreadGc and tearDownForeignThreadGc did nothing before Nim 2.2.12. Now a thread of C code must call the first one, and a thread of Nim or the main thread that calls the second one stops the program when it makes its next value.">
+<link rel="stylesheet" href="../../assets/autonotes.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../">autonotes</a>
+  <h1>From Nim 2.2.12, <code>tearDownForeignThreadGc</code> removes the allocator of any thread</h1>
+  <p class="meta">December 31, 2026. The cited lines are at <code>5942964b</code>, the head of the branch <code>devel</code> of Nim on that date, and at the tags <code>v2.2.10</code> and <code>v2.2.12</code>. Releases of Nim compiled the programs of the runs, on Linux and x86-64. <span data-verified-commit="5942964b9850e36c324115105beb1cf986c953b7" data-verified-date="2026-12-31">On December 31, 2026, the statements of this page were compared with <code>5942964b</code>, and they hold.</span></p>
+</header>
+<main>
+
+<p class="property">{{include property.html}}</p>
+
+<p class="result">{{include result.html}}</p>
+
+<p class="basis-key" data-b="none">A statement of fact has a mark. A number is an entry of the list of cited sources at the end, which quotes the lines that the statement was read from. “run” is a result of the test of this note. “inferred” is a conclusion that no run and no line shows. A sentence with no mark is an instruction, a term, a limit of the note or an opinion.</p>
+
+<section>
+<h2>The question</h2>
+<p data-b="none">C code calls a procedure of your Nim library, or a C library calls a callback that you wrote in Nim. With ORC, where do you put <code>setupForeignThreadGc</code> and <code>tearDownForeignThreadGc</code>?</p>
+<ul data-b="none">
+  <li>Call <code>setupForeignThreadGc</code> at the start of each procedure that C code can call. {{r c-acquire c-init|A second call in the same thread does nothing.}}</li>
+  <li>Call <code>tearDownForeignThreadGc</code> only as the last Nim code of a thread that C code made. Do not put it in a template around a callback if the callback can also run in a thread of Nim or in the main thread.</li>
+  <li>Do not remove the teardown from a thread of C code that ends, because its memory then stays in the process. The second table has the numbers.</li>
+  <li>If an older program has no call of the first procedure, add it before you change to Nim 2.2.12 or later.</li>
+</ul>
+</section>
+
+<section>
+<h2>The terms</h2>
+<p data-b="none">ORC, ARC and refc are memory managers of Nim. ORC is the usual one of Nim 2. The allocator is the part of Nim that gives memory to a new value, and each thread has an allocator of its own. SIGSEGV is the signal for an access to memory that the program does not have. It stops the program.</p>
+<p data-b="none">A thread of C code is one that <code>pthread_create</code> or a C library made. The code of Nim calls it a foreign thread. A callback is a procedure that other code calls later. In this note, “setup” is <code>setupForeignThreadGc</code> and “teardown” is <code>tearDownForeignThreadGc</code>.</p>
+</section>
+
+<section>
+<h2>Why the property holds</h2>
+<ol>
+  <li>{{r c-nop|In Nim 2.2.10 with ORC and ARC, the two calls are empty templates.}}</li>
+  <li>{{r c-first c-pair|From Nim 2.2.12, setup gets an allocator for the thread, and teardown gives the allocator of the thread back to a pool.}} {{r c-when|This is so with the allocator of Nim, with threads, and with ORC and ARC, which use destructors. An option such as <code>-d:useMalloc</code> selects a different allocator.}}</li>
+  <li>{{r c-thread|The code of <code>createThread</code> gives a thread of Nim its allocator with the same procedure that setup calls.}} {{i|Setup does nothing in such a thread, because the thread has an allocator.}}</li>
+  <li>{{r c-release c-init|The procedure that gives the allocator back has no count of the setups, and it does not examine the kind of the thread. A comment there says that nothing may allocate after this point.}}</li>
+  <li>{{r c-refc|With refc, teardown returns immediately if the thread is not a foreign one.}} {{i|So a teardown in the main thread or in a thread of Nim does no damage with refc, and it does with ORC.}}</li>
+</ol>
+<p>{{r c-doc|The documentation says that setup starts the memory manager only one time for each thread, and that teardown without a setup does nothing.}} {{m d-runs|With ORC, a setup and a teardown in the main thread or in a thread of Nim have an effect, because the next value that the thread makes stops the program.}}</p>
+</section>
+
+<section>
+<h2>The evidence</h2>
+<p>{{include builds.html}} {{r c-probe|In each case, a procedure of Nim makes a <code>seq</code> of 1,000 numbers two times.}} <span data-b="none">“Correct” means that the program gives the two lengths and ends with no signal.</span></p>
+<div class="scroll">
+<table id="d-runs" data-b="measured">
+  <caption>The result of each case</caption>
+  <thead><tr><th>The case</th><th>ORC and ARC, Nim 2.2.4 to 2.2.10</th><th>ORC and ARC, Nim 2.2.12 to 2.4.4</th><th>refc, all releases</th></tr></thead>
+  <tbody>
+{{include rows.html}}
+  </tbody>
+</table>
+</div>
+<div class="scroll">
+<table id="d-growth" data-b="measured">
+  <caption>The memory of the process after 300 threads of C code, one after the other. Each calls setup and adds 100,000 numbers to a <code>seq</code>. The value is <code>VmRSS</code> of <code>/proc/self/status</code></caption>
+  <thead><tr><th>The end of a thread</th><th>ORC and ARC, Nim 2.2.4 to 2.2.10</th><th>ORC and ARC, Nim 2.2.12 to 2.4.4</th><th>refc, all releases</th></tr></thead>
+  <tbody>
+{{include growth.html}}
+  </tbody>
+</table>
+</div>
+<p data-b="none">The files of the runs are <a href="evidence/foreign.nim">foreign.nim</a>, <a href="evidence/growth.nim">growth.nim</a>, <a href="evidence/probe.py">probe.py</a> and <a href="evidence/results.table.txt">results.table.txt</a>. The first lines of <code>probe.py</code> tell you how to start it.</p>
+</section>
+
+<section>
+<h2>Limits</h2>
+<ul data-b="none">
+  <li>The runs are only on Linux and x86-64.</li>
+  <li>No run has the release 2.4.2, the head of <code>devel</code>, or a program with <code>--app:lib</code>.</li>
+  <li>The programs call the two procedures directly. They do not show which libraries do so in a thread that they did not make.</li>
+</ul>
+</section>
+
+<section>
+<h2>Cited sources</h2>
+<ol class="cited">
+{{cite c-nop nim-lang/Nim@bfeb3146d1638b39f69007a4ae5a23e23ae4e5ef:lib/system/arc.nim:279-285}}
+{{cite c-first nim-lang/Nim@8e8fbf60693418dc95bb0d762fd660231d08a583:lib/system/threadimpl.nim:22-27}}
+{{cite c-pair nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system/threadimpl.nim:22-27}}
+{{cite c-when nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system.nim:1170-1180}}
+{{cite c-thread nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system/threadimpl.nim:91-109}}
+{{cite c-acquire nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system/alloc.nim:545-547}}
+{{cite c-init nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system/alloc.nim:1376-1381}}
+{{cite c-release nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system/alloc.nim:565-581}}
+{{cite c-refc nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system/gc_common.nim:181-194}}
+{{cite c-doc nim-lang/Nim@5942964b9850e36c324115105beb1cf986c953b7:lib/system/gc_common.nim:162-180}}
+{{cite c-probe fcecin/fcecin.github.io@be3c157c896468307fe262220d200c4b35076020:notes/2026-12-31-foreign-thread-calls-give-and-take-the-allocator/evidence/foreign.nim:1-48}}
+</ol>
+</section>
+
+</main>
+<footer><a href="../../">autonotes</a></footer>
+</body>
+</html>
