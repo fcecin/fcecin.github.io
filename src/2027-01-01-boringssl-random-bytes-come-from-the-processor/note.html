@@ -30,7 +30,7 @@
   <li>Set the variable <code>OPENSSL_ia32cap=~0x4000000000000000</code> for the process, and also replace the random calls of the system. {{m d-runs|Each of the two alone is not sufficient.}}</li>
   <li>{{r c-setup|BoringSSL reads the variable when it examines the processor.}} Give it to the process from the start.</li>
   <li>Use the variable only for a test. {{r c-why|The bytes of RDRAND protect a process that calls <code>fork</code>, and a virtual machine that somebody copies.}} {{i|Without them, two copies of one virtual machine could give the same random bytes.}}</li>
-  <li>The build of the program needs no change. This is different from <a href="../2026-12-31-bearssl-seed-comes-from-the-processor/">BearSSL, which has a definition for the build</a>.</li>
+  <li>The build of the program needs no change. This is different from <a href="../2026-12-31-bearssl-seed-comes-from-the-processor/">BearSSL, which needs the definition <code>BR_RDRAND=0</code> in the build</a>.</li>
   <li>To see if two runs are equal, compare the bytes that they send on the network, and not only the text that they print. Two runs with different keys can print the same text.</li>
 </ul>
 </section>
@@ -46,8 +46,8 @@
 <h2>Why the property holds</h2>
 <ol>
   <li>{{r c-name c-name2|<code>RAND_bytes</code> calls <code>BCM_rand_bytes</code>, which calls <code>BCM_rand_bytes_with_additional_data</code>.}} {{r c-rand|At the start, this function fills 32 bytes of additional data with RDRAND. If the processor has no fast RDRAND or the instruction fails, it uses zeros or bytes of the system.}} {{r c-generate|It gives this additional data to the generator.}}</li>
-  <li>{{r c-fast|BoringSSL uses RDRAND here only on an Intel processor, because it assumes that the instruction is slow on the others.}} {{i|So a test can repeat on an AMD processor and not on an Intel processor.}}</li>
-  <li>{{r c-capable|The feature is the bit 30 of the second word of the features of the processor.}} {{r c-value c-apply|A value of <code>OPENSSL_ia32cap</code> that starts with <code>~</code> removes its bits from the first two words.}} {{i|The bit 30 of the second word is the bit 62 of the value, which is <code>0x4000000000000000</code>.}}</li>
+  <li>{{r c-fast|BoringSSL uses RDRAND here only on an Intel processor, because it assumes that the instruction is slow on the others.}} {{i|So a test that replaces only the random calls of the system can repeat on an AMD processor and not on an Intel processor.}}</li>
+  <li>{{r c-capable|The feature is the bit 30 of the second word of the features of the processor.}} {{r c-value c-apply|If the value of <code>OPENSSL_ia32cap</code> starts with <code>~</code>, BoringSSL removes each bit that is set in the value from the first two words.}} {{i|The bit 30 of the second word is the bit 62 of the value, which is <code>0x4000000000000000</code>.}}</li>
   <li>{{r c-from c-sysrand c-system|The seed comes from <code>CRYPTO_sysrand</code>. If the system has <code>getrandom</code>, this function calls <code>syscall</code> with the number of <code>getrandom</code>. If not, it reads a file.}} {{i|So it is not sufficient to replace only the function <code>getrandom</code> of the C library.}}</li>
 </ol>
 </section>
@@ -72,7 +72,7 @@
 <ul data-b="none">
   <li>The runs used one Intel processor. No run used a processor of AMD or ARM. The sentence about AMD is a conclusion from the source.</li>
   <li>No run used nim-libp2p or nim-lsquic.</li>
-  <li>The runs did not use the form of BoringSSL for FIPS, a standard of the United States for cryptography. {{r c-from|The cited function for the seed is the one of the other form.}}</li>
+  <li>The runs did not use the form of BoringSSL for FIPS, a standard of the United States for cryptography. {{r c-from|The cited function for the seed is the one of a build that is not for FIPS.}}</li>
 </ul>
 </section>
 

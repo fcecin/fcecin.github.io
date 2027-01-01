@@ -32,7 +32,7 @@
   <li>Set the variable <code>OPENSSL_ia32cap=~0x4000000000000000</code> for the process, and also replace the random calls of the system. <span data-b="measured" data-d="d-runs">Each of the two alone is not sufficient.<sup class="basis"><a href="#d-runs">run</a></sup></span></li>
   <li><span data-b="read" data-c="c-setup">BoringSSL reads the variable when it examines the processor.<sup class="basis"><a href="#c-setup">12</a></sup></span> Give it to the process from the start.</li>
   <li>Use the variable only for a test. <span data-b="read" data-c="c-why">The bytes of RDRAND protect a process that calls <code>fork</code>, and a virtual machine that somebody copies.<sup class="basis"><a href="#c-why">5</a></sup></span> <span data-b="inferred">Without them, two copies of one virtual machine could give the same random bytes.<sup class="basis">inferred</sup></span></li>
-  <li>The build of the program needs no change. This is different from <a href="../2026-12-31-bearssl-seed-comes-from-the-processor/">BearSSL, which has a definition for the build</a>.</li>
+  <li>The build of the program needs no change. This is different from <a href="../2026-12-31-bearssl-seed-comes-from-the-processor/">BearSSL, which needs the definition <code>BR_RDRAND=0</code> in the build</a>.</li>
   <li>To see if two runs are equal, compare the bytes that they send on the network, and not only the text that they print. Two runs with different keys can print the same text.</li>
 </ul>
 </section>
@@ -48,8 +48,8 @@
 <h2>Why the property holds</h2>
 <ol>
   <li><span data-b="read" data-c="c-name c-name2"><code>RAND_bytes</code> calls <code>BCM_rand_bytes</code>, which calls <code>BCM_rand_bytes_with_additional_data</code>.<sup class="basis"><a href="#c-name">2</a>, <a href="#c-name2">3</a></sup></span> <span data-b="read" data-c="c-rand">At the start, this function fills 32 bytes of additional data with RDRAND. If the processor has no fast RDRAND or the instruction fails, it uses zeros or bytes of the system.<sup class="basis"><a href="#c-rand">4</a></sup></span> <span data-b="read" data-c="c-generate">It gives this additional data to the generator.<sup class="basis"><a href="#c-generate">7</a></sup></span></li>
-  <li><span data-b="read" data-c="c-fast">BoringSSL uses RDRAND here only on an Intel processor, because it assumes that the instruction is slow on the others.<sup class="basis"><a href="#c-fast">6</a></sup></span> <span data-b="inferred">So a test can repeat on an AMD processor and not on an Intel processor.<sup class="basis">inferred</sup></span></li>
-  <li><span data-b="read" data-c="c-capable">The feature is the bit 30 of the second word of the features of the processor.<sup class="basis"><a href="#c-capable">9</a></sup></span> <span data-b="read" data-c="c-value c-apply">A value of <code>OPENSSL_ia32cap</code> that starts with <code>~</code> removes its bits from the first two words.<sup class="basis"><a href="#c-value">10</a>, <a href="#c-apply">11</a></sup></span> <span data-b="inferred">The bit 30 of the second word is the bit 62 of the value, which is <code>0x4000000000000000</code>.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="read" data-c="c-fast">BoringSSL uses RDRAND here only on an Intel processor, because it assumes that the instruction is slow on the others.<sup class="basis"><a href="#c-fast">6</a></sup></span> <span data-b="inferred">So a test that replaces only the random calls of the system can repeat on an AMD processor and not on an Intel processor.<sup class="basis">inferred</sup></span></li>
+  <li><span data-b="read" data-c="c-capable">The feature is the bit 30 of the second word of the features of the processor.<sup class="basis"><a href="#c-capable">9</a></sup></span> <span data-b="read" data-c="c-value c-apply">If the value of <code>OPENSSL_ia32cap</code> starts with <code>~</code>, BoringSSL removes each bit that is set in the value from the first two words.<sup class="basis"><a href="#c-value">10</a>, <a href="#c-apply">11</a></sup></span> <span data-b="inferred">The bit 30 of the second word is the bit 62 of the value, which is <code>0x4000000000000000</code>.<sup class="basis">inferred</sup></span></li>
   <li><span data-b="read" data-c="c-from c-sysrand c-system">The seed comes from <code>CRYPTO_sysrand</code>. If the system has <code>getrandom</code>, this function calls <code>syscall</code> with the number of <code>getrandom</code>. If not, it reads a file.<sup class="basis"><a href="#c-from">13</a>, <a href="#c-sysrand">14</a>, <a href="#c-system">15</a></sup></span> <span data-b="inferred">So it is not sufficient to replace only the function <code>getrandom</code> of the C library.<sup class="basis">inferred</sup></span></li>
 </ol>
 </section>
@@ -78,7 +78,7 @@
 <ul data-b="none">
   <li>The runs used one Intel processor. No run used a processor of AMD or ARM. The sentence about AMD is a conclusion from the source.</li>
   <li>No run used nim-libp2p or nim-lsquic.</li>
-  <li>The runs did not use the form of BoringSSL for FIPS, a standard of the United States for cryptography. <span data-b="read" data-c="c-from">The cited function for the seed is the one of the other form.<sup class="basis"><a href="#c-from">13</a></sup></span></li>
+  <li>The runs did not use the form of BoringSSL for FIPS, a standard of the United States for cryptography. <span data-b="read" data-c="c-from">The cited function for the seed is the one of a build that is not for FIPS.<sup class="basis"><a href="#c-from">13</a></sup></span></li>
 </ul>
 </section>
 
