@@ -1,0 +1,361 @@
+nim	memory	case	result
+2.2.4	orc	none	correct
+2.2.4	orc	once	correct
+2.2.4	orc	each	correct
+2.2.4	orc	only-setup	correct
+2.2.4	orc	after-down	correct
+2.2.4	orc	nested	correct
+2.2.4	orc	main	correct
+2.2.4	orc	nim-thread	correct
+2.2.4	arc	none	correct
+2.2.4	arc	once	correct
+2.2.4	arc	each	correct
+2.2.4	arc	only-setup	correct
+2.2.4	arc	after-down	correct
+2.2.4	arc	nested	correct
+2.2.4	arc	main	correct
+2.2.4	arc	nim-thread	correct
+2.2.4	orc, useMalloc	none	correct
+2.2.4	orc, useMalloc	once	correct
+2.2.4	orc, useMalloc	each	correct
+2.2.4	orc, useMalloc	only-setup	correct
+2.2.4	orc, useMalloc	after-down	correct
+2.2.4	orc, useMalloc	nested	correct
+2.2.4	orc, useMalloc	main	correct
+2.2.4	orc, useMalloc	nim-thread	correct
+2.2.4	refc	none	SIGSEGV
+2.2.4	refc	once	correct
+2.2.4	refc	each	correct
+2.2.4	refc	only-setup	correct
+2.2.4	refc	after-down	SIGSEGV
+2.2.4	refc	nested	SIGSEGV
+2.2.4	refc	main	correct
+2.2.4	refc	nim-thread	correct
+2.2.6	orc	none	correct
+2.2.6	orc	once	correct
+2.2.6	orc	each	correct
+2.2.6	orc	only-setup	correct
+2.2.6	orc	after-down	correct
+2.2.6	orc	nested	correct
+2.2.6	orc	main	correct
+2.2.6	orc	nim-thread	correct
+2.2.6	arc	none	correct
+2.2.6	arc	once	correct
+2.2.6	arc	each	correct
+2.2.6	arc	only-setup	correct
+2.2.6	arc	after-down	correct
+2.2.6	arc	nested	correct
+2.2.6	arc	main	correct
+2.2.6	arc	nim-thread	correct
+2.2.6	orc, useMalloc	none	correct
+2.2.6	orc, useMalloc	once	correct
+2.2.6	orc, useMalloc	each	correct
+2.2.6	orc, useMalloc	only-setup	correct
+2.2.6	orc, useMalloc	after-down	correct
+2.2.6	orc, useMalloc	nested	correct
+2.2.6	orc, useMalloc	main	correct
+2.2.6	orc, useMalloc	nim-thread	correct
+2.2.6	refc	none	SIGSEGV
+2.2.6	refc	once	correct
+2.2.6	refc	each	correct
+2.2.6	refc	only-setup	correct
+2.2.6	refc	after-down	SIGSEGV
+2.2.6	refc	nested	SIGSEGV
+2.2.6	refc	main	correct
+2.2.6	refc	nim-thread	correct
+2.2.8	orc	none	correct
+2.2.8	orc	once	correct
+2.2.8	orc	each	correct
+2.2.8	orc	only-setup	correct
+2.2.8	orc	after-down	correct
+2.2.8	orc	nested	correct
+2.2.8	orc	main	correct
+2.2.8	orc	nim-thread	correct
+2.2.8	arc	none	correct
+2.2.8	arc	once	correct
+2.2.8	arc	each	correct
+2.2.8	arc	only-setup	correct
+2.2.8	arc	after-down	correct
+2.2.8	arc	nested	correct
+2.2.8	arc	main	correct
+2.2.8	arc	nim-thread	correct
+2.2.8	orc, useMalloc	none	correct
+2.2.8	orc, useMalloc	once	correct
+2.2.8	orc, useMalloc	each	correct
+2.2.8	orc, useMalloc	only-setup	correct
+2.2.8	orc, useMalloc	after-down	correct
+2.2.8	orc, useMalloc	nested	correct
+2.2.8	orc, useMalloc	main	correct
+2.2.8	orc, useMalloc	nim-thread	correct
+2.2.8	refc	none	SIGSEGV
+2.2.8	refc	once	correct
+2.2.8	refc	each	correct
+2.2.8	refc	only-setup	correct
+2.2.8	refc	after-down	SIGSEGV
+2.2.8	refc	nested	SIGSEGV
+2.2.8	refc	main	correct
+2.2.8	refc	nim-thread	correct
+2.2.10	orc	none	correct
+2.2.10	orc	once	correct
+2.2.10	orc	each	correct
+2.2.10	orc	only-setup	correct
+2.2.10	orc	after-down	correct
+2.2.10	orc	nested	correct
+2.2.10	orc	main	correct
+2.2.10	orc	nim-thread	correct
+2.2.10	arc	none	correct
+2.2.10	arc	once	correct
+2.2.10	arc	each	correct
+2.2.10	arc	only-setup	correct
+2.2.10	arc	after-down	correct
+2.2.10	arc	nested	correct
+2.2.10	arc	main	correct
+2.2.10	arc	nim-thread	correct
+2.2.10	orc, useMalloc	none	correct
+2.2.10	orc, useMalloc	once	correct
+2.2.10	orc, useMalloc	each	correct
+2.2.10	orc, useMalloc	only-setup	correct
+2.2.10	orc, useMalloc	after-down	correct
+2.2.10	orc, useMalloc	nested	correct
+2.2.10	orc, useMalloc	main	correct
+2.2.10	orc, useMalloc	nim-thread	correct
+2.2.10	refc	none	SIGSEGV
+2.2.10	refc	once	correct
+2.2.10	refc	each	correct
+2.2.10	refc	only-setup	correct
+2.2.10	refc	after-down	SIGSEGV
+2.2.10	refc	nested	SIGSEGV
+2.2.10	refc	main	correct
+2.2.10	refc	nim-thread	correct
+2.2.12	orc	none	SIGSEGV
+2.2.12	orc	once	correct
+2.2.12	orc	each	correct
+2.2.12	orc	only-setup	correct
+2.2.12	orc	after-down	SIGSEGV
+2.2.12	orc	nested	SIGSEGV
+2.2.12	orc	main	SIGSEGV
+2.2.12	orc	nim-thread	SIGSEGV
+2.2.12	arc	none	SIGSEGV
+2.2.12	arc	once	correct
+2.2.12	arc	each	correct
+2.2.12	arc	only-setup	correct
+2.2.12	arc	after-down	SIGSEGV
+2.2.12	arc	nested	SIGSEGV
+2.2.12	arc	main	SIGSEGV
+2.2.12	arc	nim-thread	SIGSEGV
+2.2.12	orc, useMalloc	none	correct
+2.2.12	orc, useMalloc	once	correct
+2.2.12	orc, useMalloc	each	correct
+2.2.12	orc, useMalloc	only-setup	correct
+2.2.12	orc, useMalloc	after-down	correct
+2.2.12	orc, useMalloc	nested	correct
+2.2.12	orc, useMalloc	main	correct
+2.2.12	orc, useMalloc	nim-thread	correct
+2.2.12	refc	none	SIGSEGV
+2.2.12	refc	once	correct
+2.2.12	refc	each	correct
+2.2.12	refc	only-setup	correct
+2.2.12	refc	after-down	SIGSEGV
+2.2.12	refc	nested	SIGSEGV
+2.2.12	refc	main	correct
+2.2.12	refc	nim-thread	correct
+2.2.14	orc	none	SIGSEGV
+2.2.14	orc	once	correct
+2.2.14	orc	each	correct
+2.2.14	orc	only-setup	correct
+2.2.14	orc	after-down	SIGSEGV
+2.2.14	orc	nested	SIGSEGV
+2.2.14	orc	main	SIGSEGV
+2.2.14	orc	nim-thread	SIGSEGV
+2.2.14	arc	none	SIGSEGV
+2.2.14	arc	once	correct
+2.2.14	arc	each	correct
+2.2.14	arc	only-setup	correct
+2.2.14	arc	after-down	SIGSEGV
+2.2.14	arc	nested	SIGSEGV
+2.2.14	arc	main	SIGSEGV
+2.2.14	arc	nim-thread	SIGSEGV
+2.2.14	orc, useMalloc	none	correct
+2.2.14	orc, useMalloc	once	correct
+2.2.14	orc, useMalloc	each	correct
+2.2.14	orc, useMalloc	only-setup	correct
+2.2.14	orc, useMalloc	after-down	correct
+2.2.14	orc, useMalloc	nested	correct
+2.2.14	orc, useMalloc	main	correct
+2.2.14	orc, useMalloc	nim-thread	correct
+2.2.14	refc	none	SIGSEGV
+2.2.14	refc	once	correct
+2.2.14	refc	each	correct
+2.2.14	refc	only-setup	correct
+2.2.14	refc	after-down	SIGSEGV
+2.2.14	refc	nested	SIGSEGV
+2.2.14	refc	main	correct
+2.2.14	refc	nim-thread	correct
+2.2.16	orc	none	SIGSEGV
+2.2.16	orc	once	correct
+2.2.16	orc	each	correct
+2.2.16	orc	only-setup	correct
+2.2.16	orc	after-down	SIGSEGV
+2.2.16	orc	nested	SIGSEGV
+2.2.16	orc	main	SIGSEGV
+2.2.16	orc	nim-thread	SIGSEGV
+2.2.16	arc	none	SIGSEGV
+2.2.16	arc	once	correct
+2.2.16	arc	each	correct
+2.2.16	arc	only-setup	correct
+2.2.16	arc	after-down	SIGSEGV
+2.2.16	arc	nested	SIGSEGV
+2.2.16	arc	main	SIGSEGV
+2.2.16	arc	nim-thread	SIGSEGV
+2.2.16	orc, useMalloc	none	correct
+2.2.16	orc, useMalloc	once	correct
+2.2.16	orc, useMalloc	each	correct
+2.2.16	orc, useMalloc	only-setup	correct
+2.2.16	orc, useMalloc	after-down	correct
+2.2.16	orc, useMalloc	nested	correct
+2.2.16	orc, useMalloc	main	correct
+2.2.16	orc, useMalloc	nim-thread	correct
+2.2.16	refc	none	SIGSEGV
+2.2.16	refc	once	correct
+2.2.16	refc	each	correct
+2.2.16	refc	only-setup	correct
+2.2.16	refc	after-down	SIGSEGV
+2.2.16	refc	nested	SIGSEGV
+2.2.16	refc	main	correct
+2.2.16	refc	nim-thread	correct
+2.4.0	orc	none	SIGSEGV
+2.4.0	orc	once	correct
+2.4.0	orc	each	correct
+2.4.0	orc	only-setup	correct
+2.4.0	orc	after-down	SIGSEGV
+2.4.0	orc	nested	SIGSEGV
+2.4.0	orc	main	SIGSEGV
+2.4.0	orc	nim-thread	SIGSEGV
+2.4.0	arc	none	SIGSEGV
+2.4.0	arc	once	correct
+2.4.0	arc	each	correct
+2.4.0	arc	only-setup	correct
+2.4.0	arc	after-down	SIGSEGV
+2.4.0	arc	nested	SIGSEGV
+2.4.0	arc	main	SIGSEGV
+2.4.0	arc	nim-thread	SIGSEGV
+2.4.0	orc, useMalloc	none	correct
+2.4.0	orc, useMalloc	once	correct
+2.4.0	orc, useMalloc	each	correct
+2.4.0	orc, useMalloc	only-setup	correct
+2.4.0	orc, useMalloc	after-down	correct
+2.4.0	orc, useMalloc	nested	correct
+2.4.0	orc, useMalloc	main	correct
+2.4.0	orc, useMalloc	nim-thread	correct
+2.4.0	refc	none	SIGSEGV
+2.4.0	refc	once	correct
+2.4.0	refc	each	correct
+2.4.0	refc	only-setup	correct
+2.4.0	refc	after-down	SIGSEGV
+2.4.0	refc	nested	SIGSEGV
+2.4.0	refc	main	correct
+2.4.0	refc	nim-thread	correct
+2.4.4	orc	none	SIGSEGV
+2.4.4	orc	once	correct
+2.4.4	orc	each	correct
+2.4.4	orc	only-setup	correct
+2.4.4	orc	after-down	SIGSEGV
+2.4.4	orc	nested	SIGSEGV
+2.4.4	orc	main	SIGSEGV
+2.4.4	orc	nim-thread	SIGSEGV
+2.4.4	arc	none	SIGSEGV
+2.4.4	arc	once	correct
+2.4.4	arc	each	correct
+2.4.4	arc	only-setup	correct
+2.4.4	arc	after-down	SIGSEGV
+2.4.4	arc	nested	SIGSEGV
+2.4.4	arc	main	SIGSEGV
+2.4.4	arc	nim-thread	SIGSEGV
+2.4.4	orc, useMalloc	none	correct
+2.4.4	orc, useMalloc	once	correct
+2.4.4	orc, useMalloc	each	correct
+2.4.4	orc, useMalloc	only-setup	correct
+2.4.4	orc, useMalloc	after-down	correct
+2.4.4	orc, useMalloc	nested	correct
+2.4.4	orc, useMalloc	main	correct
+2.4.4	orc, useMalloc	nim-thread	correct
+2.4.4	refc	none	SIGSEGV
+2.4.4	refc	once	correct
+2.4.4	refc	each	correct
+2.4.4	refc	only-setup	correct
+2.4.4	refc	after-down	SIGSEGV
+2.4.4	refc	nested	SIGSEGV
+2.4.4	refc	main	correct
+2.4.4	refc	nim-thread	correct
+2.2.4	orc	growth, no teardown	600
+2.2.4	orc	growth, teardown	600
+2.2.4	arc	growth, no teardown	600
+2.2.4	arc	growth, teardown	600
+2.2.4	orc, useMalloc	growth, no teardown	2
+2.2.4	orc, useMalloc	growth, teardown	2
+2.2.4	refc	growth, no teardown	905
+2.2.4	refc	growth, teardown	1
+2.2.6	orc	growth, no teardown	600
+2.2.6	orc	growth, teardown	600
+2.2.6	arc	growth, no teardown	600
+2.2.6	arc	growth, teardown	600
+2.2.6	orc, useMalloc	growth, no teardown	2
+2.2.6	orc, useMalloc	growth, teardown	2
+2.2.6	refc	growth, no teardown	905
+2.2.6	refc	growth, teardown	1
+2.2.8	orc	growth, no teardown	610
+2.2.8	orc	growth, teardown	609
+2.2.8	arc	growth, no teardown	609
+2.2.8	arc	growth, teardown	609
+2.2.8	orc, useMalloc	growth, no teardown	2
+2.2.8	orc, useMalloc	growth, teardown	2
+2.2.8	refc	growth, no teardown	905
+2.2.8	refc	growth, teardown	1
+2.2.10	orc	growth, no teardown	609
+2.2.10	orc	growth, teardown	609
+2.2.10	arc	growth, no teardown	609
+2.2.10	arc	growth, teardown	609
+2.2.10	orc, useMalloc	growth, no teardown	2
+2.2.10	orc, useMalloc	growth, teardown	2
+2.2.10	refc	growth, no teardown	905
+2.2.10	refc	growth, teardown	1
+2.2.12	orc	growth, no teardown	614
+2.2.12	orc	growth, teardown	4
+2.2.12	arc	growth, no teardown	614
+2.2.12	arc	growth, teardown	4
+2.2.12	orc, useMalloc	growth, no teardown	2
+2.2.12	orc, useMalloc	growth, teardown	2
+2.2.12	refc	growth, no teardown	905
+2.2.12	refc	growth, teardown	1
+2.2.14	orc	growth, no teardown	614
+2.2.14	orc	growth, teardown	4
+2.2.14	arc	growth, no teardown	614
+2.2.14	arc	growth, teardown	4
+2.2.14	orc, useMalloc	growth, no teardown	2
+2.2.14	orc, useMalloc	growth, teardown	2
+2.2.14	refc	growth, no teardown	905
+2.2.14	refc	growth, teardown	1
+2.2.16	orc	growth, no teardown	614
+2.2.16	orc	growth, teardown	4
+2.2.16	arc	growth, no teardown	614
+2.2.16	arc	growth, teardown	4
+2.2.16	orc, useMalloc	growth, no teardown	2
+2.2.16	orc, useMalloc	growth, teardown	2
+2.2.16	refc	growth, no teardown	908
+2.2.16	refc	growth, teardown	1
+2.4.0	orc	growth, no teardown	614
+2.4.0	orc	growth, teardown	4
+2.4.0	arc	growth, no teardown	614
+2.4.0	arc	growth, teardown	4
+2.4.0	orc, useMalloc	growth, no teardown	2
+2.4.0	orc, useMalloc	growth, teardown	2
+2.4.0	refc	growth, no teardown	905
+2.4.0	refc	growth, teardown	1
+2.4.4	orc	growth, no teardown	614
+2.4.4	orc	growth, teardown	4
+2.4.4	arc	growth, no teardown	614
+2.4.4	arc	growth, teardown	4
+2.4.4	orc, useMalloc	growth, no teardown	2
+2.4.4	orc, useMalloc	growth, teardown	2
+2.4.4	refc	growth, no teardown	908
+2.4.4	refc	growth, teardown	1
